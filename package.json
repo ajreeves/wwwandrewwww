@@ -24,7 +24,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "puppeteer-core": "^25.19.0"
+    "puppeteer-core": "^26.0.0"
   },
   "engines": {
     "node": ">=22.23.4"
