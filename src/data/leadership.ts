@@ -9,6 +9,7 @@ interface LeadershipParagraph {
 interface LeadershipRole {
   id: string;
   name: string;
+  shortName?: string;
   role: string;
   url: string;
   paragraphs: LeadershipParagraph[];
@@ -18,6 +19,7 @@ const roles: LeadershipRole[] = [
   {
     id: "weidenbaum-center",
     name: "Weidenbaum Center on the Economy, Government, and Public Policy",
+    shortName: "Weidenbaum Center",
     role: "Director",
     url: "https://wc.washu.edu/",
     paragraphs: [{ text: "He oversees research funding and public programs at this social science institute, bringing scholars, policymakers, and the public together." }]

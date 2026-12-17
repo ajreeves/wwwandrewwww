@@ -113,7 +113,16 @@ const websiteStructuredData = {
         </figure>
         <div class="narrative-credentials">
           <p>He is {academicAppointment.biographyRole} at Washington University in St. Louis.</p>
-          <p class="narrative-fellowship">He is also a visiting fellow at the <a href="https://www.hoover.org/">Hoover Institution</a>.</p>
+          <ul class="narrative-appointments" aria-label="Leadership and fellowship">
+            {leadershipRoles.map((item) => (
+              <li>
+                {item.id === "chancellor-advisor"
+                  ? <a href={`#${item.id}`}>{item.role}</a>
+                  : <>{item.role}, <a href={`#${item.id}`}>{item.shortName ?? item.name}</a></>}
+              </li>
+            ))}
+            <li class="narrative-fellowship">Visiting Fellow, <a href="https://www.hoover.org/">Hoover Institution</a></li>
+          </ul>
           <nav class="narrative-actions" aria-label="Quick links">
             <a class="narrative-primary-action" href="/cv/">CV</a>
             <a href="/research/">Research</a>

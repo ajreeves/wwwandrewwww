@@ -37,12 +37,15 @@ body.editorial-site:has(.home-page) {
 .home-page .narrative-actions .narrative-primary-action { background: #eeeadd; color: #30382b; padding-inline: 24px; text-decoration: none; }
 .home-page .narrative-actions .narrative-primary-action:hover { background: #d9cba9; color: #30382b; }
 .home-page .narrative-opening { --ink: #eeeadd; --muted: #c9c8b8; --rust: #c3ad78; --rule: #737867; color: var(--ink); background: #30382b; }
-.home-page .narrative-intro { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); column-gap: 80px; row-gap: 28px; padding-block: 64px; }
-.home-page .narrative-identity { grid-column: 1; grid-row: 1; }
+.home-page .narrative-intro { display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr); column-gap: 80px; row-gap: 24px; padding-block: 64px; }
+.home-page .narrative-identity { grid-column: 1; grid-row: 1; align-self: end; }
 .home-page .narrative-identity .narrative-label { color: var(--muted); }
-.home-page .narrative-credentials { grid-column: 1; grid-row: 2; max-width: 47ch; }
-.home-page .narrative-credentials > p { font-size: 1.25rem; }
-.home-page .narrative-credentials .narrative-fellowship { margin-top: 16px; font-family: var(--font-sans); font-size: 1rem; color: var(--muted); }
+.home-page .narrative-credentials { grid-column: 1; grid-row: 2; align-self: start; margin-bottom: 10px; }
+.home-page .narrative-credentials > p { max-width: 47ch; font-size: 1.25rem; }
+.home-page .narrative-appointments { margin: 14px 0 0; padding: 0; list-style: none; font-family: var(--font-sans); font-size: 1.075rem; line-height: 1.6; }
+.home-page .narrative-appointments a { text-decoration: underline; text-decoration-color: var(--rule); }
+.home-page .narrative-fellowship { margin-top: 3px; font-size: 1rem; line-height: 1.55; color: var(--muted); }
+.home-page .narrative-credentials .narrative-actions { margin-top: 18px; }
 .home-page .narrative-portrait { grid-column: 2; grid-row: 1 / 3; align-self: center; }
 .home-page .narrative-portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 28%; }
 .home-page .narrative-research { padding-block: 72px; }
@@ -102,14 +105,14 @@ body.editorial-site:has(.home-page) {
   .home-page h2 { font-size: clamp(1.65rem,6.3vw,1.9rem); line-height: 1.2; }
   .home-page p { font-size: 1.125rem; line-height: 1.5; }
   .home-page .narrative-label { margin-bottom: 16px; }
-  .home-page .narrative-intro { grid-template-columns: 112px minmax(0,1fr); gap: 24px 20px; padding-block: 32px 36px; }
+  .home-page .narrative-intro { grid-template-columns: 112px minmax(0,1fr); gap: 18px 20px; padding-block: 32px 36px; }
   .home-page .narrative-identity { grid-column: 1 / -1; grid-row: 1; }
   .home-page .narrative-identity .narrative-label { max-width: 32ch; }
   .home-page .narrative-portrait { grid-column: 1; grid-row: 2; align-self: start; }
   .home-page .narrative-credentials { display: contents; }
   .home-page .narrative-credentials > p:first-child { grid-column: 2; grid-row: 2; font-size: 1.0625rem; line-height: 1.45; align-self: center; }
-  .home-page .narrative-credentials .narrative-fellowship { grid-column: 1 / -1; margin: 0; }
-  .home-page .narrative-credentials .narrative-actions { grid-column: 1 / -1; margin-top: -8px; column-gap: clamp(12px, 5vw, 28px); }
+  .home-page .narrative-appointments { grid-column: 1 / -1; margin: 0; font-size: 1rem; line-height: 1.55; }
+  .home-page .narrative-credentials .narrative-actions { grid-column: 1 / -1; margin-top: -4px; column-gap: clamp(12px, 5vw, 28px); }
   .home-page .narrative-credentials .narrative-primary-action { padding-inline: clamp(14px, 5vw, 24px); }
   .home-page .narrative-section-intro { display: block; }
   .home-page .narrative-section-intro > .narrative-label { padding: 0; }
@@ -135,7 +138,7 @@ body.editorial-site:has(.home-page) {
   .home-page .narrative-conversation img { aspect-ratio: 1.6; }
 }
 @media (max-width: 350px) {
-  .home-page .narrative-intro { grid-template-columns: 92px minmax(0,1fr); gap: 20px 16px; }
+  .home-page .narrative-intro { grid-template-columns: 92px minmax(0,1fr); column-gap: 16px; }
   .home-page .narrative-credentials > p:first-child { font-size: 1rem; }
   .home-page .narrative-credentials .narrative-actions { column-gap: 10px; }
   .home-page .narrative-credentials .narrative-primary-action { padding-inline: 12px; }
