@@ -6,7 +6,7 @@ import responsiveImages from "@data/responsive-images.json";
 import { yearRank } from "../utils/publications";
 import { academicAppointment } from "@data/academic-appointment";
 import { leadershipRoles } from "@data/leadership";
-import { researchTopicPath } from "@data/research-topics";
+import { researchTopics, researchTopicPath } from "@data/research-topics";
 import { publicationSearchEntry } from "../utils/publication-records";
 
 import "../styles/home.css";
@@ -28,24 +28,9 @@ const bookNotes: Record<string, string> = {
   "no-blank-check": "Americans care how presidents use power, even when they support the policy. Acting without Congress can carry political costs.",
   "particularistic-president": "Presidents govern the whole country, but their electoral incentives favor some places over others. Federal spending reveals the political geography of presidential representation."
 };
-const researchAreas = [
-  {
-    title: "Presidential power",
-    href: researchTopicPath("presidential-power")
-  },
-  {
-    title: "Democratic accountability",
-    href: researchTopicPath("democratic-accountability")
-  },
-  {
-    title: "Political geography",
-    href: researchTopicPath("political-geography")
-  },
-  {
-    title: "Federal spending",
-    href: researchTopicPath("federal-resource-allocation")
-  }
-] as const;
+const researchAreas = researchTopics
+  .filter((topic) => topic.slug !== "election-administration")
+  .map((topic) => ({ title: topic.shortLabel ?? topic.label, href: researchTopicPath(topic.slug) }));
 
 const personStructuredData = {
   "@context": "https://schema.org",
@@ -120,7 +105,7 @@ const websiteStructuredData = {
     <section class="narrative-opening" aria-labelledby="home-name">
       <div class="narrative-shell narrative-intro">
         <div class="narrative-identity">
-          <p class="narrative-label">Political scientist · Washington University in St. Louis</p>
+          <p class="narrative-label">Political Scientist</p>
           <h1 id="home-name">Andrew Reeves studies power, place, and accountability in American politics.</h1>
         </div>
         <figure class="narrative-portrait">
@@ -129,7 +114,12 @@ const websiteStructuredData = {
         <div class="narrative-credentials">
           <p>He is {academicAppointment.biographyRole} at Washington University in St. Louis.</p>
           <p class="narrative-fellowship">He is also a visiting fellow at the <a href="https://www.hoover.org/">Hoover Institution</a>.</p>
-          <nav class="narrative-actions" aria-label="Personal information"><a class="narrative-primary-action" href="/cv/">CV</a><a href="/about/">Biography</a><a href="/contact/">Contact</a></nav>
+          <nav class="narrative-actions" aria-label="Quick links">
+            <a class="narrative-primary-action" href="/cv/">CV</a>
+            <a href="/research/">Research</a>
+            <a href="/about/">Biography</a>
+            <a href="/contact/">Contact</a>
+          </nav>
         </div>
       </div>
     </section>
@@ -213,7 +203,10 @@ const websiteStructuredData = {
         <div><h2 id="public-heading">Discussing politics and public life with scholars and public leaders</h2><p>With Adriana Kugler, then a Federal Reserve governor, he discussed the outlook for the U.S. economy.</p></div>
       </div>
       <figure class="narrative-conversation">
-        <ResponsiveImage src="/images/adriana-kugler-andrew-reeves-conversation.jpg" alt="Adriana Kugler in conversation with Andrew Reeves before an audience at a Weidenbaum Center forum" sizes="(max-width: 1200px) calc(100vw - 40px), 1200px" loading="lazy" />
+        <a class="conversation-recording" href="/talks/#event-qpFScg4RRyY">
+          <ResponsiveImage src="/images/adriana-kugler-andrew-reeves-conversation.jpg" alt="Adriana Kugler in conversation with Andrew Reeves before an audience at a Weidenbaum Center forum" sizes="(max-width: 1200px) calc(100vw - 40px), 1200px" loading="lazy" />
+          <span>Watch the conversation</span>
+        </a>
         <figcaption>In conversation with Federal Reserve Governor Adriana D. Kugler, April 2024. Photo: Jerry Naunheim Jr./WashU.</figcaption>
       </figure>
       <nav class="narrative-actions" aria-label="Public conversations"><a href="/talks/">Talks and events</a><a href="/news/">Coverage and commentary</a></nav>

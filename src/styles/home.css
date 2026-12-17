@@ -85,6 +85,9 @@ body.editorial-site:has(.home-page) {
 .home-page .narrative-public { padding-block: 64px 80px; border-top: 1px solid var(--rule); }
 .home-page .narrative-conversation { margin-top: 40px; }
 .home-page .narrative-conversation img { display: block; width: 100%; height: auto; aspect-ratio: 2.7; object-fit: cover; object-position: center 45%; }
+.home-page .conversation-recording { display: block; }
+.home-page .conversation-recording span { display: inline-flex; align-items: center; min-height: 44px; padding-top: 8px; text-decoration: underline; }
+.home-page .narrative-conversation figcaption { margin-top: 2px; }
 @media (max-width: 1000px) {
   .home-page .narrative-intro { column-gap: 40px; }
   .home-page .narrative-section-intro { grid-template-columns: 150px minmax(0,1fr); gap: 32px; }
@@ -106,7 +109,8 @@ body.editorial-site:has(.home-page) {
   .home-page .narrative-credentials { display: contents; }
   .home-page .narrative-credentials > p:first-child { grid-column: 2; grid-row: 2; font-size: 1.0625rem; line-height: 1.45; align-self: center; }
   .home-page .narrative-credentials .narrative-fellowship { grid-column: 1 / -1; margin: 0; }
-  .home-page .narrative-credentials .narrative-actions { grid-column: 1 / -1; margin-top: -8px; }
+  .home-page .narrative-credentials .narrative-actions { grid-column: 1 / -1; margin-top: -8px; column-gap: clamp(12px, 5vw, 28px); }
+  .home-page .narrative-credentials .narrative-primary-action { padding-inline: clamp(14px, 5vw, 24px); }
   .home-page .narrative-section-intro { display: block; }
   .home-page .narrative-section-intro > .narrative-label { padding: 0; }
   .home-page .narrative-research { padding-block: 44px; }
@@ -133,4 +137,6 @@ body.editorial-site:has(.home-page) {
 @media (max-width: 350px) {
   .home-page .narrative-intro { grid-template-columns: 92px minmax(0,1fr); gap: 20px 16px; }
   .home-page .narrative-credentials > p:first-child { font-size: 1rem; }
+  .home-page .narrative-credentials .narrative-actions { column-gap: 10px; }
+  .home-page .narrative-credentials .narrative-primary-action { padding-inline: 12px; }
 }

@@ -2,9 +2,9 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import PageHeader from "@components/PageHeader.astro";
-import { publicationSearchEntry } from "../utils/publication-records";
+import { publicationSearchEntry, publicationSearchText } from "../utils/publication-records";
 import { yearRank } from "../utils/publications";
-import { supplementalSearchEntries } from "../utils/site-search";
+import { mediaSearchEntries, supplementalSearchEntries } from "../utils/site-search";
 
 const collections = await Promise.all([
   getCollection("publications"),
@@ -13,6 +13,8 @@ const collections = await Promise.all([
 ]);
 
 const [publications, books, writing] = collections;
+const bookSearch = new Map(publications.filter(({ data }) => data.type === "Book")
+  .map((book) => [book.id, publicationSearchText(book)]));
 const publicationIndex = [
   ...publications.filter((entry) => entry.data.type !== "Book").map(publicationSearchEntry),
   ...books.map((entry) => ({
@@ -20,25 +22,25 @@ const publicationIndex = [
     summary: entry.data.summary,
     type: "Book",
     year: entry.data.year,
-    searchText: [entry.data.title, entry.data.subtitle, entry.data.summary, "Andrew Reeves", ...entry.data.coauthors, entry.data.publisher, entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
+    searchText: [bookSearch.get(entry.id), entry.data.title, entry.data.subtitle, entry.data.summary, "Andrew Reeves", ...entry.data.coauthors, entry.data.publisher, entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
     url: `/books/#${entry.id}`
   })),
-  ...writing.map((entry) => ({
-    title: entry.data.title,
-    summary: entry.data.summary,
-    type: "Writing",
-    year: entry.data.year,
-    searchText: [entry.data.title, entry.data.summary, entry.data.dek, entry.data.outlet, "Andrew Reeves", entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
-    url: entry.data.url ?? "/news/"
-  }))
 ].sort((a, b) => yearRank(b.year) - yearRank(a.year));
-const searchIndex = [...supplementalSearchEntries, ...publicationIndex];
+const mediaIndex = mediaSearchEntries(writing.map((entry) => ({
+  title: entry.data.title,
+  summary: entry.data.summary,
+  type: "Writing",
+  year: entry.data.year,
+  searchText: [entry.data.title, entry.data.summary, entry.data.dek, entry.data.outlet, "Andrew Reeves", entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
+  url: entry.data.url ?? "/news/"
+})));
+const searchIndex = [...supplementalSearchEntries, ...publicationIndex, ...mediaIndex];
 ---
 
-<BaseLayout title="Search" active="Search" noIndex description="Search Andrew Reeves’s research, students, courses, leadership, talks, and public writing.">
+<BaseLayout title="Search" active="Search" noIndex description="Search Andrew Reeves’s research, students, courses, leadership, talks, media coverage, and public writing.">
   <PageHeader
     title="Search"
-    intro="Find research, students, courses, university leadership, talks, and public writing."
+    intro="Find research, students, courses, university leadership, talks, media coverage, and public writing."
     compactMobile
   />
   <section class="container-narrow page-section" data-search-page>
@@ -65,25 +67,24 @@ const searchIndex = [...supplementalSearchEntries, ...publicationIndex];
     <div class="mt-8 grid gap-4" data-search-results hidden></div>
   </section>
   <script is:inline type="application/json" id="search-data" set:html={JSON.stringify(searchIndex)} />
-  <script is:inline>
-    const dataEl = document.getElementById("search-data");
-    const items = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
-    const input = document.querySelector("[data-search-input]");
-    const results = document.querySelector("[data-search-results]");
-    const count = document.querySelector("[data-search-count]");
-    const start = document.querySelector("[data-search-start]");
+  <script>
+    import type { SiteSearchEntry } from "../utils/site-search";
+    import { rankedMatches } from "../utils/search-ranking";
 
-    function escapeHtml(value) {
+    const dataEl = document.getElementById("search-data");
+    const items: SiteSearchEntry[] = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
+    const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+    const results = document.querySelector<HTMLElement>("[data-search-results]");
+    const count = document.querySelector<HTMLElement>("[data-search-count]");
+    const start = document.querySelector<HTMLElement>("[data-search-start]");
+
+    function escapeHtml(value: string | number) {
       return String(value)
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
-    }
-
-    function score(item, query) {
-      return query.every((term) => item.searchText.includes(term));
     }
 
     function queryTerms() {
@@ -116,7 +117,7 @@ const searchIndex = [...supplementalSearchEntries, ...publicationIndex];
         if (shouldUpdateUrl) updateUrl();
         return;
       }
-      const matches = items.filter((item) => score(item, terms));
+      const matches = rankedMatches(items, terms);
       results.innerHTML = matches
         .map(
           (item) => `

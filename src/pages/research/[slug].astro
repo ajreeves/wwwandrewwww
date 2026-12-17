@@ -123,6 +123,12 @@ const citationRows = [
   { label: "DOI", value: doiValue }
 ].filter((row) => row.value);
 
+const hasCitation = Boolean(fullCitation || citationRows.length);
+if (hasCitation) {
+  const afterDocuments = primaryLinks.filter(({ label }) => label === "PDF" || label === "DOI").length;
+  primaryLinks.splice(afterDocuments, 0, { label: "Cite", url: "#citation" });
+}
+
 const summaryForPublication = (entry: Publication) => {
   const entryMetadata = getPublicationMetadata(entry);
   return publicationSummary(entry.data, entryMetadata);
@@ -353,10 +359,10 @@ const publicationStructuredData = {
       </section>
     )}
 
-    {(fullCitation || citationRows.length > 0) && (
-      <section class="publication-profile-section publication-citation-section">
+    {hasCitation && (
+      <section id="citation" tabindex="-1" aria-labelledby="citation-heading" class="publication-profile-section publication-citation-section">
         <div class="publication-profile-section-label">
-          <h2>Citation</h2>
+          <h2 id="citation-heading">Citation</h2>
         </div>
         <div class="publication-profile-section-body">
           {fullCitation && (

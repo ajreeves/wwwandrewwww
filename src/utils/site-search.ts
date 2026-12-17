@@ -1,5 +1,9 @@
 import { doctoralStudents, undergraduateHonorsTheses } from "../data/doctoralStudents.ts";
 import { courses, courseArchive } from "../data/teaching.ts";
+import { academicAppointment } from "../data/academic-appointment.ts";
+import { commentary, coverage } from "../data/media.ts";
+import { researchTopics, researchTopicPath } from "../data/research-topics.ts";
+import { normalizeTitle } from "./publications.ts";
 import { events } from "../data/talks.ts";
 import { leadershipRoles } from "../data/leadership.ts";
 import { contentAnchor, eventAnchor } from "./content-anchors.ts";
@@ -10,16 +14,17 @@ export interface SiteSearchEntry {
   type: string;
   year?: string | number;
   searchText: string;
+  alias?: string;
   url: string;
 }
 
 const entry = (item: Omit<SiteSearchEntry, "searchText">, keywords = ""): SiteSearchEntry => ({
   ...item,
-  searchText: [item.title, item.summary, item.type, item.year, keywords].filter(Boolean).join(" ").toLowerCase()
+  searchText: [item.title, item.summary, item.type, item.year, item.alias, keywords].filter(Boolean).join(" ").toLowerCase()
 });
 
 const pages = [
-  { title: "About Andrew Reeves", url: "/about/", summary: "Biography, research interests, university leadership and photographs.", keywords: "Harvard PhD Hoover visiting fellow professor of law by courtesy" },
+  { title: "About Andrew Reeves", url: "/about/", summary: "Biography, research interests, university leadership and photographs.", keywords: `${academicAppointment.title} Harvard PhD Hoover visiting fellow professor of law by courtesy` },
   { title: "University leadership", url: "/#leadership", summary: "The Weidenbaum Center, Frick Initiatives, and Office of the Chancellor.", keywords: "administration administrative portfolio Ordered Liberty" },
   { title: "Research", url: "/research/", summary: "Publications, abstracts, PDFs and replication materials.", keywords: "presidency federal spending political geography public opinion" },
   { title: "Books", url: "/books/", summary: "No Blank Check and The Particularistic President, with reviews and publication information.", keywords: "Cambridge presidential power" },
@@ -32,8 +37,34 @@ const pages = [
   { title: "Curriculum vitae", url: "/cv/", summary: "Download Andrew Reeves’s academic CV.", keywords: "resume vita academic record" }
 ] as const;
 
+// Some essays also have a longer, curated writing entry, sometimes at a syndicated URL.
+export function mediaSearchEntries(writing: SiteSearchEntry[]) {
+  const items = [...writing];
+  for (const [type, stories] of [["Media coverage", coverage], ["Commentary", commentary]] as const) {
+    for (const story of stories) {
+      const index = items.findIndex((item) =>
+        item.url === story.url || normalizeTitle(item.title) === normalizeTitle(story.title));
+      const source = [story.outlet, story.date].filter(Boolean).join(" · ");
+      if (index !== -1) {
+        const existing = items[index];
+        items[index] = { ...existing, searchText: existing.searchText + " " + source.toLowerCase() };
+      } else {
+        items.push(entry({ title: story.title, summary: source, type, url: story.url }));
+      }
+    }
+  }
+  return items;
+}
+
 export const supplementalSearchEntries: SiteSearchEntry[] = [
   ...pages.map(({ keywords, ...page }) => entry({ ...page, type: "Page" }, keywords)),
+  ...researchTopics.map((topic) => entry({
+    title: topic.label,
+    alias: topic.shortLabel,
+    summary: topic.description,
+    type: "Research topic",
+    url: researchTopicPath(topic.slug)
+  })),
   ...leadershipRoles.map((role) => entry({
     title: role.name,
     summary: `${role.role}. ${role.description}`,

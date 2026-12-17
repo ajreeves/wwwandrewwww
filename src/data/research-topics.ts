@@ -1,7 +1,7 @@
 import type { Publication } from "../utils/publication-records.ts";
 
 export type ResearchTopicSlug = "presidential-power" | "democratic-accountability" | "political-geography" | "federal-resource-allocation" | "election-administration";
-export type ResearchTopic = { slug: ResearchTopicSlug; label: string; title: string; description: string };
+export type ResearchTopic = { slug: ResearchTopicSlug; label: string; shortLabel?: string; title: string; description: string };
 
 export const researchTopics: ResearchTopic[] = [
   {
@@ -25,6 +25,7 @@ export const researchTopics: ResearchTopic[] = [
   {
     "slug": "federal-resource-allocation",
     "label": "Federal resource allocation",
+    "shortLabel": "Federal spending",
     "title": "Federal resource allocation research",
     "description": "Which communities benefit from federal spending, and why do presidents favor some places over others?"
   },
