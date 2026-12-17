@@ -1,0 +1,56 @@
+name: January 2027 site release
+
+on:
+  # UTC. Start before midnight Chicago time to absorb scheduler delays.
+  # Late runs recheck the result and never merge twice.
+  schedule:
+    - cron: '41,54 5 1 1 *'
+    - cron: '7,27,52 6 1 1 *'
+    - cron: '19 7 1 1 *'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: january-2027-launch
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.repository == 'ajreeves/wwwandrewwww' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      statuses: read
+    outputs:
+      published: ${{ steps.launch.outputs.published }}
+    steps:
+      # No PR code is checked out or executed. Only read the trusted release script
+      # at this workflow's own master commit. Manual dispatch is always read-only.
+      - name: Check the frozen revision and release window
+        id: launch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_HEAD: ${{ vars.JANUARY_2027_HEAD }}
+        run: |
+          gh api -H 'Accept: application/vnd.github.raw+json' \
+            "repos/$GITHUB_REPOSITORY/contents/.github/january-release.sh?ref=$GITHUB_SHA" > "$RUNNER_TEMP/release.sh"
+          bash "$RUNNER_TEMP/release.sh"
+
+  resume-updates:
+    needs: release
+    if: github.event_name == 'schedule' && needs.release.outputs.published == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: write
+    steps:
+      - name: Resume dependency merges and retire the one-time schedule
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/dependabot-auto-merge.yml/enable"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/dependabot-auto-merge.yml" --jq .state | grep -Fx active
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/actions/workflows/january-release.yml/disable"
