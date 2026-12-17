@@ -4,3 +4,18 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+[context.production]
+  command = "node .github/production-freeze.mjs && npm run build"
+
+[[redirects]]
+  from = "https://andrewreeves.com/*"
+  to = "https://andrewreeves.org/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.andrewreeves.com/*"
+  to = "https://andrewreeves.org/:splat"
+  status = 301
+  force = true
