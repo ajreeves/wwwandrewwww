@@ -51,7 +51,7 @@ body.editorial-site.narrative-interior {
   line-height: 1.55;
   color: var(--ink);
 }
-.editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2) {
+.editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2) {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 2.7vw, 2.4rem);
   font-weight: 400;
@@ -80,9 +80,6 @@ body.editorial-site.narrative-interior {
   font-family: var(--font-serif);
 }
 .editorial-site.narrative-interior .editorial-prose { line-height: 1.6; }
-.editorial-site.narrative-interior .about-lead-prose p { font-size: 1.25rem; }
-.editorial-site.narrative-interior :is(.about-biography, .about-gallery-disclosure) { max-width: 44rem; }
-.editorial-site.narrative-interior .about-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .editorial-site.narrative-interior .book-feature-card .book-title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 3.2vw, 2.85rem);
@@ -136,10 +133,9 @@ body.editorial-site.narrative-interior {
   .editorial-site.narrative-interior .page-opening-mobile-compact { padding-bottom: 12px; }
   .editorial-site.narrative-interior :is(.page-title, .publication-profile-main h1) { font-size: clamp(2rem, 7.5vw, 2.6rem); line-height: 1.15; }
   .editorial-site.narrative-interior :is(.page-intro, .students-opening .page-intro) { font-size: 1.125rem; line-height: 1.5; }
-  .editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2) { font-size: clamp(1.65rem, 6.3vw, 1.9rem); line-height: 1.2; }
+  .editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2) { font-size: clamp(1.65rem, 6.3vw, 1.9rem); line-height: 1.2; }
   .editorial-site.narrative-interior .page-section { padding-block: 24px; }
   .editorial-site.narrative-interior .page-opening-mobile-compact + .page-section { padding-top: 0; }
-  .editorial-site.narrative-interior .about-lead-prose p { font-size: 1.125rem; }
   .editorial-site.narrative-interior .book-feature-card .book-title { font-size: 2rem; }
   .editorial-site.narrative-interior .book-cover-panel :is(a, .book-cover-object) { max-width: 160px; }
 }

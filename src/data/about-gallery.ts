@@ -1,17 +1,16 @@
+export const presentationPhoto = {
+  src: "/images/andrew-reeves-research-presentation-2026.jpg",
+  alt: "Andrew Reeves presenting research beside a projected chart"
+};
+
+// The first photograph also illustrates the university leadership section.
 export const galleryPhotos = [
   {
-    src: "/images/andrew-reeves-research-presentation-2026.jpg",
-    alt: "Andrew Reeves presenting research beside a projected chart",
-    width: 2400,
-    height: 1600,
-    caption: "Andrew Reeves presenting research."
-  },
-  {
     src: "/images/andrew-reeves-frick-candid.jpg",
-    alt: "Andrew Reeves laughing during a conversation at the launch of the Frick Initiatives",
+    alt: "Bob Frick and Andrew Reeves smiling as they talk",
     width: 2400,
     height: 1600,
-    caption: "Andrew Reeves in conversation with Bob Frick at the launch of the Frick Initiatives. Photo: Suzy Gorman."
+    caption: "With Bob Frick at the launch of the Frick Initiatives. Photo by Suzy Gorman."
   },
   {
     src: "/images/andrew-teaching-page.jpg",

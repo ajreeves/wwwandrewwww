@@ -275,30 +275,6 @@
 .editorial-site .course-feature-copy p:not(.kicker) { max-width: 45rem; font-size: 19px; line-height: 1.55; }
 .editorial-site .course-action-row { margin-top: 16px; }
 
-.editorial-site .about-introduction { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); align-items: start; gap: 48px; }
-.editorial-site .about-lead-prose p { margin: 0; font-size: 22px; line-height: 1.55; }
-.editorial-site .about-lead-prose p + p { margin-top: 20px; }
-.editorial-site .about-links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 22px; font-family: var(--font-sans); font-size: 16px; }
-.editorial-site .about-links a { padding-block: 6px; text-underline-offset: 5px; }
-.editorial-site .about-lead-photo { min-width: 0; margin: 0; }
-.editorial-site .about-lead-photo img { display: block; width: 100%; height: auto; }
-.editorial-site .about-lead-photo figcaption { margin-top: 10px; color: var(--muted); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; }
-.editorial-site .about-gallery-disclosure { max-width: 46rem; margin: 32px auto 0; padding-block: 20px; border-block: 1px solid var(--rule); }
-.editorial-site .about-gallery-disclosure > summary { cursor: pointer; font-family: var(--font-sans); font-size: 18px; }
-.editorial-site .about-gallery-disclosure[open] > summary { margin-bottom: 20px; }
-.editorial-site .about-photo-gallery { min-width: 0; width: 100%; max-width: 680px; margin: 0; }
-.editorial-site .about-photo-media img { object-fit: contain; }
-.editorial-site .about-photo-media { background: transparent; }
-.editorial-site .about-profile-photo { transition: none; }
-.editorial-site .about-profile-photo figcaption { padding: 12px 0; border: 0; background: var(--paper); }
-.editorial-site .about-gallery-controls[hidden] { display: none; }
-.editorial-site .about-gallery-controls button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--rule); background: transparent; font-family: var(--font-sans); font-size: 16px; cursor: pointer; }
-.editorial-site .about-gallery-controls span { font-family: var(--font-sans); font-size: 14px; color: var(--muted); }
-.editorial-site .about-gallery-controls { padding: 8px 0; border: 0; border-top: 1px solid var(--rule); background: transparent; }
-.editorial-site .about-biography { max-width: 46rem; margin: 40px auto 0; padding-top: 28px; border-top: 1px solid var(--rule); }
-
-.editorial-site .about-biography h2 { margin: 0 0 20px; color: var(--ink); font-family: var(--font-serif); font-size: 30px; font-weight: 400; }
-
 /* Search stays visible; detailed filters expand only when needed. */
 .editorial-site .archive-workbench { margin-block: 0 56px; gap: 0; }
 .editorial-site .research-topic-disclosure { padding-block: 16px; border-block: 1px solid var(--rule); }
@@ -466,8 +442,6 @@
   .editorial-site .home-book-objects .book-cover-panel { justify-content: start; }
   .editorial-site .home-book-objects .book-cover-panel a { max-width: 180px; }
   .editorial-site .home-book-objects .flw-feature-copy { grid-column: 1; grid-row: 2; }
-  .editorial-site .about-introduction { gap: 32px; }
-  .editorial-site .about-lead-prose p { font-size: 20px; }
 }
 
 @media (max-width: 760px) {
@@ -526,11 +500,6 @@
   .editorial-site .book-feature-card .book-title { font-size: 36px; }
   .editorial-site .course-feature-copy h3 { font-size: 27px; }
   .editorial-site .course-feature-media { max-width: 420px; }
-  .editorial-site .about-page { padding-top: 0; }
-  .editorial-site .about-introduction { grid-template-columns: 1fr; gap: 28px; }
-  .editorial-site .about-lead-photo { grid-row: 1; }
-  .editorial-site .about-lead-prose p { font-size: 18px; }
-  .editorial-site .about-biography { margin-top: 28px; padding-top: 20px; }
   .editorial-site .archive-filters { padding-block: 4px; }
   .editorial-site .archive-filters > summary { min-height: 44px; padding-block: 8px; }
   .editorial-site .archive-control-panel :is(.archive-filter-button, .archive-theme-button) { min-height: 44px; align-items: center; }
