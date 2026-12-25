@@ -1,0 +1,154 @@
+---
+import localism from "../assets/research-figures/persistence-of-localism.png";
+import moves from "../assets/research-figures/short-haul-moves.png";
+import { publicationVisuals } from "@data/publication-visuals";
+
+const studies = [
+  {
+    id: "persistence-of-localism",
+    title: "The Persistence of Localism",
+    finding: "Since the 1970s, counties have grown further apart in how they vote for president.",
+  },
+  {
+    id: "short-haul-moves",
+    title: "Short-Haul Moves",
+    finding: "Even a move across town can bring voters closer to neighbors who share their politics.",
+  },
+  {
+    id: "political-disaster",
+    title: "Political Disaster",
+    finding: "Presidents issued more disaster declarations in states with close presidential elections.",
+  }
+];
+const disasters = publicationVisuals["political-disaster"];
+if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster declaration estimates");
+---
+
+<section class="container-wide highlights" aria-labelledby="selected-heading">
+  <h2 id="selected-heading">Selected research</h2>
+  <div class="studies">
+    {studies.map(({id, title, finding}) => (
+      <a href={`/research/${id}/`} class="study">
+        <div class="preview">
+          {/* Preserve the published traces and ribbons. The nested viewBoxes
+              isolate the plotting regions so labels remain legible at card size. */}
+          {id === "persistence-of-localism" && (
+            <svg viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="County voting gaps from the national and state averages both widened after the 1970s.">
+              <text x="160" y="14" text-anchor="middle" class="label">Average gap in Democratic vote share</text>
+              <svg x="40" y="26" width="266" height="80" viewBox="112 95 510 169" preserveAspectRatio="none">
+                <image href={localism.src} width="650" height="384" preserveAspectRatio="none" />
+              </svg>
+              <g text-anchor="end">
+                <text x="34" y="45">14%</text><text x="34" y="75">10%</text><text x="34" y="106">6%</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="61" y="122">1925</text><text x="180" y="122">1975</text><text x="298" y="122">2024</text>
+              </g>
+              <circle cx="38" cy="142" r="3.7" fill="#df7620" /><text x="48" y="146">Gap from nation</text>
+              <circle cx="184" cy="142" r="3.7" fill="#16a58a" /><text x="194" y="146">Gap from state</text>
+            </svg>
+          )}
+          {id === "short-haul-moves" && (
+            <svg viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="San Francisco area voters moving between ZIP codes. Wider ribbons mean more movers. The blue flows contain more Democrats than Republicans.">
+              <text x="160" y="14" text-anchor="middle" class="label">Moves within the San Francisco area</text>
+              <svg x="26" y="27" width="268" height="96" viewBox="73 5 218 319" preserveAspectRatio="none">
+                <image href={moves.src} width="370" height="363" preserveAspectRatio="none" />
+              </svg>
+              <path d="M28 27v96M292 27v96" stroke="#245774" stroke-width="2"/>
+              <text x="25" y="144">Previous ZIP code</text>
+              <text x="295" y="144" text-anchor="end">New ZIP code</text>
+            </svg>
+          )}
+          {id === "political-disaster" && (
+            <svg viewBox="0 0 320 150" preserveAspectRatio="none" role="img" aria-label="Expected disaster declarations rose from 0.7 to 1.4 across the range of state electoral competitiveness.">
+              <text x="160" y="14" text-anchor="middle" class="label">Expected disaster declarations</text>
+              {disasters.rows.map(([, value], index) => (
+                <g transform={`translate(14 ${index ? 96 : 42})`}>
+                  <text>{index ? "Most competitive states" : "Least competitive states"}</text>
+                  <rect y="9" width={value * 168} height="17" fill={index ? "var(--olive)" : "#ae8354"} />
+                  <text x={value * 168 + 9} y="22" class="value">{value.toFixed(1)}</text>
+                </g>
+              ))}
+            </svg>
+          )}
+        </div>
+        <div class="study-text">
+          <h3>{title}<span aria-hidden="true">→</span></h3>
+          <p>{finding}</p>
+        </div>
+      </a>
+    ))}
+  </div>
+</section>
+
+<style>
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font: 400 clamp(1.75rem, 2.5vw, 2.125rem)/1.18 var(--font-display);
+    letter-spacing: -.012em;
+    margin-bottom: 18px;
+  }
+  h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  .studies { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .study {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    color: var(--ink);
+    text-decoration: none;
+    background: #f7f4eb;
+    border: 1px solid var(--rule);
+    padding: 0 clamp(16px, 1.6vw, 24px) 19px;
+  }
+  .preview { display: grid; place-items: center; padding-block: 18px; border-bottom: 1px solid var(--rule); }
+  svg { display: block; overflow: hidden; }
+  .preview > svg { width: 100%; max-width: 20rem; mix-blend-mode: multiply; }
+  text { font: 14px var(--font-sans); fill: var(--muted); font-variant-numeric: lining-nums; }
+  .label, .value { font-weight: 600; font-size: 15px; fill: var(--ink); }
+  h3 {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    align-items: baseline;
+    margin-block: 15px 7px;
+    font: 400 clamp(1.35rem, 1.85vw, 1.625rem)/1.18 var(--font-display);
+    letter-spacing: -.01em;
+    text-wrap: pretty;
+  }
+  h3 span { color: var(--olive); font: 1.25rem/1 var(--font-sans); }
+  .study:hover { color: var(--olive-dark); border-color: var(--olive); }
+  .study:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  p { margin: 0; font: 1.125rem/1.4 var(--font-serif); }
+  @media (max-width: 940px) {
+    .studies { gap: 12px; }
+    h3 span { display: none; }
+    p { font-size: 1.0625rem; }
+  }
+  @media (max-width: 760px) {
+    .highlights { padding-top: 26px; }
+    .studies { grid-template-columns: 1fr; gap: 0; }
+    h2 { margin-bottom: 6px; }
+    h2::after { display: none; }
+    .study {
+      grid-template-columns: 32% 1fr;
+      align-items: center;
+      gap: 16px;
+      grid-template-rows: auto;
+      background: none;
+      border: 0;
+      padding: 16px 0;
+    }
+    .study + .study { border-top: 1px solid var(--rule); }
+    .preview { padding: 0; border: 0; background-color: var(--paper); }
+    h3 { margin-block: 0 5px; font-size: 1.32rem; }
+    p { font-size: 1rem; line-height: 1.32; }
+  }
+  @media (max-width: 550px) {
+    /* At thumbnail size keep the plotted evidence and link to the labelled original. */
+    .preview text:not(.value), .preview circle { display: none; }
+    .preview > svg { width: 100%; height: auto; aspect-ratio: 1.14; }
+    .study { gap: 12px; }
+    .preview .value { font-size: 32px; transform-box: fill-box; transform-origin: left center; transform: scaleY(.56); }
+  }
+</style>
