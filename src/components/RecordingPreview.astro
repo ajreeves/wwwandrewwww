@@ -1,42 +1,39 @@
 ---
 import ResponsiveImage from "@components/ResponsiveImage.astro";
+import { eventPhotos, type Talk } from "@data/talks";
 
 interface Props {
-  title: string;
-  embed: string;
-  watch: string;
-  photo?: { src: string; credit: string; position?: string };
-  speakerPoster?: { name: string; topic: string; src: string };
+  event: Talk;
+  size: "feature" | "compact" | "archive";
 }
-
-const { title, embed, watch, photo, speakerPoster } = Astro.props;
-const youtubeId = new URL(watch).searchParams.get("v") ?? "";
+const { event, size } = Astro.props;
+const photo = eventPhotos[event.id];
+const isFeature = size === "feature";
+const sizes = isFeature
+  ? "(min-width: 1280px) 390px, (min-width: 961px) 31vw, (min-width: 651px) 42vw, calc(100vw - 40px)"
+  : "(min-width: 961px) 210px, (min-width: 651px) 32vw, 40vw";
 ---
 
-<figure class="recording-preview">
-  <div class="video-frame recording-frame">
-    <button
-      type="button"
-      class="recording-play"
-      data-youtube-embed={embed}
-      data-youtube-title={title}
-      aria-label={`Play recording: ${title}`}
-    >
-      {speakerPoster ? (
-        <span class="recording-speaker-poster">
-          <ResponsiveImage src={speakerPoster.src} alt="" loading="lazy" sizes="(max-width: 1023px) 36vw, 18vw" />
-          <span class="recording-speaker-copy"><span>{speakerPoster.name}</span><em>{speakerPoster.topic}</em></span>
-        </span>
-      ) : photo ? (
-        <ResponsiveImage src={photo.src} alt="" loading="lazy" sizes="(max-width: 1023px) 90vw, 45vw" style={`object-position: ${photo.position ?? "center"}`} />
-      ) : (
-        <ResponsiveImage src={`/images/recordings/${youtubeId}.jpg`} alt="" loading="lazy" sizes="(max-width: 1023px) 90vw, 45vw" />
-      )}
-      <span class="recording-play-label">
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11L13 8Z" fill="currentColor" /></svg>
-        Play recording
-      </span>
-    </button>
-  </div>
-  <figcaption>{photo?.credit ?? "Video: Weidenbaum Center / YouTube"}</figcaption>
-</figure>
+<a
+  class:list={["watch", size]}
+  href={event.watch}
+  aria-label={`Play ${event.label}, ${event.duration}`}
+  data-youtube-embed={event.embed}
+  data-youtube-title={event.title}
+  data-youtube-label={event.question ? `${event.label} · ${event.question}` : event.label}
+>
+  {size !== "archive" && (
+    <ResponsiveImage
+      src={photo?.src ?? `/images/recordings/${event.id}.jpg`}
+      alt=""
+      loading={isFeature ? "eager" : "lazy"}
+      sizes={sizes}
+      style={`object-position: ${photo?.position ?? "center"}`}
+    />
+  )}
+  <span class="play-label">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path fill="currentColor" d="M2.5 1v12L13 7Z" /></svg>
+    <span>Play</span>
+    <span class="duration">{event.duration}</span>
+  </span>
+</a>

@@ -4,7 +4,7 @@ import { academicAppointment } from "../data/academic-appointment.ts";
 import { commentary, coverage, mediaDate } from "../data/media.ts";
 import { researchTopics, researchTopicPath } from "../data/research-topics.ts";
 import { normalizeTitle } from "./publications.ts";
-import { events } from "../data/talks.ts";
+import { events, centerEvents } from "../data/talks.ts";
 import { leadershipRoles } from "../data/leadership.ts";
 import { contentAnchor, eventAnchor } from "./content-anchors.ts";
 
@@ -90,10 +90,14 @@ export const supplementalSearchEntries: SiteSearchEntry[] = [
     title, summary: `Past ${level} course taught by Andrew Reeves.`, type: "Course", url: `/teaching/#${level}-courses`
   }))),
   ...events.map((event) => entry({
-    title: event.label,
+    title: event.question ? `${event.label} — ${event.question}` : event.label,
     summary: event.summary,
     type: "Talk",
     year: event.date.slice(0, 4),
     url: `/talks/#${eventAnchor(event.watch)}`
-  }, [event.title, event.dateLabel, "recording Weidenbaum Center"].join(" ")))
+  }, [event.title, event.dateLabel, event.format, event.source.label, event.related?.label,
+    "video recording YouTube Weidenbaum Center",
+    !centerEvents.includes(event) && "Andrew Reeves",
+    event.format !== "Book talk" && !centerEvents.includes(event) && "conversation"
+  ].filter(Boolean).join(" ")))
 ];

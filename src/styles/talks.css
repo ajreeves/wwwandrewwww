@@ -1,29 +1,223 @@
-.editorial-site .talks-page .recording-preview { margin: 0; }
-.editorial-site .talks-page .recording-frame { border: 0; border-top: 3px solid var(--rust); background: var(--ink); }
-.editorial-site .talks-page .recording-play { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: var(--ink); color: white; cursor: pointer; text-align: left; }
-.editorial-site .talks-page .recording-play img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.editorial-site .talks-page .recording-play-label { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 10px 16px; background: #ba0c2f; color: white; font-family: var(--font-sans); font-size: 1rem; font-weight: 600; line-height: 1.4; }
-.editorial-site .talks-page .recording-play:is(:hover, :focus-visible) .recording-play-label { background: #971b2f; text-decoration: underline; text-underline-offset: 4px; }
-.editorial-site .talks-page .recording-play:focus-visible { outline: 3px solid white; outline-offset: -6px; }
-.editorial-site .talks-page .recording-preview figcaption { margin-top: 8px; color: var(--muted); font-family: var(--font-sans); font-size: 0.875rem; line-height: 1.4; }
-.editorial-site .talks-page .recording-card { padding-top: 0; border-top: 0; }
-.editorial-site .talks-page .recording-card .list-title { max-width: 30ch; text-wrap: balance; line-height: 1.15; }
-.editorial-site .talks-page .event-source-link { display: inline-flex; align-items: center; min-height: 36px; margin-top: 0.75rem; font-size: 0.9375rem; }
-.editorial-site .talks-page .recording-speaker-poster { display: grid; grid-template-columns: 40% minmax(0, 1fr); height: 100%; background: var(--olive-dark); color: var(--paper); }
-.editorial-site .talks-page .recording-speaker-poster img { object-position: center 28%; }
-.editorial-site .talks-page .recording-speaker-copy { display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 20px 24px 72px; }
-.editorial-site .talks-page .recording-speaker-copy > span { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 2.3rem); line-height: 1.15; }
-.editorial-site .talks-page .recording-speaker-copy em { font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.3; }
-.editorial-site .talks-page .recording-archive { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
-.editorial-site .talks-page .recording-archive .recording-card { border-top: 1px solid var(--rule); padding-top: 20px; }
-.editorial-site .talks-page .recording-archive .small-caps { margin-top: 0; }
-.editorial-site .talks-page .recording-archive .event-source-link { min-height: 44px; margin-right: 24px; }
-@media (max-width: 760px) {
-  .editorial-site .talks-page .recording-archive { grid-template-columns: minmax(0, 1fr); }
+.talks-page {
+  padding-block: clamp(30px, 3.3vw, 46px) 46px;
+  color: var(--ink);
+  --card-gutter: clamp(15px, 1.45vw, 22px);
 }
-@media (max-width: 480px) {
-  .editorial-site .talks-page .recording-play-label { left: 12px; bottom: 12px; padding: 8px 12px; }
-  .editorial-site .talks-page .recording-speaker-copy { gap: 8px; padding: 12px 14px 54px; }
-  .editorial-site .talks-page .recording-speaker-copy > span { font-size: 1.4rem; }
-  .editorial-site .talks-page .recording-speaker-copy em { font-size: 1rem; }
+.talks-page :is(h1, h2, h3, h4, p) { margin: 0; }
+.talks-page :is(h1, h2, h3, h4) {
+  font: 400 clamp(2.9rem, 4.5vw, 4rem)/1.08 var(--font-display);
+  letter-spacing: -.018em;
+  text-wrap: balance;
+}
+.talks-page header { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(36px, 6vw, 88px); align-items: center; }
+.talks-page header p {
+  margin-top: 14px;
+  max-width: 55ch;
+  font: clamp(1.2rem, 1.58vw, 1.38rem)/1.42 var(--font-serif);
+  text-wrap: balance;
+}
+.talks-page a { color: var(--olive-dark); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+.talks-page :is(a, button):focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+.talks-page nav { border-top: 1px solid var(--rule); }
+.talks-page nav a {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 53px;
+  padding-block: 8px;
+  border-bottom: 1px solid var(--rule);
+  text-decoration: none;
+  font: 500 1.08rem/1.3 var(--font-sans);
+}
+.talks-page nav a span:first-child { flex: 1; }
+.talks-page nav a:hover span:first-child { text-decoration: underline 1px; text-underline-offset: .19em; }
+.talks-page nav b { font: 400 1.36rem/1 var(--font-display); color: var(--rust); }
+.talks-page nav span[aria-hidden] { font-size: 1.18rem; }
+.talks-page section { margin-top: clamp(32px, 3.45vw, 48px); }
+.talks-page section:first-of-type { margin-top: clamp(26px, 2.5vw, 36px); }
+.talks-page section h2 {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-bottom: 20px;
+  font-size: clamp(1.8rem, 2.65vw, 2.25rem);
+  line-height: 1.16;
+  letter-spacing: -.012em;
+}
+.talks-page section h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+.talks-page article { min-width: 0; }
+.talks-page article:target { outline: 2px solid var(--olive); outline-offset: 4px; background: #f7f4eb; }
+.talks-page .featured-talks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+.talks-page .featured-talks article {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  padding: 0 var(--card-gutter) 5px;
+  border: 1px solid var(--rule);
+  background: #f7f4eb;
+}
+.talks-page .metadata { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; padding-top: 16px; }
+.talks-page .metadata strong { font: 600 1.09rem/1.3 var(--font-sans); }
+.talks-page time { color: var(--muted); font: .93rem/1.3 var(--font-sans); font-variant-numeric: lining-nums tabular-nums; }
+.talks-page article h3 {
+  margin-block: 10px 16px;
+  font-size: clamp(1.4rem, 1.95vw, 1.65rem);
+  line-height: 1.16;
+  letter-spacing: -.012em;
+}
+.talks-page .description { margin-top: 14px; font: 1.12rem/1.38 var(--font-serif); text-wrap: pretty; }
+.talks-page .resources { display: flex; align-items: center; align-self: end; justify-content: space-between; flex-wrap: wrap; column-gap: 10px; margin-top: 8px; }
+.talks-page :is(.resources a, .channel, .external-watch) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  font: 500 .96rem/1.3 var(--font-sans);
+}
+.talks-page .watch { position: relative; text-decoration: none; }
+.talks-page .watch:not(.archive) { display: block; width: 100%; overflow: hidden; align-self: center; background: var(--olive-dark); }
+.talks-page .feature { aspect-ratio: 16 / 9; }
+.talks-page .watch img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Crop the letterboxing from the Bullard recording. */
+.talks-page #event-jAvZp5nLsFs img { transform: scale(1.65); }
+.talks-page .play-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 11px;
+  white-space: nowrap;
+  font: 500 .94rem/1.2 var(--font-sans);
+  color: #fff;
+  background: var(--olive-dark);
+  border-radius: 2px;
+}
+.talks-page .feature .play-label { position: absolute; bottom: 10px; left: 10px; }
+.talks-page .duration { padding-left: 8px; border-left: 1px solid #babda9; font-variant-numeric: tabular-nums lining-nums; }
+.talks-page .watch:not(.archive):is(:hover, :focus-visible) .play-label { background: var(--rust); }
+.talks-page .watch:is(:hover, :focus-visible) .play-label span:first-of-type { text-decoration: underline; text-underline-offset: .2em; }
+.talks-page .more-talks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-top: 30px; }
+.talks-page .more-talks article {
+  display: grid;
+  grid-template-columns: 35% 1fr;
+  grid-template-rows: auto auto 1fr auto;
+  column-gap: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.talks-page .compact { grid-area: 1 / 1 / 5 / 2; }
+.talks-page .compact img { height: auto; aspect-ratio: 16 / 9; }
+.talks-page .compact .play-label { position: relative; display: flex; justify-content: center; padding: 7px 6px; font-size: .88rem; border-radius: 0; }
+.talks-page .more-talks .metadata { padding-top: 0; }
+.talks-page .more-talks h3 { margin: 7px 0; font-size: 1.38rem; }
+.talks-page .more-talks .description { margin: 0; font-size: 1.07rem; }
+.talks-page .more-talks .resources { margin-top: 0; }
+.talks-page .year { display: grid; grid-template-columns: 8% 1fr; border-top: 1px solid var(--rule); }
+.talks-page .year:last-child { border-bottom: 1px solid var(--rule); }
+.talks-page .year h3 { padding-top: 20px; font-size: 1.52rem; color: var(--rust); }
+.talks-page .year article {
+  display: grid;
+  grid-template-columns: 4.25rem 1fr auto;
+  align-items: baseline;
+  gap: 18px;
+  padding-block: 20px;
+}
+.talks-page .year article + article { border-top: 1px solid #d9d0c0; }
+.talks-page .year h4 { font-size: 1.4rem; line-height: 1.2; }
+.talks-page .year .description { font-size: 1.07rem; margin-top: 6px; max-width: 65ch; }
+.talks-page .year .resources { align-self: center; gap: 0 24px; margin: 0; }
+.talks-page .year .play-label { padding: 0; color: var(--olive-dark); background: none; }
+.talks-page .year .duration { min-width: 4.8em; }
+.talks-page .channel { margin-top: 12px; font-size: 1rem; }
+.talks-page .credits { margin-top: 20px; font: .89rem/1.5 var(--font-sans); color: var(--muted); }
+html:has(.talk-player[open]) { overflow: hidden; }
+.talk-player {
+  box-sizing: border-box;
+  width: min(960px, calc(100% - 32px), max(300px, (100dvh - 190px) * 16 / 9));
+  max-height: calc(100dvh - 24px);
+  max-width: calc(100% - 16px);
+  margin: auto;
+  padding: 0;
+  color: var(--ink);
+  background: var(--paper);
+  border: none;
+  overscroll-behavior: contain;
+}
+.talk-player::backdrop { background: rgb(20 24 17 / .78); }
+.talk-player .player-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 18px; }
+.talk-player .player-head h2 { font-size: clamp(1.18rem, 2.3vw, 1.65rem); line-height: 1.24; text-wrap: pretty; }
+.talk-player .close-video { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; color: var(--olive-dark); font: 500 1rem var(--font-sans); }
+.talk-player .close-video span { font-size: 1.55rem; }
+.talk-player .close-video:hover { text-decoration: underline; }
+.talk-player .player-screen { aspect-ratio: 16 / 9; background: #161914; }
+.talk-player iframe { width: 100%; height: 100%; display: block; border: 0; }
+.talk-player .external-watch { margin: 4px 18px; }
+
+@media (max-width: 1130px) {
+  .talks-page .featured-talks { column-gap: 12px; }
+  .talks-page .metadata strong { font-size: 1rem; }
+  .talks-page .resources a { font-size: .91rem; }
+  .talks-page .more-talks { gap: 22px; }
+  .talks-page .more-talks article { column-gap: 15px; }
+  .talks-page .year .resources { gap: 0 12px; }
+}
+@media (max-width: 960px) {
+  .talks-page header { grid-template-columns: 1.3fr 1fr; gap: 24px; }
+  .talks-page h1 { font-size: 2.6rem; }
+  .talks-page header p { font-size: 1.16rem; line-height: 1.36; }
+  .talks-page nav a { gap: 10px; font-size: 1rem; }
+  .talks-page :is(.featured-talks, .more-talks) { grid-template-columns: 1fr; gap: 16px; }
+  .talks-page .featured-talks article {
+    grid-row: auto;
+    grid-template-columns: 43% 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 22px;
+    padding: 16px 20px 6px;
+  }
+  .talks-page .feature { grid-area: 1 / 1 / 5 / 2; margin-bottom: 10px; }
+  .talks-page .more-talks { margin-top: 22px; }
+  .talks-page .metadata { padding: 0; }
+  .talks-page article h3 { margin-block: 9px 7px; }
+  .talks-page .description { font-size: 1.07rem; margin-top: 0; }
+  .talks-page .resources { margin-top: 3px; }
+  .talks-page .year { grid-template-columns: 10% 1fr; }
+  .talks-page .year article { grid-template-columns: 3.9rem 1fr; gap: 2px 8px; padding-block: 18px 9px; }
+  .talks-page .year .resources { grid-column: 2; justify-content: start; gap: 0 24px; }
+}
+@media (max-width: 760px) {
+  .talks-page { padding-block: 24px 32px; }
+  .talks-page header { grid-template-columns: 1fr; gap: 18px; }
+  .talks-page h1 { font-size: clamp(1.95rem, 9.4vw, 2.6rem); }
+  .talks-page header p { margin-top: 10px; text-wrap: pretty; }
+  .talks-page nav a { min-height: 44px; }
+  .talks-page nav b { font-size: 1.15rem; }
+  .talks-page section h2 { font-size: 1.75rem; gap: 14px; margin-bottom: 16px; }
+}
+@media (max-width: 650px) {
+  .talks-page .featured-talks article { display: block; padding: 13px 16px 5px; }
+  .talks-page .more-talks article { grid-template-columns: 40% 1fr; gap: 10px 14px; padding-block: 15px 0; align-items: center; }
+  .talks-page .more-talks :is(.metadata, .description, .resources) { grid-column: 1 / -1; }
+  .talks-page .more-talks .resources { margin-top: -8px; }
+  .talks-page .more-talks h3 { margin: 0; font-size: clamp(1.16rem, 5.4vw, 1.4rem); text-wrap: pretty; }
+  .talks-page .more-talks .compact { grid-area: 2 / 1; }
+  .talks-page .compact .play-label { padding: 5px; font-size: .82rem; gap: 4px; }
+  .talks-page .metadata strong { font-size: 1.06rem; }
+  .talks-page article h3 { font-size: 1.5rem; margin: 8px 0 14px; }
+  .talks-page .description { font-size: 1.1rem; }
+  .talks-page .resources a { font-size: .94rem; }
+  .talks-page .year { display: block; }
+  .talks-page .year h3 { font-size: 1.3rem; padding: 12px 0 0; }
+  .talks-page .year article { display: block; padding: 10px 0 6px; }
+  .talks-page .year time { display: block; margin-bottom: 4px; }
+  .talks-page .year h4 { font-size: 1.3rem; text-wrap: pretty; }
+  .talks-page .year .resources { justify-content: space-between; gap: 0 8px; }
+  .talk-player .player-head { padding: 8px 12px 12px; display: grid; gap: 8px; }
+  .talk-player .close-video { grid-row: 1; justify-self: end; }
+  .talk-player .external-watch { margin: 2px 12px; }
+}
+@media (max-width: 370px) {
+  .talks-page .compact .play-label span:first-of-type { display: none; }
+  .talks-page .compact .duration { border-left: none; padding: 0; }
+  .talks-page .featured-talks article { padding-inline: 12px; }
+  .talks-page .resources a, .talks-page time { font-size: .87rem; }
+  .talks-page .year .resources .play-label { font-size: .87rem; }
 }

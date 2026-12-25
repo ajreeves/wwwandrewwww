@@ -6,7 +6,29 @@ import { publicationSearchText } from "../src/utils/publication-records.ts";
 import { rankedMatches } from "../src/utils/search-ranking.ts";
 import { mediaSearchEntries, supplementalSearchEntries } from "../src/utils/site-search.ts";
 import { doctoralStudents, undergraduateHonorsTheses } from "../src/data/doctoralStudents.ts";
-import { contentAnchor } from "../src/utils/content-anchors.ts";
+import { contentAnchor, eventAnchor } from "../src/utils/content-anchors.ts";
+import { events } from "../src/data/talks.ts";
+
+test("recordings retain unique deep links and can be found by speaker, topic and format", () => {
+  const talks = supplementalSearchEntries.filter(({ type }) => type === "Talk");
+  assert.equal(talks.length, events.length);
+  assert.equal(new Set(talks.map(({ url }) => url)).size, events.length);
+  for (const event of events) {
+    const url = `/talks/#${eventAnchor(event.watch)}`;
+    assert(talks.some((talk) => talk.url === url), url);
+    assert.equal(new URL(event.embed).pathname, `/embed/${event.id}`);
+    assert.match(event.duration, /^(?:\d+:)?[0-5]?\d:[0-5]\d$/);
+  }
+  for (const [query, id] of [
+    ["kugler conversation", "qpFScg4RRyY"],
+    ["civic education panel", "1T0Oz9wY6P4"],
+    ["no blank check video", "9uWOQAFgWNc"],
+    ["lanhee chen", "FEn1wxqnSUQ"],
+    ["ukraine recording", "421Ykr1wdPY"]
+  ]) {
+    assert.equal(rankedMatches(talks, query.split(" "))[0]?.url, `/talks/#event-${id}`, query);
+  }
+});
 
 test("students can be found by their questions and thesis titles at unique profile anchors", () => {
   const students = [...doctoralStudents, ...undergraduateHonorsTheses];

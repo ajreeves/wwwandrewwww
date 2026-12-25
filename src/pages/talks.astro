@@ -1,93 +1,152 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
 import RecordingPreview from "@components/RecordingPreview.astro";
 import { eventAnchor } from "../utils/content-anchors";
-
-import { events, eventPhotos } from "@data/talks";
+import { centerEvents, conversations, eventPhotos, featuredTalks } from "@data/talks";
 import { siteEnvironment } from "@data/site-environment";
 import "../styles/talks.css";
 
-const youtubeId = (url: string) => new URL(url).searchParams.get("v") ?? "";
-const featuredIds = ["9uWOQAFgWNc", "qpFScg4RRyY", "1T0Oz9wY6P4", "jAvZp5nLsFs"];
-const featuredEvents = featuredIds.map((id) => {
-  const event = events.find((event) => youtubeId(event.watch) === id);
-  if (!event) throw new Error(`Missing featured recording: ${id}`);
-  return event;
-});
-const recordingRoles: Record<string, string> = {
-  "9uWOQAFgWNc": "Speaker: Andrew Reeves",
-  "qpFScg4RRyY": "Q&A with Andrew Reeves",
-  "1T0Oz9wY6P4": "Panelist: Andrew Reeves",
-  "jAvZp5nLsFs": "Conversation with Andrew Reeves"
-};
-const recordingSections = [
-  { id: "featured-recordings", title: "With Andrew Reeves", events: featuredEvents },
-  { id: "event-archive", title: "From the Weidenbaum Center archive", events: events.filter((event) => !featuredIds.includes(youtubeId(event.watch))) }
-];
+const centerYears = [...new Set(centerEvents.map((event) => event.date.slice(0, 4)))];
 // New preview assets must resolve before the production site is released.
 const shareImage = new URL("/images/editorial/talks-share.jpg",
   siteEnvironment.noIndex && process.env.DEPLOY_PRIME_URL
     ? process.env.DEPLOY_PRIME_URL : Astro.site ?? "https://andrewreeves.org").href;
 ---
 
-<BaseLayout title="Talks and Conversations" active="Talks" description="Talks, panels, and recorded conversations with Andrew Reeves, followed by selected events from the Weidenbaum Center archive." image={shareImage} imageAlt="Talks and events — Andrew Reeves at Washington University in St. Louis; Adriana Kugler in conversation with Reeves.">
-  <div class="talks-page">
-  <PageHeader
-    title="Talks and events"
-    intro="Talks, panels, and conversations in which Andrew Reeves discusses research and public affairs."
-    compactMobile
-  />
+<BaseLayout
+  title="Talks and Events"
+  active="Talks"
+  description="Watch Andrew Reeves discuss presidential power, monetary policy, civic education and elections, and explore recordings from the Weidenbaum Center at WashU."
+  image={shareImage}
+  imageAlt="Adriana Kugler in conversation with Andrew Reeves at Washington University in St. Louis."
+>
+  <div class="container-wide talks-page">
+    <header>
+      <div>
+        <h1>Talks and events</h1>
+        <p>Andrew Reeves presents his research and talks with scholars and public officials at WashU’s Weidenbaum Center.</p>
+      </div>
+      <nav aria-label="Browse recordings">
+        <a href="#featured-recordings"><span>With Andrew Reeves</span><b>{featuredTalks.length + conversations.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="#event-archive"><span>Weidenbaum Center archive</span><b>{centerEvents.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="/news/"><span>Media and commentary</span><span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
 
-  {recordingSections.map((section) => (
-    <section class="container-wide page-section" aria-labelledby={section.id}>
-      <div class="page-section-heading">
-        <div>
-          <h2 id={section.id}>{section.title}</h2>
-          {section.id === "event-archive" && <p class="mt-3 max-w-3xl text-sm leading-[1.55] text-muted">
-            Other selected center events, including conversations led by colleagues. Dates and speakers’ titles refer to the time of each event.
-          </p>}
-        </div>
-        {section.id === "event-archive" && <a class="hidden section-action sm:inline" href="https://www.youtube.com/channel/UCvJOmn5O0jvtON27hM5GXew">YouTube channel</a>}
+    <section aria-labelledby="featured-recordings">
+      <h2 id="featured-recordings">With Andrew Reeves</h2>
+      <div class="featured-talks">
+        {featuredTalks.map((event) => (
+          <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+            <p class="metadata"><strong>{event.label}</strong><time datetime={event.date}>{event.dateLabel}</time></p>
+            <h3 id={`topic-${event.id}`}>{event.question}</h3>
+            <RecordingPreview event={event} size="feature" />
+            <p class="description">{event.summary}</p>
+            <div class="resources">
+              {[event.source, event.related].map((link) => link && (
+                <a href={link.url}>{link.label} <span aria-hidden="true">{link.url.startsWith("/") ? "→" : "↗"}</span></a>
+              ))}
+            </div>
+          </article>
+        ))}
       </div>
 
-      <div class:list={section.id === "event-archive" ? "recording-archive" : "grid gap-6 lg:grid-cols-2"}>
-        {section.events.map((event) => (
-          <article id={eventAnchor(event.watch)} class="editorial-card recording-card">
-            {section.id === "featured-recordings" && <RecordingPreview title={event.title} embed={event.embed} watch={event.watch} photo={eventPhotos[youtubeId(event.watch)]}
-              speakerPoster={youtubeId(event.watch) === "9uWOQAFgWNc" ? { name: "Andrew Reeves", topic: "No Blank Check", src: "/images/editorial/andrew-reeves-portrait.jpg" } : undefined} />}
-            <p class="small-caps mb-3 mt-5">{recordingRoles[youtubeId(event.watch)] ?? "Recorded event"} · <time datetime={event.date}>{event.dateLabel}</time></p>
-            <h3 class="list-title">
-              <a class="text-ink no-underline hover:text-olive-dark" href={event.watch}>{event.label}</a>
-            </h3>
-            <p class="mt-3 text-base leading-[1.6] text-muted">{event.summary}</p>
-            {section.id === "event-archive" && <a class="event-source-link" href={event.watch}>Watch recording<span class="sr-only">: {event.label}</span></a>}
-            <a class="event-source-link" href={event.dateSource}>Event source<span class="sr-only">: {event.label}</span></a>
+      <div class="more-talks">
+        {conversations.map((event) => (
+          <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+            <p class="metadata"><strong>{event.label}</strong><time datetime={event.date}>{event.dateLabel}</time></p>
+            <h3 id={`topic-${event.id}`}>{event.question}</h3>
+            <RecordingPreview event={event} size="compact" />
+            <p class="description">{event.summary}</p>
+            <div class="resources">
+              <a href={event.source.url}>{event.source.label} <span aria-hidden="true">↗</span></a>
+            </div>
           </article>
         ))}
       </div>
     </section>
-  ))}
+
+    <section aria-labelledby="event-archive">
+      <h2 id="event-archive">Weidenbaum Center archive</h2>
+      <div class="event-list">
+        {centerYears.map((year) => (
+          <div class="year">
+            <h3>{year}</h3>
+            <div>
+              {centerEvents.filter((event) => event.date.startsWith(year)).map((event) => (
+                <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+                  <time datetime={event.date}>{event.dateLabel.split(",")[0]}</time>
+                  <div>
+                    <h4 id={`topic-${event.id}`}>{event.label}</h4>
+                    <p class="description">{event.summary}</p>
+                  </div>
+                  <div class="resources">
+                    <RecordingPreview event={event} size="archive" />
+                    <a href={event.source.url}>{event.source.label}<span class="sr-only"> for {event.label}</span> <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <a class="channel" href="https://www.youtube.com/channel/UCvJOmn5O0jvtON27hM5GXew">More from the Center on YouTube <span aria-hidden="true">↗</span></a>
+    </section>
+    <p class="credits">
+      Recordings by the Weidenbaum Center. The <a href="https://wc.washu.edu/weidenbaum-center-newsletter-december-2023">virtual book talk</a> is illustrated with a 2026 photo of Reeves presenting research.
+      Event photos by {eventPhotos.qpFScg4RRyY.credit} (Kugler) and the Weidenbaum Center (civic education).
+    </p>
+
+    <dialog aria-labelledby="playing-title" class="talk-player">
+      <div class="player-head">
+        <h2 id="playing-title"></h2>
+        <button type="button" class="close-video">Close video <span aria-hidden="true">×</span></button>
+      </div>
+      <div class="player-screen"></div>
+      <a class="external-watch">Watch on YouTube <span aria-hidden="true">↗</span></a>
+    </dialog>
   </div>
 
   <script>
-    document.querySelectorAll<HTMLButtonElement>("[data-youtube-embed]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const embed = button.dataset.youtubeEmbed;
-        if (!embed) return;
+    const player = document.querySelector<HTMLDialogElement>(".talk-player");
+    if (player && typeof player.showModal === "function") {
+      const screen = player.querySelector<HTMLElement>(".player-screen")!;
+      const heading = player.querySelector<HTMLElement>("#playing-title")!;
+      const external = player.querySelector<HTMLAnchorElement>(".external-watch")!;
+      const close = player.querySelector<HTMLButtonElement>(".close-video")!;
+      let trigger: HTMLAnchorElement | null = null;
 
-        const title = button.dataset.youtubeTitle || "YouTube video";
-        const iframe = document.createElement("iframe");
-        iframe.src = `${embed}${embed.includes("?") ? "&" : "?"}autoplay=1`;
-        iframe.title = title;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
-        iframe.tabIndex = 0;
-
-        button.replaceWith(iframe);
-        iframe.focus({ preventScroll: true });
+      // Keep ordinary YouTube links available without JS and for new tabs.
+      document.querySelectorAll<HTMLAnchorElement>("[data-youtube-embed]").forEach((link) => {
+        link.setAttribute("aria-haspopup", "dialog");
+        link.addEventListener("click", (event) => {
+          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          trigger = link;
+          const frame = document.createElement("iframe");
+          frame.title = link.dataset.youtubeTitle!;
+          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          frame.allowFullscreen = true;
+          frame.referrerPolicy = "strict-origin-when-cross-origin";
+          frame.src = link.dataset.youtubeEmbed + "?autoplay=1&playsinline=1";
+          heading.textContent = link.dataset.youtubeLabel!;
+          external.href = link.href;
+          screen.replaceChildren(frame);
+          player.showModal();
+          close.focus({ preventScroll: true });
+        });
       });
-    });
+      close.addEventListener("click", () => player.close());
+      player.addEventListener("click", (event) => {
+        if (event.target !== player) return;
+        const rect = player.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) player.close();
+      });
+      player.addEventListener("close", () => {
+        screen.replaceChildren();
+        trigger?.focus({ preventScroll: true });
+        trigger = null;
+      });
+    }
   </script>
 </BaseLayout>

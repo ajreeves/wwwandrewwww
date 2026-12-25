@@ -78,7 +78,7 @@ body.editorial-site.narrative-interior {
   .book-description, .book-subtitle, .archive-record-summary, .archive-record-details > p,
   .publication-contribution, .publication-profile-abstract > p, .publication-essay,
   .publication-finding-list, .contact-biography > p,
-  .student-card-description, .recording-card > p:not(.small-caps)) {
+  .student-card-description) {
   font-family: var(--font-serif);
 }
 .editorial-site.narrative-interior .editorial-prose { line-height: 1.6; }
@@ -124,9 +124,6 @@ body.editorial-site.narrative-interior {
 }
 .editorial-site.narrative-interior :is(.text-muted, .archive-record-authors) { color: var(--muted); }
 .editorial-site.narrative-interior .text-ink { color: var(--ink); }
-.editorial-site.narrative-interior .talks-page .recording-frame { border-top-width: 1px; border-color: var(--rule); }
-.editorial-site.narrative-interior .talks-page .recording-play-label { background: var(--olive-dark); font-weight: 400; }
-.editorial-site.narrative-interior .talks-page .recording-play:is(:hover, :focus-visible) .recording-play-label { background: var(--rust); }
 .editorial-site.narrative-interior .publication-related-item h3 { font-weight: 400; }
 .editorial-site.narrative-interior [data-search-results] .editorial-card { background: transparent; }
 
