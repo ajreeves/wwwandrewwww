@@ -57,7 +57,7 @@ for path in ['/', '/about/', '/contact/']:
             p.get('@type') == 'Person' and title in p.get('jobTitle', []) for p in data if isinstance(p, dict)
         ):
             raise ValueError('Homepage appointments or Person metadata missing')
-if hashlib.sha256(fetch('/reevescv.pdf')).hexdigest() != 'eaeff4f1c412b9e9d7495717641f5acffdcc46d39e4a2bca07b0d1607abd09cc':
+if hashlib.sha256(fetch('/reevescv.pdf')).hexdigest() != '6b8c0f274a3cf40ce75e6d4840164870ad72c083fd286935bfc5509856584c24':
     raise ValueError('Unexpected CV revision')
 print('Verified title, appointments, metadata, indexing and CV at', origin)
 PY
