@@ -34,7 +34,6 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
       <nav aria-label="Find student work">
         <a href="#doctoral-students-heading"><span>Doctoral students</span><b>{doctoral.length}</b><span aria-hidden="true">↓</span></a>
         <a href="#undergraduate-theses-heading"><span>Undergraduate honors theses</span><b>{theses.length}</b><span aria-hidden="true">↓</span></a>
-        <a href="#advising"><span>Ask about advising</span><span aria-hidden="true">↓</span></a>
       </nav>
     </header>
 
@@ -60,13 +59,6 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
         {theses.map((student) => <StudentCard {student} />)}
       </div>
     </section>
-
-    <section aria-labelledby="advising" class="contact">
-      <h2 id="advising">Interested in working together?</h2>
-      <p>To discuss a thesis or dissertation, email Andrew Reeves with a brief description of your research question. Office hours are by appointment during the academic year.</p>
-      <a href="/contact/">Contact Andrew about advising <span aria-hidden="true">→</span></a>
-      <a href="/teaching/">Courses and syllabi <span aria-hidden="true">→</span></a>
-    </section>
   </div>
 </BaseLayout>
 
@@ -84,7 +76,7 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
   nav a span:first-child { flex: 1; }
   nav a span[aria-hidden] { font-size: 1.23rem; }
   nav b { font: 400 1.36rem/1 var(--font-display); color: var(--rust); }
-  nav a:hover span:first-child, .contact a:hover { text-decoration: underline 1px; text-underline-offset: .19em; }
+  nav a:hover span:first-child { text-decoration: underline 1px; text-underline-offset: .19em; }
   section { margin-top: clamp(32px, 3.45vw, 48px); }
   section:first-of-type { margin-top: clamp(26px, 2.7vw, 38px); }
   h2 {
@@ -99,10 +91,6 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
   h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
   .intro { margin-block: -8px 18px; max-width: none; }
   .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 4.8vw, 68px); }
-  .contact p { margin-block: -5px 16px; }
-  .contact a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
-  .contact a:first-of-type { padding: 8px 16px; background: var(--olive-dark); color: var(--paper); border-radius: 2px; margin-right: 22px; }
-  .contact a:first-of-type:hover { background: var(--olive); text-decoration: none; }
   @media (max-width: 960px) {
     header { grid-template-columns: 1.3fr 1fr; gap: 24px; }
     h1 { font-size: 2.6rem; }
@@ -110,7 +98,7 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
     nav a { gap: 10px; font-size: 1rem; }
     .directory { grid-template-columns: 1fr; }
     h2 { margin-bottom: 16px; }
-    .intro, .contact p { font-size: 1.13rem; }
+    .intro { font-size: 1.13rem; }
   }
   @media (max-width: 760px) {
     .students { padding-block: 24px 34px; }
@@ -121,10 +109,8 @@ const theses = [...undergraduateHonorsTheses].sort(newestFirst);
     h1 { font-size: clamp(1.9rem, 9.4vw, 2.6rem); }
     h2 { font-size: 1.75rem; gap: 14px; }
     .intro { margin-block: -5px 14px; }
-    .contact a { font-size: .96rem; }
   }
   @media (max-width: 440px) {
     h2 { display: block; }
-    .contact a:first-of-type { margin-right: 0; }
   }
 </style>
