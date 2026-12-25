@@ -145,8 +145,6 @@
   line-height: 1.55;
 }
 .editorial-site .page-opening-action { margin-top: 20px; }
-.editorial-site .cv-frame { background: white; border: 1px solid var(--rule); box-shadow: none; }
-.editorial-site .cv-frame iframe { display: block; border: 0; }
 .editorial-site .page-toc {
   display: flex;
   align-items: baseline;

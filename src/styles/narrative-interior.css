@@ -120,13 +120,6 @@ body.editorial-site.narrative-interior {
 .editorial-site.narrative-interior .text-ink { color: var(--ink); }
 .editorial-site.narrative-interior .publication-related-item h3 { font-weight: 400; }
 
-/* Style the CV reader's surrounding controls, never the PDF pages or text layer. */
-.editorial-site.narrative-interior .cv-frame { background: var(--paper); }
-.editorial-site.narrative-interior .cv-preview-section { padding-top: 8px; }
-.editorial-site.narrative-interior .cv-preview-controls { background: var(--paper); font-family: var(--font-sans); }
-.editorial-site.narrative-interior .cv-preview-controls button { font-weight: 400; }
-.editorial-site.narrative-interior .cv-preview-scroll { background: var(--limestone); }
-
 @media (max-width: 760px) {
   .editorial-site.narrative-interior .site-title { font-size: clamp(23px, 6.7vw, 28px); }
   .editorial-site.narrative-interior :is(.page-opening, .students-opening .page-opening) { padding-block: 28px 24px; }
