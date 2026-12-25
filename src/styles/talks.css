@@ -67,34 +67,15 @@
 }
 .talks-page .description { margin-top: 14px; font: 1.12rem/1.38 var(--font-serif); text-wrap: pretty; }
 .talks-page .resources { display: flex; align-items: center; align-self: end; justify-content: space-between; flex-wrap: wrap; column-gap: 10px; margin-top: 8px; }
-.talks-page :is(.resources a, .channel, .external-watch) {
+.talks-page :is(.resources a, .channel) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   min-height: 44px;
   font: 500 .96rem/1.3 var(--font-sans);
 }
-.talks-page .watch { position: relative; text-decoration: none; }
-.talks-page .watch:not(.archive) { display: block; width: 100%; overflow: hidden; align-self: center; background: var(--olive-dark); }
-.talks-page .feature { aspect-ratio: 16 / 9; }
-.talks-page .watch img { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* Crop the letterboxing from the Bullard recording. */
 .talks-page #event-jAvZp5nLsFs img { transform: scale(1.65); }
-.talks-page .play-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 8px 11px;
-  white-space: nowrap;
-  font: 500 .94rem/1.2 var(--font-sans);
-  color: #fff;
-  background: var(--olive-dark);
-  border-radius: 2px;
-}
-.talks-page .feature .play-label { position: absolute; bottom: 10px; left: 10px; }
-.talks-page .duration { padding-left: 8px; border-left: 1px solid #babda9; font-variant-numeric: tabular-nums lining-nums; }
-.talks-page .watch:not(.archive):is(:hover, :focus-visible) .play-label { background: var(--rust); }
-.talks-page .watch:is(:hover, :focus-visible) .play-label span:first-of-type { text-decoration: underline; text-underline-offset: .2em; }
 .talks-page .more-talks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px; margin-top: 30px; }
 .talks-page .more-talks article {
   display: grid;
@@ -129,29 +110,6 @@
 .talks-page .year .duration { min-width: 4.8em; }
 .talks-page .channel { margin-top: 12px; font-size: 1rem; }
 .talks-page .credits { margin-top: 20px; font: .89rem/1.5 var(--font-sans); color: var(--muted); }
-html:has(.talk-player[open]) { overflow: hidden; }
-.talk-player {
-  box-sizing: border-box;
-  width: min(960px, calc(100% - 32px), max(300px, (100dvh - 190px) * 16 / 9));
-  max-height: calc(100dvh - 24px);
-  max-width: calc(100% - 16px);
-  margin: auto;
-  padding: 0;
-  color: var(--ink);
-  background: var(--paper);
-  border: none;
-  overscroll-behavior: contain;
-}
-.talk-player::backdrop { background: rgb(20 24 17 / .78); }
-.talk-player .player-head { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 18px; }
-.talk-player .player-head h2 { font-size: clamp(1.18rem, 2.3vw, 1.65rem); line-height: 1.24; text-wrap: pretty; }
-.talk-player .close-video { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; white-space: nowrap; color: var(--olive-dark); font: 500 1rem var(--font-sans); }
-.talk-player .close-video span { font-size: 1.55rem; }
-.talk-player .close-video:hover { text-decoration: underline; }
-.talk-player .player-screen { aspect-ratio: 16 / 9; background: #161914; }
-.talk-player iframe { width: 100%; height: 100%; display: block; border: 0; }
-.talk-player .external-watch { margin: 4px 18px; }
-
 @media (max-width: 1130px) {
   .talks-page .featured-talks { column-gap: 12px; }
   .talks-page .metadata strong { font-size: 1rem; }
@@ -210,9 +168,6 @@ html:has(.talk-player[open]) { overflow: hidden; }
   .talks-page .year time { display: block; margin-bottom: 4px; }
   .talks-page .year h4 { font-size: 1.3rem; text-wrap: pretty; }
   .talks-page .year .resources { justify-content: space-between; gap: 0 8px; }
-  .talk-player .player-head { padding: 8px 12px 12px; display: grid; gap: 8px; }
-  .talk-player .close-video { grid-row: 1; justify-self: end; }
-  .talk-player .external-watch { margin: 2px 12px; }
 }
 @media (max-width: 370px) {
   .talks-page .compact .play-label span:first-of-type { display: none; }

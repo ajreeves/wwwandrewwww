@@ -5,6 +5,8 @@ import { eventPhotos, type Talk } from "@data/talks";
 interface Props {
   event: Talk;
   size: "feature" | "compact" | "archive";
+  sizes?: string;
+  loading?: "eager" | "lazy";
 }
 const { event, size } = Astro.props;
 const photo = eventPhotos[event.id];
@@ -26,8 +28,8 @@ const sizes = isFeature
     <ResponsiveImage
       src={photo?.src ?? `/images/recordings/${event.id}.jpg`}
       alt=""
-      loading={isFeature ? "eager" : "lazy"}
-      sizes={sizes}
+      loading={Astro.props.loading ?? (isFeature ? "eager" : "lazy")}
+      sizes={Astro.props.sizes ?? sizes}
       style={`object-position: ${photo?.position ?? "center"}`}
     />
   )}
@@ -37,3 +39,25 @@ const sizes = isFeature
     <span class="duration">{event.duration}</span>
   </span>
 </a>
+
+<style>
+  .watch { position: relative; text-decoration: none; }
+  .watch:not(.archive) { display: block; width: 100%; overflow: hidden; align-self: center; background: var(--olive-dark); }
+  .watch.feature { aspect-ratio: 16 / 9; }
+  .watch :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .play-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 11px;
+    white-space: nowrap;
+    font: 500 .94rem/1.2 var(--font-sans);
+    color: #fff;
+    background: var(--olive-dark);
+    border-radius: 2px;
+  }
+  .feature .play-label { position: absolute; bottom: 10px; left: 10px; }
+  .duration { padding-left: 8px; border-left: 1px solid #babda9; font-variant-numeric: tabular-nums lining-nums; }
+  .watch:not(.archive):is(:hover, :focus-visible) .play-label { background: var(--rust); }
+  .watch:is(:hover, :focus-visible) .play-label span:first-of-type { text-decoration: underline; text-underline-offset: .2em; }
+</style>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import RecordingPlayer from "@components/RecordingPlayer.astro";
 import RecordingPreview from "@components/RecordingPreview.astro";
 import { eventAnchor } from "../utils/content-anchors";
 import { centerEvents, conversations, eventPhotos, featuredTalks } from "@data/talks";
@@ -97,56 +98,6 @@ const shareImage = new URL("/images/editorial/talks-share.jpg",
       Event photos by {eventPhotos.qpFScg4RRyY.credit} (Kugler) and the Weidenbaum Center (civic education).
     </p>
 
-    <dialog aria-labelledby="playing-title" class="talk-player">
-      <div class="player-head">
-        <h2 id="playing-title"></h2>
-        <button type="button" class="close-video">Close video <span aria-hidden="true">×</span></button>
-      </div>
-      <div class="player-screen"></div>
-      <a class="external-watch">Watch on YouTube <span aria-hidden="true">↗</span></a>
-    </dialog>
+    <RecordingPlayer />
   </div>
-
-  <script>
-    const player = document.querySelector<HTMLDialogElement>(".talk-player");
-    if (player && typeof player.showModal === "function") {
-      const screen = player.querySelector<HTMLElement>(".player-screen")!;
-      const heading = player.querySelector<HTMLElement>("#playing-title")!;
-      const external = player.querySelector<HTMLAnchorElement>(".external-watch")!;
-      const close = player.querySelector<HTMLButtonElement>(".close-video")!;
-      let trigger: HTMLAnchorElement | null = null;
-
-      // Keep ordinary YouTube links available without JS and for new tabs.
-      document.querySelectorAll<HTMLAnchorElement>("[data-youtube-embed]").forEach((link) => {
-        link.setAttribute("aria-haspopup", "dialog");
-        link.addEventListener("click", (event) => {
-          if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          trigger = link;
-          const frame = document.createElement("iframe");
-          frame.title = link.dataset.youtubeTitle!;
-          frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-          frame.allowFullscreen = true;
-          frame.referrerPolicy = "strict-origin-when-cross-origin";
-          frame.src = link.dataset.youtubeEmbed + "?autoplay=1&playsinline=1";
-          heading.textContent = link.dataset.youtubeLabel!;
-          external.href = link.href;
-          screen.replaceChildren(frame);
-          player.showModal();
-          close.focus({ preventScroll: true });
-        });
-      });
-      close.addEventListener("click", () => player.close());
-      player.addEventListener("click", (event) => {
-        if (event.target !== player) return;
-        const rect = player.getBoundingClientRect();
-        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) player.close();
-      });
-      player.addEventListener("close", () => {
-        screen.replaceChildren();
-        trigger?.focus({ preventScroll: true });
-        trigger = null;
-      });
-    }
-  </script>
 </BaseLayout>
