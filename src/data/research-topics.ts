@@ -41,6 +41,7 @@ export const researchTopics: ResearchTopic[] = [
 // An explicit empty array keeps work outside these five areas in the full archive.
 // See docs/research-cleanup.md for the reviewed membership table and rationale.
 export const publicationTopicAssignments: Record<string, readonly ResearchTopicSlug[]> = {
+  "suspicion-to-sacrifice": ["election-administration"],
   "persistence-of-localism": ["political-geography"],
   "municipal-administration": ["democratic-accountability", "election-administration"],
   "private-funding": ["election-administration"],

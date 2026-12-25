@@ -36,6 +36,17 @@ test("journal citations preserve every author, known publication year, canonical
   assert.equal(compactPublicationAuthors(paper.data.authors.slice(0, 3)), "First Author, Second Author, Andrew Reeves");
 });
 
+test("article numbers are distinct from issue and page numbers in exported citations", () => {
+  const url = "https://doi.org/10.1016/j.electstud.2026.103205";
+  const article = entry({ bibliography: { articleNumber: "103205", url } });
+  const citation = publicationCitation(article, { volume: "105", doi: "10.1016/j.electstud.2026.103205" });
+  assert.match(citation.bibtex, /eid = \{103205\}/);
+  assert.ok(citation.bibtex.includes(`url = {${url}}`));
+  assert.deepEqual(tagsFor(citation, "citation_abstract_html_url"), [url]);
+  assert.doesNotMatch(citation.bibtex, /(?:pages|number) =/);
+  assert.deepEqual(tagsFor(citation, "citation_firstpage"), []);
+});
+
 test("forthcoming chapters include book and editors without inventing a publication date or journal", () => {
   const citation = publicationCitation(entry({ type: "Chapter", year: "Forthcoming", venue: "Handbook", bibliography: { editors: ["An Editor", "Another Editor"], publisher: "De Gruyter" } }), {});
   assert.deepEqual(tagsFor(citation, "citation_publication_date"), []);

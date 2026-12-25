@@ -118,6 +118,7 @@ const designRows = (isReview ? [
 const citationRows = [
   { label: "Venue", value: venue },
   { label: "Volume", value: meaningfulValue(metadata?.volume) },
+  { label: "Article number", value: publication.data.bibliography?.articleNumber },
   { label: "Issue", value: meaningfulValue(metadata?.issue) },
   { label: "Pages", value: meaningfulValue(publication.data.bibliography?.pages ?? metadata?.pages) },
   { label: "DOI", value: doiValue }

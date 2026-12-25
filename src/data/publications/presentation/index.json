@@ -1,5 +1,131 @@
 [
   {
+    "slug": "from-suspicion-to-sacrifice-generalized-cheating-beliefs-election-fraud-and-willingness-to",
+    "title": "From suspicion to sacrifice: Generalized cheating beliefs, election fraud, and willingness to pay for election security",
+    "authors": [
+      "Brian J. Gaines",
+      "James G. Gimpel",
+      "Andrew Reeves"
+    ],
+    "year": 2027,
+    "publication_type": "journal article",
+    "journal": "Electoral Studies",
+    "volume": "105",
+    "issue": null,
+    "pages": null,
+    "doi": "10.1016/j.electstud.2026.103205",
+    "citation": "Gaines, Brian J., James G. Gimpel, and Andrew Reeves. 2027. “From suspicion to sacrifice: Generalized cheating beliefs, election fraud, and willingness to pay for election security.” Electoral Studies 105, 103205. https://doi.org/10.1016/j.electstud.2026.103205.",
+    "links": {
+      "pdf": "https://jan-preview-papers--andrew-reeves.netlify.app/papers/suspicion-to-sacrifice.pdf",
+      "journal": null,
+      "replication_data": null,
+      "code": null
+    },
+    "card_summary": "People with less confidence in vote counting were more willing to accept cuts to other public services to fund election security.",
+    "abstract": "Why do citizens arrive at such different judgments about election fraud? We argue that election-fraud perceptions partly reflect broader beliefs about how often ordinary people cheat when opportunities to do so arise. Using national surveys conducted in 2024 and 2026, we examine an ordered set of associations linking generalized cheating perceptions to perceived absentee-ballot fraud, confidence in election administration, and willingness to accept public-service tradeoffs for additional election resources. Generalized cheating strongly predicts fraud estimates even after party identification, ideology, demographics, and state differences are taken into account. Greater perceived fraud is associated with lower election confidence, and lower confidence in turn predicts greater costly support. Item-level and count-model checks show that this final relationship is not an artifact of a single tradeoff. An associational path analysis reproduces the proposed ordering in both surveys, although the observational design does not identify causal mediation. The results show that partisan and ideological differences coexist with broader expectations about ordinary rule-following and that institutional confidence is the most consistent bridge from suspicion to costly commitment.",
+    "plain_english_summary": "Americans who thought cheating was common in everyday life also estimated higher rates of absentee-ballot fraud. Those who perceived more fraud had less confidence in how votes were counted. People with less confidence were more willing to give up other public services to fund election security.",
+    "research_question": "How do beliefs about everyday cheating relate to perceptions of absentee-ballot fraud, confidence in elections, and willingness to give up public services for election security?",
+    "research_highlights": [
+      "Respondents who thought everyday cheating was more common estimated higher rates of absentee-ballot fraud, even after accounting for party affiliation and ideology.",
+      "Those who perceived more absentee-ballot fraud expressed less confidence that votes were counted as intended.",
+      "In both surveys, people with less confidence in vote counting were willing to make more sacrifices for election security. Shorter public pool hours drew more support than delays in road repairs."
+    ],
+    "methods": [
+      "Weighted regression models with state controls",
+      "Analysis of individual tradeoffs and the number accepted",
+      "Associational path analysis"
+    ],
+    "data_sources": [
+      "2024 Cooperative Election Study conducted by YouGov (2,000 respondents)",
+      "May 2026 NORC survey (2,256 respondents)"
+    ],
+    "key_variables": [
+      "Perceived frequency of everyday cheating",
+      "Estimated prevalence of absentee-ballot fraud",
+      "Confidence in the national vote count",
+      "Willingness to trade public services for election security"
+    ],
+    "identification_strategy": null,
+    "geography": "United States",
+    "time_period": "2024 and 2026",
+    "unit_of_analysis": "Individual survey respondent",
+    "policy_relevance": "The surveys ask which public services Americans would be willing to scale back to devote more resources to election administration.",
+    "pull_quote": null,
+    "pull_quote_page": null,
+    "confidence_notes": "Volume 105 is dated 2027. The publisher uses article number 103205. The authors make data available on request and describe the survey associations as observational.",
+    "tags": [
+      "Election Administration",
+      "Public Opinion",
+      "Observational study",
+      "Survey analysis",
+      "Absentee ballots",
+      "Election confidence",
+      "Cheating beliefs",
+      "Election fraud perceptions",
+      "Public services",
+      "Election security"
+    ],
+    "filters": {
+      "substantive_area": [
+        "Election Administration",
+        "Public Opinion"
+      ],
+      "government_level": [],
+      "research_design": [
+        "Observational study",
+        "Survey analysis"
+      ],
+      "methods": [
+        "Weighted regression models with state controls",
+        "Analysis of individual tradeoffs and the number accepted",
+        "Associational path analysis"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "time_period": [
+        "2024 and 2026"
+      ],
+      "keywords": [
+        "Absentee ballots",
+        "Election confidence",
+        "Cheating beliefs"
+      ],
+      "related_topics": [
+        "Election fraud perceptions",
+        "Public services",
+        "Election security"
+      ]
+    },
+    "evidence": {
+      "research_question": {
+        "pages": [
+          1
+        ]
+      },
+      "main_findings": {
+        "pages": [
+          1,
+          4,
+          5,
+          6,
+          7,
+          11
+        ]
+      },
+      "methods": {
+        "pages": [
+          4,
+          5,
+          6,
+          7,
+          9,
+          11
+        ]
+      }
+    }
+  },
+  {
     "slug": "elections-and-representation-in-american-municipal-administration",
     "title": "Elections and Representation in American Municipal Administration",
     "authors": [

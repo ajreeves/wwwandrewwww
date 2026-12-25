@@ -10,8 +10,17 @@ const baseEntry = {
   featured: z.boolean().default(false)
 };
 
+// Keep preview-only papers out of every production route, including search
+// and related work, even after the January launch.
+const previewPapers = ["suspicion-to-sacrifice"];
+const includePreviews = (process.env.CONTEXT === "deploy-preview" &&
+  (!process.env.REVIEW_ID || process.env.REVIEW_ID === "7")) ||
+  (import.meta.env.DEV && process.env.CONTEXT !== "production");
 const publications = defineCollection({
-  loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/publications" }),
+  loader: glob({
+    pattern: ["**/*.{md,mdx}", ...(includePreviews ? [] : previewPapers.map(id => `!${id}.mdx`))],
+    base: "./src/content/publications"
+  }),
   schema: z.object({
     ...baseEntry,
     type: z.enum(["Book", "Article", "Chapter", "Working Paper", "Review"]),
@@ -21,6 +30,8 @@ const publications = defineCollection({
     cardSummary: z.string().optional(),
     resourceNote: z.string().optional(),
     bibliography: z.object({
+      url: z.string().url().optional(),
+      articleNumber: z.string().optional(),
       editors: z.array(z.string()).optional(),
       publisher: z.string().optional(),
       pages: z.string().optional()

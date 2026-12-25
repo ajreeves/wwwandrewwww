@@ -14,6 +14,7 @@ import "../styles/home.css";
 const books = (await getCollection("books")).sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year));
 // Short homepage treatments; publication pages and citations retain full titles.
 const articleNotes: Record<string, { title?: string; finding: string }> = {
+  "suspicion-to-sacrifice": { title: "From suspicion to sacrifice", finding: "People who expected more cheating in everyday life also thought absentee-ballot fraud was more common." },
   "municipal-administration": { finding: "Elected municipal clerks report focusing more on residents’ needs than appointed clerks do." },
   "private-funding": { finding: "Americans are wary of private election funding; arguments for and against bans change opinion only modestly." },
   "rising-seas": { title: "Rising Seas, Rising Concerns", finding: "Sea-level vulnerability is associated with greater support for climate mitigation, especially among residents strongly attached to their communities." },

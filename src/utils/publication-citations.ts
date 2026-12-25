@@ -64,7 +64,7 @@ const escapeBibTeX = (text: string) => text.replace(/[\\{}&%$#_~^]/g, (character
 export function publicationCitation(publication: Publication, metadata: Metadata | undefined = getPublicationMetadata(publication)) {
   const { data } = publication;
   const links = publicationLinks(publication, metadata);
-  const url = `${siteUrl}/research/${publication.id}/`;
+  const url = data.bibliography?.url ?? `${siteUrl}/research/${publication.id}/`;
   const pdf = links.find((link) => link.label === "PDF")?.url;
   const doi = links.find((link) => link.label === "DOI")?.url.replace(/^https?:\/\/(?:dx\.)?doi\.org\//, "");
   const year = /^\d{4}$/.test(String(data.year)) ? String(data.year) : "";
@@ -105,6 +105,7 @@ export function publicationCitation(publication: Publication, metadata: Metadata
   field("publisher", publisher);
   field("volume", metadata?.volume);
   field("number", metadata?.issue);
+  field("eid", data.bibliography?.articleNumber);
   field("pages", pages.replace(/\s*[-–—]+\s*/g, "--"));
   field("doi", doi);
   field("url", url);
