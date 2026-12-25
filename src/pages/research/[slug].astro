@@ -6,6 +6,7 @@ import { getPublicationMetadata, validatePublicationMappings, type Publication }
 import publicationFigures from "../../data/publication-figures.json";
 import { normalizeTitle, yearRank, publicationSummary } from "../../utils/publications";
 import ResponsiveImage from "@components/ResponsiveImage.astro";
+import SuspicionToSacrifice from "@components/SuspicionToSacrifice.astro";
 import { publicationLinks, publicationCitation } from "../../utils/publication-citations";
 import { relatedPublicationsFor } from "../../utils/publication-related";
 
@@ -251,6 +252,16 @@ const publicationStructuredData = {
   <Fragment slot="head">
     {citationTags.map(({ name, content }) => <meta name={name} content={content} />)}
   </Fragment>
+  {publication.id === "suspicion-to-sacrifice" && metadata ? (
+    <SuspicionToSacrifice
+      publication={publication}
+      metadata={metadata}
+      byline={formatAuthors(authors.map((author) => author.replaceAll(" ", "\u00a0")))}
+      citation={fullCitation}
+      bibtex={bibtex}
+      related={displayedRelatedPublications.slice(0, 2)}
+    />
+  ) : (
   <article class="publication-profile container-wide">
     <header class:list={["publication-profile-hero", heroFigure && "publication-profile-hero-with-figure"]}>
       <div class="publication-profile-main">
@@ -443,6 +454,7 @@ const publicationStructuredData = {
       )}
     </nav>
   </article>
+  )}
 
   <script>
     const copyCitationText = async (citation: string) => {
