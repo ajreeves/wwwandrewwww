@@ -43,7 +43,7 @@ const navItems = [
   { label: "Research", href: "/research/", activeOn: ["Research"] },
   { label: "Books", href: "/books/", activeOn: ["Books"] },
   { label: "Teaching", href: "/teaching/", activeOn: ["Teaching", "Students"], child: { label: "Students", href: "/students/", active: "Students" } },
-  { label: "Media", submenuLabel: "Coverage and commentary", href: "/news/", activeOn: ["News", "Talks"], child: { label: "Talks and events", href: "/talks/", active: "Talks" } },
+  { label: "Media", submenuLabel: "Media and commentary", href: "/news/", activeOn: ["News", "Talks"], child: { label: "Talks and events", href: "/talks/", active: "Talks" } },
   { label: "CV", href: "/cv/", activeOn: ["CV"] },
   { label: "Contact", href: "/contact/", activeOn: ["Contact"] },
   { label: "Search", href: "/search/", activeOn: ["Search"] }
@@ -135,8 +135,7 @@ const navItems = [
               <address>
                 <strong>Andrew Reeves</strong><br />
                 Washington University in St. Louis<br />
-                MSC 1027-228-170<br />
-                1 Brookings Drive<br />
+                <span>MSC 1027-228-170</span> · <span>1 Brookings Drive</span><br />
                 St. Louis, MO 63130-4899
               </address>
               <div class="footer-contact-links">
@@ -151,16 +150,12 @@ const navItems = [
             <nav class="footer-explore" aria-labelledby="footer-explore-heading">
               <h2 id="footer-explore-heading" class="footer-heading">Explore</h2>
               <ul class="footer-nav">
-                <li><a href="/about/">About</a></li>
-                <li><a href="/research/">Research</a></li>
-                <li><a href="/books/">Books</a></li>
-                <li><a href="/teaching/">Teaching</a></li>
-                <li><a href="/students/">Students</a></li>
-                <li><a href="/talks/">Talks and events</a></li>
-                <li><a href="/news/">Media</a></li>
-                <li><a href="/cv/">CV</a></li>
-                <li><a href="/contact/">Contact</a></li>
-                <li><a href="/search/">Search</a></li>
+                {navItems.map((item) => (
+                  <>
+                    <li><a href={item.href}>{item.label}</a></li>
+                    {item.child && <li><a href={item.child.href}>{item.child.label}</a></li>}
+                  </>
+                ))}
               </ul>
             </nav>
           </div>
@@ -222,17 +217,22 @@ const navItems = [
       document.addEventListener("click", (event) => {
         navGroups.forEach((group) => { if (!group.contains(event.target as Node)) group.open = false; });
       });
-      // Do not retain an open desktop dropdown when switching to the mobile menu.
-      window.matchMedia("(max-width: 1200px)").addEventListener("change", () => {
-        navGroups.forEach((group) => { group.open = false; });
-        closeNavigation();
-      });
-
       const closeNavigation = () => {
+        navGroups.forEach((group) => { group.open = false; });
         navToggle?.setAttribute("aria-expanded", "false");
         navToggle?.setAttribute("aria-label", "Open navigation menu");
         navList?.classList.remove("nav-list-open");
       };
+
+      // Close before history saves the page, including the expanded header's height.
+      navList?.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("a") &&
+          !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) closeNavigation();
+      });
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) closeNavigation();
+      });
+      window.matchMedia("(max-width: 1200px)").addEventListener("change", closeNavigation);
 
       navToggle?.addEventListener("click", () => {
         const expanded = navToggle.getAttribute("aria-expanded") === "true";

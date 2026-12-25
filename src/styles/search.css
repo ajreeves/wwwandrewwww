@@ -39,7 +39,7 @@
   align-items: center;
   margin-top: 22px;
   background: #f7f4eb;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--control-border);
   border-radius: 2px;
 }
 .search-page form:focus-within { border-color: var(--olive); box-shadow: 0 0 0 1px var(--olive); }
@@ -147,7 +147,7 @@
     max-width: 58%;
     padding-inline: 8px 4px;
     background: transparent;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--control-border);
     border-radius: 2px;
     font-size: .95rem;
   }

@@ -1,6 +1,7 @@
 import { doctoralStudents, undergraduateHonorsTheses } from "../data/doctoralStudents.ts";
 import { courses, courseArchive } from "../data/teaching.ts";
 import { academicAppointment } from "../data/academic-appointment.ts";
+import { cv } from "../data/cv.ts";
 import { commentary, coverage, mediaDate } from "../data/media.ts";
 import { researchTopics, researchTopicPath } from "../data/research-topics.ts";
 import type { CollectionEntry } from "astro:content";
@@ -62,17 +63,19 @@ export function researchSearchEntries(publications: Publication[], books: Collec
 }
 
 const pages = [
-  { title: "About Andrew Reeves", url: "/about/", summary: "Biography, research interests, university leadership and photographs.", keywords: `${academicAppointment.title} Harvard PhD Hoover visiting fellow professor of law by courtesy` },
+  { title: "About Andrew Reeves", alias: "Hoover Institution", url: "/about/", summary: "Biography, research interests, university leadership and Reeves’s visiting fellowship at the Hoover Institution.", keywords: `${academicAppointment.title} Harvard PhD photographs visiting fellow professor of law by courtesy` },
   { title: "University leadership", url: "/#leadership", summary: "The Weidenbaum Center, Frick Initiatives, and Office of the Chancellor.", keywords: "administration administrative portfolio Ordered Liberty" },
   { title: "Research", url: "/research/", summary: "Publications, abstracts, PDFs and replication materials.", keywords: "presidency federal spending political geography public opinion" },
   { title: "Books", url: "/books/", summary: "No Blank Check and The Particularistic President, with reviews and publication information.", keywords: "Cambridge presidential power" },
   { title: "Teaching", url: "/teaching/", summary: "Courses, syllabi and teaching awards in American politics.", keywords: "David Hadas Delores K. Kennedy undergraduate graduate classes" },
+  { title: "Election Day as a classroom", url: "/teaching/#election-day", summary: "WashU students counted voters in line at St. Louis polling places on Election Day in 2016.", keywords: "field study polling stations" },
   { title: "Students and advising", url: "/students/", summary: "Doctoral dissertations, undergraduate honors theses and research with students.", keywords: "mentorship mentoring alumni" },
-  { title: "Media and commentary", url: "/news/", summary: "Essays, news coverage, public conversations and interview requests.", keywords: "press op-eds journalism reporters biography photo" },
-  { title: "Talks and events", url: "/talks/", summary: "Recordings of public talks, panels and Weidenbaum Center conversations.", keywords: "video YouTube speakers" },
-  { title: "Contact", url: "/contact/", summary: "Email, office hours, telephone and mailing address.", keywords: "reeves@wustl.edu 314-935-5636 Seigle Hall directions office appointment" },
-  { title: "Biography and photo", url: "/contact/#press-resources", summary: "A short biography to copy and a downloadable portrait of Andrew Reeves.", keywords: "headshot press kit speaker bio photograph journalist organizer" },
-  { title: "Curriculum vitae", url: "/cv/", summary: "Download Andrew Reeves’s academic CV.", keywords: "resume vita academic record" }
+  { title: "Media and commentary", alias: "Press", url: "/news/", summary: "Essays, news coverage, public conversations and interview requests.", keywords: "press op-eds journalism reporters biography photo" },
+  { title: "Election Analyst Panel", url: "/news/#featured-panel", summary: "Reeves moderated a discussion with Dave Wasserman, Jacob Rubashkin and Geoffrey Skelley at Harvard University.", keywords: "2025 Political Analytics conference public conversations" },
+  { title: "Talks and events", alias: "Speaking", url: "/talks/", summary: "Recordings of public talks, panels and Weidenbaum Center conversations.", keywords: "video YouTube speakers lectures" },
+  { title: "Contact", url: "/contact/", summary: "Email, office hours, telephone and mailing address.", keywords: "reeves@wustl.edu 314-935-5636 Seigle Hall directions office appointment speaking invitations speaker requests" },
+  { title: "Biography and photo", alias: "Press", url: "/contact/#press-resources", summary: "A short biography to copy and a downloadable portrait of Andrew Reeves.", keywords: "headshot press kit speaker bio photograph journalist organizer" },
+  { title: "Curriculum vitae", alias: "CV PDF", url: "/cv/", summary: "Browse or download Andrew Reeves’s academic CV.", keywords: "resume vita academic record", resources: [{ label: "Open PDF", url: cv.path }] }
 ] as const;
 
 // Some essays also have a longer, curated writing entry, sometimes at a syndicated URL.
@@ -104,11 +107,11 @@ export const supplementalSearchEntries: SiteSearchEntry[] = [
   ...pages.map(({ keywords, ...page }) => entry({ ...page, type: "Page" }, keywords)),
   ...researchTopics.map((topic) => entry({
     title: topic.label,
-    alias: topic.shortLabel,
+    alias: topic.alias,
     summary: topic.description,
     type: "Research topic",
     url: researchTopicPath(topic.slug)
-  })),
+  }, topic.question)),
   ...leadershipRoles.map((role) => entry({
     title: role.name,
     summary: `${role.role}. ${role.description}`,

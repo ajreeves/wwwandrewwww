@@ -32,7 +32,7 @@ if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster decl
   <h2 id="selected-heading">Selected research</h2>
   <div class="studies">
     {selected.map(({id, title, finding, book, authors, chart}) => (
-      <a href={`/research/${id}/`} class="study" aria-labelledby={`study-${id}`}>
+      <a href={book ? `/books/#${id}` : `/research/${id}/`} class="study" aria-labelledby={`study-${id}`}>
         <div class:list={["preview", { featured: topic }]}>
           {chart && <StudyChart chart={chart} />}
           {book && (
@@ -122,6 +122,7 @@ if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster decl
 </section>
 
 <style>
+  .highlights { color: var(--ink); }
   h2 {
     display: flex;
     align-items: center;
@@ -142,7 +143,7 @@ if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster decl
     padding: 0 clamp(16px, 1.6vw, 24px) 19px;
   }
   .preview { display: grid; place-items: center; padding-block: 18px; border-bottom: 1px solid var(--rule); }
-  .featured { container-type: inline-size; }
+  .preview { container-type: inline-size; }
   .book {
     display: flex;
     gap: 7%;
@@ -182,28 +183,12 @@ if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster decl
   .flood div + div { border-left: 1px solid var(--rule); }
   .flood b { display: block; font: 400 3.3rem/1.2 var(--font-display); color: var(--olive); }
   .flood div + div b { color: var(--rust); }
-  @media (min-width: 761px) {
-    .featured { height: 187px; grid-template-rows: 1fr; }
-  }
-  @container (min-width: 271px) and (max-width: 309px) {
+  .featured { height: 187px; grid-template-rows: 1fr; }
+  @container (max-width: 309px) {
     .book { gap: 5%; }
-    .book span { font-size: 1.07rem; }
-  }
-  @container (max-width: 270px) {
-    .book div { display: none; }
-    .flood b { font-size: 2.35rem; }
-    .flood, .flood small { font-size: .8rem; }
-  }
-  @container (max-width: 219px) {
-    .book img { height: min(108px, 100cqi); }
-    .retention strong { font-size: min(20cqi, 1.65rem); }
-    .retention span { display: none; }
-    .retention::before { background: var(--paper); }
-    .flood { grid-template-columns: 1fr; gap: 7px; font-size: .73rem; }
-    .flood div + div { border: 0; }
-    .flood strong, .flood small { display: none; }
-    .flood b { font-size: 1.25rem; }
-    .flood b::after { content: " pts"; font-size: .84rem; }
+    .book span { font-size: 1.05rem; }
+    .book img { height: 124px; }
+    .flood b { font-size: 2.5rem; }
   }
   svg { display: block; overflow: hidden; }
   .preview > svg { width: 100%; max-width: 20rem; mix-blend-mode: multiply; }
@@ -223,35 +208,29 @@ if (!disasters || !("rows" in disasters)) throw new Error("Missing disaster decl
   .study:hover { color: var(--olive-dark); border-color: var(--olive); }
   .study:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .18em; }
   p { margin: 0; font: 1.125rem/1.4 var(--font-serif); }
-  @media (max-width: 940px) {
-    .studies { gap: 12px; }
-    h3 span { display: none; }
-    p { font-size: 1.0625rem; }
+  @container (max-width: 285px) {
+    text, .label, .value { font-size: 16px; }
+    .flood { font-size: .88rem; }
+  }
+  @media (max-width: 1080px) {
+    .studies { grid-template-columns: 1fr; gap: 14px; }
+    .study { grid-template-columns: 46% 1fr; grid-template-rows: auto; align-items: center; gap: 24px; padding-block: 16px; }
+    .preview { border: 0; padding-block: 0; }
+    .featured { height: 150px; }
+    h3 { margin-top: 0; }
   }
   @media (max-width: 760px) {
     .highlights { padding-top: 26px; }
-    .studies { grid-template-columns: 1fr; gap: 0; }
-    h2 { margin-bottom: 6px; }
-    h2::after { display: none; }
-    .study {
-      grid-template-columns: 32% 1fr;
-      align-items: center;
-      gap: 16px;
-      grid-template-rows: auto;
-      background: none;
-      border: 0;
-      padding: 16px 0;
-    }
-    .study + .study { border-top: 1px solid var(--rule); }
-    .preview { padding: 0; border: 0; background-color: var(--paper); }
-    h3 { margin-block: 0 5px; font-size: 1.32rem; }
-    p { font-size: 1rem; line-height: 1.32; }
+    h2 { margin-bottom: 14px; gap: 14px; }
+    .study { gap: 16px; padding: 16px; }
+    h3 { font-size: 1.4rem; }
+    p { font-size: 1.1rem; line-height: 1.36; }
   }
-  @media (max-width: 550px) {
-    /* At thumbnail size keep the plotted evidence and link to the labelled original. */
-    .preview text:not(.value), .preview circle, .preview .legend { display: none; }
-    .preview > svg { width: 100%; height: auto; aspect-ratio: 1.14; }
-    .study { gap: 12px; }
-    .preview .value { font-size: 32px; transform-box: fill-box; transform-origin: left center; transform: scaleY(.56); }
+  @media (max-width: 680px) {
+    .study { grid-template-columns: minmax(0,1fr); gap: 13px; }
+    .study-text { display: contents; }
+    h3 { grid-row: 1; margin: 0; }
+    .preview { border-block: 1px solid var(--rule); padding-block: 14px; }
+    .featured { height: 180px; }
   }
 </style>

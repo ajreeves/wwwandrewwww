@@ -7,6 +7,7 @@ body.editorial-site.narrative-interior {
   --muted: #655b55;
   --rust: #655138;
   --rule: #c7bcaa;
+  --control-border: #837667;
   --olive: #4d5943;
   --olive-dark: #30382b;
   --tobacco: #655138;
@@ -21,6 +22,13 @@ body.editorial-site.narrative-interior {
 .narrative-interior ::selection { background: #cbd0bc; color: var(--ink); }
 .narrative-interior a { text-decoration-color: var(--rule); }
 .narrative-interior a:hover { text-decoration-color: currentColor; }
+.narrative-interior summary.disclosure { gap: 6px; }
+.narrative-interior summary.disclosure::after {
+  content: "+" / "";
+  font: 400 1.16rem/1 var(--font-sans);
+  text-decoration: none;
+}
+.narrative-interior details[open] > summary.disclosure::after { content: "−" / ""; }
 .editorial-site.narrative-interior .site-header { border-top-width: 3px; }
 .editorial-site.narrative-interior .site-title {
   font-family: var(--font-display);

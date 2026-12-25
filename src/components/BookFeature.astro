@@ -46,7 +46,7 @@ const byline = new Intl.ListFormat("en").format(authors.map((name) => name.repla
       </svg>
     </a>
     <details>
-      <summary>Cite this book<span class="sr-only"> titled {title}</span></summary>
+      <summary class="disclosure">Cite this book<span class="sr-only"> titled {title}</span></summary>
       <div class="citation" role="group" aria-label={`Citation for ${title}`}>
         <p>{citation}</p>
         <div class="copy">
@@ -54,7 +54,7 @@ const byline = new Intl.ListFormat("en").format(authors.map((name) => name.repla
           <button type="button" data-copy-text={bibtex} hidden aria-live="polite">Copy BibTeX</button>
         </div>
         <details>
-          <summary>View BibTeX<span class="sr-only"> for {title}</span></summary>
+          <summary class="disclosure">View BibTeX<span class="sr-only"> for {title}</span></summary>
           <pre><code>{bibtex}</code></pre>
         </details>
       </div>
@@ -106,8 +106,6 @@ const byline = new Intl.ListFormat("en").format(authors.map((name) => name.repla
   .publisher:hover { background: var(--olive); }
   summary, button { color: var(--olive-dark); list-style: none; text-underline-offset: .22em; text-decoration: underline; text-decoration-color: var(--rule); }
   summary::-webkit-details-marker { display: none; }
-  summary::after { content: "+" / ""; text-decoration: none; font-size: 1.25rem; }
-  details[open] > summary::after { content: "−" / ""; }
   summary:hover, button:hover { text-decoration-color: currentColor; }
   .citation { min-width: 0; flex: 0 0 100%; padding: 18px 18px 6px; background: #f7f4eb; border: 1px solid var(--rule); }
   .citation p { font: 1.08rem/1.45 var(--font-serif); }

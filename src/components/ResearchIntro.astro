@@ -26,7 +26,7 @@ const navTitle = current ? "Explore other topics" : "Explore by topic";
       {topics.map((topic) => (
         <li>
           <a href={researchTopicPath(topic.slug)}>
-            <strong>{topic.shortLabel ?? topic.label}</strong>
+            <strong>{topic.label}</strong>
             <span>{topic.question}</span>
             <span class="arrow" aria-hidden="true">→</span>
           </a>
@@ -59,6 +59,7 @@ const navTitle = current ? "Explore other topics" : "Explore by topic";
 
 <style>
   .research-intro {
+    color: var(--ink);
     display: grid;
     grid-template-columns: 4fr 5fr;
     gap: clamp(32px, 6vw, 92px);

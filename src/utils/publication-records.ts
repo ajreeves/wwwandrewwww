@@ -109,7 +109,7 @@ export const publicationSearchText = (publication: Publication, metadata = getPu
     publication.data.type, publication.data.year, publication.data.venue,
     publication.data.citation, publication.data.authors, publication.data.themes,
     publication.data.editorial,
-    researchTopics.filter((topic) => publicationTopics(publication).includes(topic.slug)).flatMap((topic) => [topic.label, topic.shortLabel]),
+    researchTopics.filter((topic) => publicationTopics(publication).includes(topic.slug)).flatMap((topic) => [topic.label, topic.alias]),
     // Imported MDX prose can predate the corrected canonical record. Index the
     // content used by the research page, retaining prose for content-only entries.
     metadata ? undefined : publication.body,

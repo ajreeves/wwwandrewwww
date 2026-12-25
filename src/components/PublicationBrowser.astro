@@ -73,9 +73,9 @@ const archiveItems = publications.map((publication) => {
 
 const themeOptions = researchTopics
   .filter(({ slug }) => slug !== topic)
-  .map(({ slug, shortLabel, label }) => ({
+  .map(({ slug, label }) => ({
     value: slug,
-    label: shortLabel ?? label,
+    label,
     count: archiveItems.filter((item) => item.majorThemes.includes(slug)).length
   }))
   .filter((theme) => theme.count > 0);
@@ -155,9 +155,14 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
         </label>
       )}
     </div>
+    <div class="filter-action">
+      <button type="button" data-view-results aria-controls="catalog-results">
+        <span>View publications</span> <span aria-hidden="true">↓</span>
+      </button>
+    </div>
   </div>
 
-  <div class="catalog-results">
+  <div class="catalog-results" id="catalog-results">
     <div class="papers" data-publication-list>
       {archiveItems.map(({ publication, abstract, displaySummary, majorThemes, venue, resourceLinks, hasReplication, searchText, fields, yearSort }, index) => (
         <>
@@ -198,6 +203,7 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
     const jump = root.querySelector<HTMLSelectElement>("[data-jump-year]")!;
     const toggle = root.querySelector<HTMLButtonElement>("[data-toggle-filters]")!;
     const filters = root.querySelector<HTMLElement>("#catalog-filters")!;
+    const viewResults = filters.querySelector<HTMLButtonElement>("[data-view-results]")!;
     const replication = root.querySelector<HTMLInputElement>("[data-has-data]");
     const replicationCount = root.querySelector<HTMLElement>("[data-data-count]");
     const types = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
@@ -285,6 +291,9 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
       count.textContent = visible.size === records.length
         ? `${records.length} ${records.length === 1 ? "publication" : "publications"}`
         : `${visible.size} of ${records.length}`;
+      viewResults.querySelector("span")!.textContent = visible.size
+        ? `View ${visible.size} ${visible.size === 1 ? "publication" : "publications"}`
+        : "No matches · Edit search";
       const selected = [
         type !== "all" && types.find((b) => b.dataset.filterType === type)?.querySelector("span")?.textContent,
         topic !== "all" && topics.find((b) => b.dataset.filterTheme === topic)?.querySelector("span")?.textContent,
@@ -306,9 +315,21 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
       apply(false);
     }
 
-    toggle.addEventListener("click", () => {
-      filters.hidden = !filters.hidden;
-      toggle.setAttribute("aria-expanded", String(!filters.hidden));
+    function showFilters(open: boolean) {
+      filters.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+    toggle.addEventListener("click", () => showFilters(filters.hidden));
+    viewResults.addEventListener("click", () => {
+      showFilters(false);
+      const target = list.querySelector<HTMLElement>("[data-year-heading]:not([hidden])") ?? search;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    });
+    filters.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      showFilters(false);
+      toggle.focus();
     });
     const narrow = window.matchMedia("(max-width: 370px)");
     const updatePrompt = () => { jump.options[0].text = narrow.matches ? "Year" : "Jump to year"; };
@@ -374,7 +395,7 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
     flex: 1;
     padding-inline: 14px;
     background: #f7f4eb;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--control-border);
     color: var(--muted);
   }
   .query input { min-width: 0; flex: 1; height: 46px; background: transparent; color: var(--ink); }
@@ -387,7 +408,7 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
     color: var(--olive-dark);
     cursor: pointer;
     border-radius: 0;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--control-border);
     background-color: transparent;
   }
   .catalog-tools select { padding-inline-end: 6px; }
@@ -399,7 +420,9 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
   .catalog-filters .archive-control-group { display: grid; grid-template-columns: 148px 1fr; align-items: baseline; gap: 8px; }
   .catalog-filters :is(.archive-theme-filters, .archive-segmented-control) { gap: 6px 8px; }
   .catalog-filters .archive-control-group > p { font-size: 1rem; margin: 0; }
-  .catalog-filters .archive-control-group button { min-height: 44px; }
+  .catalog-filters .archive-control-group button { min-height: 44px; border-color: var(--control-border); font-weight: 500; }
+  .catalog-filters .archive-control-group button:is([aria-pressed="true"],:hover) { border-color: var(--olive-dark); }
+  .filter-action { display: none; }
   .has-data { display: flex; gap: 10px; min-height: 44px; align-items: center; cursor: pointer; margin-left: 156px; }
   .has-data input { width: 18px; height: 18px; accent-color: var(--olive-dark); }
   .has-data span { color: var(--muted); }
@@ -445,6 +468,13 @@ const hasReplicationData = archiveItems.some((item) => item.hasReplication);
     .catalog-tools select { min-width: 0; width: 100%; }
     .catalog-tools :is(button, select) { padding-inline: 5px; font-size: .93rem; }
     .catalog-tools button { gap: 5px; padding-inline: 10px; }
+    .catalog-filters .archive-control-panel { gap: 10px; padding-top: 14px; }
+    .catalog-filters .archive-control-group { gap: 5px; }
+    .catalog-filters .archive-control-group button { padding: 7px 10px; font-size: .91rem; }
+    .catalog-filters :is(button, input) { scroll-margin-bottom: 72px; }
+    .filter-action { display: block; position: sticky; bottom: 0; padding: 9px 0 max(9px,env(safe-area-inset-bottom)); background: var(--paper); }
+    .filter-action button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 8px 16px; background: var(--olive-dark); color: var(--paper); border-radius: 2px; font-weight: 500; }
+    .filter-action button:hover { background: var(--olive); }
     .catalog-results { margin-top: 18px; }
     .papers { display: block; }
     .year { font: 600 1rem/1.3 var(--font-sans); padding-top: 19px; }

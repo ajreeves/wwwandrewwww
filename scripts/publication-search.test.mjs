@@ -63,6 +63,26 @@ test("both names for the federal spending topic are searchable in every assigned
   }
 });
 
+test("common visitor requests and section headings lead to the right resources", () => {
+  const items = [...supplementalSearchEntries, ...mediaSearchEntries([]),
+    { title: "A book", type: "Book", source: "Cambridge University Press", searchText: "book" }];
+  const find = phrase => rankedMatches(items, queryWords(phrase));
+  assert.deepEqual(find("press").slice(0, 2).map(item => item.url), ["/news/", "/contact/#press-resources"]);
+  for (const [phrase, url, section] of [
+    ["CV PDF", "/cv/", "pages"],
+    ["speaking", "/talks/", "talks"],
+    ["Hoover Institution", "/about/", "people"],
+    ["Election Analyst Panel", "/news/#featured-panel", "media"],
+    ["Election Day as a classroom", "/teaching/#election-day", "teaching"]
+  ]) {
+    const match = find(phrase)[0];
+    assert.equal(match?.url, url, phrase);
+    assert.equal(sectionOf(match), section);
+  }
+  assert.equal(find("cv pdf")[0].resources[0].url, "/reevescv.pdf");
+  assert.equal(find("federal resource allocation")[0].title, "Federal spending");
+});
+
 test("media coverage and commentary include outlets and avoid duplicate syndicated essays", () => {
   const essay = commentary.find((item) => item.title.includes("Puerto Rico"));
   const writing = { title: essay.title + ".", url: "https://example.com/reprint", searchText: "puerto rico hurricane maria" };

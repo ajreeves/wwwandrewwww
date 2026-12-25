@@ -14,9 +14,9 @@ export type Section = keyof typeof sections;
 
 export function sectionOf(item: SiteSearchEntry): Section {
   if (item.type === "Student" || item.type === "Leadership" || ["/students/", "/about/"].includes(item.url)) return "people";
-  if (item.type === "Course" || item.url === "/teaching/") return "teaching";
+  if (item.type === "Course" || item.url.startsWith("/teaching/")) return "teaching";
   if (item.type === "Talk" || item.url === "/talks/") return "talks";
-  if (["Media coverage", "Writing", "Commentary"].includes(item.type) || item.url === "/news/") return "media";
+  if (["Media coverage", "Writing", "Commentary"].includes(item.type) || item.url.startsWith("/news/")) return "media";
   if (item.url.startsWith("/research/") || item.url.startsWith("/books/")) return "research";
   return "pages";
 }

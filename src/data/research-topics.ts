@@ -1,7 +1,7 @@
 import type { Publication } from "../utils/publication-records.ts";
 
 export type ResearchTopicSlug = "presidential-power" | "democratic-accountability" | "political-geography" | "federal-resource-allocation" | "election-administration";
-export type ResearchTopic = { slug: ResearchTopicSlug; label: string; shortLabel?: string; title: string; description: string; question: string; intro: string };
+export type ResearchTopic = { slug: ResearchTopicSlug; label: string; alias?: string; title: string; description: string; question: string; intro: string };
 
 export const researchTopics: ResearchTopic[] = [
   {
@@ -32,9 +32,9 @@ export const researchTopics: ResearchTopic[] = [
     "slug": "federal-resource-allocation",
     "question": "Who benefits from federal spending?",
     "intro": "Which communities get more federal aid? Presidents have reasons to favor both closely contested states and places where their party can count on support.",
-    "label": "Federal resource allocation",
-    "shortLabel": "Federal spending",
-    "title": "Federal resource allocation research",
+    "label": "Federal spending",
+    "alias": "Federal resource allocation",
+    "title": "Federal spending research",
     "description": "Which communities benefit from federal spending, and why do presidents favor some places over others?"
   },
   {

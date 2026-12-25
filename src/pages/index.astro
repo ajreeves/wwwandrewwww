@@ -111,7 +111,7 @@ const personStructuredData = {
     "Presidential power",
     "Democratic accountability",
     "Political geography",
-    "Federal resource allocation",
+    "Federal spending",
     "Public opinion"
   ]
 };
@@ -224,7 +224,7 @@ const websiteStructuredData = {
         </div>
         <nav class="narrative-topics" aria-label="Browse research by topic">
           <span>Browse by topic</span>
-          {researchTopics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.shortLabel ?? topic.label}</a>)}
+          {researchTopics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.label}</a>)}
         </nav>
       </section>
     </div>

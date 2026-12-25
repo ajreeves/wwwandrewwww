@@ -27,9 +27,8 @@ const byline = new Intl.ListFormat("en", { type: "conjunction" }).format(
 );
 const essay = publicationEssays[publication.id];
 const lead = essay?.lead ?? metadata?.plain_english_summary ?? publicationSummary(publication.data, metadata);
-const topic = topicForSlug(publicationTopics(publication)[0]);
-const sharedTopic = topic && related.every((entry) => publicationTopics(entry).includes(topic.slug));
-const topicUrl = topic ? researchTopicPath(topic.slug) : "/research/";
+const topics = publicationTopics(publication).map((slug) => topicForSlug(slug)!);
+const sharedTopic = topics.find((topic) => related.every((entry) => publicationTopics(entry).includes(topic.slug)));
 const links = publicationArchiveLinks(publication, metadata);
 const pdf = links.find((link) => link.label === "PDF")?.url;
 if (visual && !pdf) throw new Error(`Missing PDF source for ${publication.id}`);
@@ -45,10 +44,11 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
 
 <article class="research-essay">
   <header>
-    <p class="edition">
-      <a href={topicUrl}>{topic?.label ?? "Research"}</a>
-      <span>{venue}&nbsp;·&nbsp;{year}</span>
-    </p>
+    <nav class="paper-nav" aria-label="Publication archive and topics">
+      <a href="/research/#publications"><span aria-hidden="true">←</span> All publications</a>
+      {topics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.label}</a>)}
+    </nav>
+    <p class="edition">{venue}&nbsp;·&nbsp;{year}</p>
     <h1>{headline}{subtitle && <><span class="sr-only">: </span><span class="subtitle">{subtitle}</span></>}</h1>
     {authors.length > 6 ? (
       <details class="byline supplement">
@@ -63,12 +63,12 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
       {cover && <a class="read-pdf" href={`/books/#${publication.id}`}>Explore book</a>}
       {metadata?.abstract && (
         <details name="paper-resource">
-          <summary>Abstract</summary>
+          <summary class="disclosure">Abstract</summary>
           <p class="resource-panel">{metadata.abstract}</p>
         </details>
       )}
       <details name="paper-resource">
-        <summary>Cite</summary>
+        <summary class="disclosure">Cite</summary>
         <div class="resource-panel">
           <p>{citation}</p>
           <div class="copy-actions">
@@ -177,7 +177,7 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
   </section>
 
   <section class="related">
-    <h2>{related.length > 0 && sharedTopic ? `More on ${topic.label.toLowerCase()}` : "Related research"}</h2>
+    <h2>{related.length > 0 && sharedTopic ? `More on ${sharedTopic.label.toLowerCase()}` : "Related research"}</h2>
     {related.length > 0 && <div class="related-grid">
       {related.map((entry) => (
         <article>
@@ -187,7 +187,10 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
         </article>
       ))}
     </div>}
-    <a class="topic-link" href={topicUrl}>{topic ? `All ${topic.label.toLowerCase()} research` : "Browse all publications"}</a>
+    <nav class="paper-nav" aria-label="Browse more research">
+      {topics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.label} <span aria-hidden="true">→</span></a>)}
+      <a href="/research/#publications">All publications <span aria-hidden="true">→</span></a>
+    </nav>
   </section>
 </article>
 
@@ -219,9 +222,10 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
     font: .9375rem/1.45 var(--font-sans);
     color: var(--muted);
   }
-  .edition span { flex: 1 1 14rem; }
-  .edition { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-  .edition a { border-right: 1px solid var(--rule); padding-right: 14px; }
+  .paper-nav { display: flex; flex-wrap: wrap; column-gap: 22px; font: 500 1rem/1.3 var(--font-sans); }
+  .paper-nav a { gap: 6px; }
+  header .paper-nav { margin-block: -14px 10px; border-bottom: 1px solid var(--rule); }
+  .related .paper-nav { margin-top: 14px; }
   .subtitle {
     display: block;
     margin-top: 12px;
@@ -241,7 +245,7 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
     margin-top: 10px;
   }
   .resources { margin-top: 20px; }
-  .resources a, .copy-actions > :not([hidden]), summary, .topic-link {
+  .resources a, .copy-actions > :not([hidden]), summary, .paper-nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -283,8 +287,7 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
   ul { margin-block: 14px; font: 1rem/1.55 var(--font-sans); }
   li + li { margin-top: 6px; }
   .supplement { margin-top: 6px; }
-  .supplement summary, .topic-link { font: 1rem/1.4 var(--font-sans); }
-  .supplement summary { display: list-item; width: fit-content; list-style: disclosure-closed inside; padding-block: 11px; }
+  .supplement summary { display: list-item; width: fit-content; list-style: disclosure-closed inside; padding-block: 11px; font: 1rem/1.4 var(--font-sans); }
   .supplement[open] summary { list-style-type: disclosure-open; }
   pre { padding: 16px; background: #f6f3e9; white-space: pre-wrap; font-size: .875rem; }
   .related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin-block: 20px 12px; }
@@ -313,14 +316,9 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
     .resources, .copy-actions { font-size: .9375rem; }
     .resources .read-pdf { padding-inline: 12px; }
     .edition, .note, .version { font-size: .875rem; }
-    .edition { column-gap: 10px; }
-    .edition a { padding-right: 10px; }
+    .paper-nav { font-size: .94rem; column-gap: 16px; }
+    .resources { column-gap: 12px; }
     .book { grid-template-columns: 1fr; }
     .cover { width: 44%; margin-inline: auto; }
-  }
-  @media (max-width: 500px) {
-    .edition a { border: none; padding: 0; }
-    .edition { flex-direction: column; }
-    .edition span { flex: none; }
   }
 </style>

@@ -171,7 +171,7 @@ const booksStructuredData = {
             )}
             <nav aria-label={`Research topics for ${data.title}`}>
               {topics.map((topic) => (
-                <a href={researchTopicPath(topic.slug)}>{topic.shortLabel ?? topic.label}<span aria-hidden="true"> →</span></a>
+                <a href={researchTopicPath(topic.slug)}>{topic.label}<span aria-hidden="true"> →</span></a>
               ))}
             </nav>
           </div>
