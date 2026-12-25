@@ -280,13 +280,6 @@
 .editorial-site .course-feature-copy p:not(.kicker) { max-width: 45rem; font-size: 19px; line-height: 1.55; }
 .editorial-site .course-action-row { margin-top: 16px; }
 
-.editorial-site .teaching-course { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr); align-items: start; gap: 40px; padding-block: 24px; border-top: 1px solid var(--rule); }
-.editorial-site .teaching-course h3 { margin: 0; font-family: var(--font-serif); font-size: 30px; font-weight: 400; line-height: 1.2; }
-.editorial-site .teaching-course-term { margin: 12px 0 0; color: var(--muted); font-size: 16px; }
-.editorial-site .teaching-course .course-action-row { display: flex; flex-wrap: wrap; gap: 8px; }
-.editorial-site .teaching-course-description p { margin: 0; max-width: 45rem; font-size: 19px; line-height: 1.55; }
-.editorial-site .teaching-course-description p + p { margin-top: 12px; }
-
 .editorial-site .media-list { list-style: none; margin: 0; padding: 0; }
 .editorial-site .media-list > li { padding-block: 20px; border-top: 1px solid var(--rule); }
 .editorial-site .media-item-source { margin: 0 0 8px; color: var(--muted); font-size: 15px; line-height: 1.5; }
@@ -578,9 +571,6 @@
   .editorial-site .book-feature-card .book-title { font-size: 36px; }
   .editorial-site .course-feature-copy h3 { font-size: 27px; }
   .editorial-site .course-feature-media { max-width: 420px; }
-  .editorial-site .teaching-course { grid-template-columns: 1fr; gap: 18px; padding-block: 22px; }
-  .editorial-site .teaching-course h3 { font-size: 27px; }
-  .editorial-site .teaching-course-description p { font-size: 18px; }
   .editorial-site .media-list-featured { grid-template-columns: 1fr; gap: 0; }
   .editorial-site .media-list h3 { font-size: 25px; }
   .editorial-site .media-list-featured h3 { font-size: 28px; }

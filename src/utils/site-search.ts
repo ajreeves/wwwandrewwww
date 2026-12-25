@@ -80,13 +80,13 @@ export const supplementalSearchEntries: SiteSearchEntry[] = [
   }, [student.institution, student.role, student.category, ...(student.awards ?? [])].join(" "))),
   ...courses.map((course) => entry({
     title: course.title,
-    summary: `${course.termLabel} · ${course.term}. ${course.paragraphs.join(" ")}`,
+    summary: `${course.question} ${course.activity} ${course.links[0].label}`,
     type: "Course",
     url: `/teaching/#${contentAnchor("course", course.title)}`
-  }, course.type)),
-  ...Object.entries(courseArchive).flatMap(([level, titles]) => titles
-    .filter((title) => !courses.some((course) => course.title.startsWith(title)))
-    .map((title) => entry({ title, summary: `Past ${level} course taught by Andrew Reeves.`, type: "Course", url: "/teaching/#course-archive" }))),
+  }, `Undergraduate course ${course.links.map((link) => link.label).join(" ")}`)),
+  ...Object.entries(courseArchive).flatMap(([level, titles]) => titles.map((title) => entry({
+    title, summary: `Past ${level} course taught by Andrew Reeves.`, type: "Course", url: `/teaching/#${level}-courses`
+  }))),
   ...events.map((event) => entry({
     title: event.label,
     summary: event.summary,

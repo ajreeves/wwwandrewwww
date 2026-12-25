@@ -59,7 +59,7 @@ body.editorial-site.narrative-interior {
   letter-spacing: -.012em;
   text-wrap: pretty;
 }
-.editorial-site.narrative-interior :is(.card-title, .list-title, .archive-record-title, .teaching-course h3, .media-list h3, .contact-biography h3) {
+.editorial-site.narrative-interior :is(.card-title, .list-title, .archive-record-title, .media-list h3, .contact-biography h3) {
   font-size: clamp(1.4rem, 2vw, 1.65rem);
   line-height: 1.25;
   letter-spacing: 0;
@@ -74,7 +74,7 @@ body.editorial-site.narrative-interior {
 
 /* Preserve the compact archive and advising layouts while improving long-form reading. */
 .editorial-site.narrative-interior :is(.editorial-prose, .page-section-heading p:not(.kicker),
-  .feature-band-copy p:not(.kicker), .teaching-course-description, .book-prose,
+  .feature-band-copy p:not(.kicker), .book-prose,
   .book-description, .book-subtitle, .archive-record-summary, .archive-record-details > p,
   .publication-contribution, .publication-profile-abstract > p, .publication-essay,
   .publication-finding-list, .media-panel p, .contact-biography > p,
