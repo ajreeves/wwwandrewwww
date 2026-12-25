@@ -56,6 +56,7 @@ const formatAuthors = (authors: string[]) => {
 };
 
 const venue = publication.data.type === "Working Paper" ? publication.data.venue : cleanText(metadata?.journal) || publication.data.venue;
+const [headline, ...subtitle] = publication.data.title.split(": ");
 const contribution = publicationSummary(publication.data, metadata);
 const abstract = cleanText(metadata?.abstract);
 const fullCitation = cleanText(publication.data.type === "Working Paper" ? publication.data.citation : metadata?.citation ?? publication.data.citation);
@@ -254,19 +255,20 @@ const publicationStructuredData = {
     <header class:list={["publication-profile-hero", heroFigure && "publication-profile-hero-with-figure"]}>
       <div class="publication-profile-main">
         <div class="publication-profile-meta">
-          <p>{publication.data.type} · {publication.data.year}</p>
-          <p>{venue}</p>
+          <p>{venue || publication.data.type} · {publication.data.year}</p>
         </div>
-        <h1>{publication.data.title}</h1>
-        <p class="publication-contribution">{contribution}</p>
+        <h1>{headline}{subtitle.length > 0 && <span> {subtitle.join(": ")}</span>}</h1>
         <p class="publication-profile-authors">{formatAuthors(authors)}</p>
         {primaryLinks.length > 0 && (
           <nav class="publication-primary-links" aria-label="Publication links">
             {primaryLinks.map((link) => (
-              <a href={link.url}>{link.label}</a>
+              <a href={link.url} class:list={{ "read-pdf": link.label === "PDF" }}>
+                {link.label === "PDF" ? "Read PDF" : link.label === "Cite" ? "View citation" : link.label}
+              </a>
             ))}
           </nav>
         )}
+        <p class="publication-contribution">{contribution}</p>
         {relatedVersion && editorial?.relatedVersion && (
           <p class="publication-version-link"><a href={`/research/${relatedVersion.id}/`} aria-label={`${editorial.relatedVersion.label}: ${relatedVersion.data.title}`}>{editorial.relatedVersion.label}</a></p>
         )}
@@ -283,35 +285,10 @@ const publicationStructuredData = {
     </header>
 
     {abstract && (
-      <details class="publication-profile-abstract" open>
+      <details class="publication-profile-abstract">
         <summary>Full abstract</summary>
         <p>{abstract}</p>
       </details>
-    )}
-
-    {(publicationThemeLinks.length > 0 || keywordThemes.length > 0) && (
-      <nav class="publication-theme-ribbon" aria-label="Research topics and keywords">
-        {publicationThemeLinks.length > 0 && (
-          <div class="publication-theme-group">
-            <p>Topics</p>
-            <div>
-              {publicationThemeLinks.map((theme) => (
-                <a href={themeHref(theme)}>{theme}</a>
-              ))}
-            </div>
-          </div>
-        )}
-        {keywordThemes.length > 0 && (
-          <div class="publication-theme-group">
-            <p>Keywords</p>
-            <div>
-              {keywordThemes.map((theme) => (
-                <a href={themeHref(theme)}>{theme}</a>
-              ))}
-            </div>
-          </div>
-        )}
-      </nav>
     )}
 
     {contextParagraphs.length > 0 && (
@@ -391,6 +368,31 @@ const publicationStructuredData = {
           )}
         </div>
       </section>
+    )}
+
+    {(publicationThemeLinks.length > 0 || keywordThemes.length > 0) && (
+      <nav class="publication-theme-ribbon" aria-label="Research topics and keywords">
+        {publicationThemeLinks.length > 0 && (
+          <div class="publication-theme-group">
+            <p>Topics</p>
+            <div>
+              {publicationThemeLinks.map((theme) => (
+                <a href={themeHref(theme)}>{theme}</a>
+              ))}
+            </div>
+          </div>
+        )}
+        {keywordThemes.length > 0 && (
+          <div class="publication-theme-group">
+            <p>Keywords</p>
+            <div>
+              {keywordThemes.map((theme) => (
+                <a href={themeHref(theme)}>{theme}</a>
+              ))}
+            </div>
+          </div>
+        )}
+      </nav>
     )}
 
     {supplementalPoster && (
