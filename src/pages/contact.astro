@@ -7,7 +7,6 @@ import { academicAppointment, currentAcademicTitle } from "@data/academic-appoin
 const biographyRole = academicAppointment.title === currentAcademicTitle
   ? academicAppointment.descriptionTitle
   : academicAppointment.biographyRole;
-const shortBiography = `Andrew Reeves is ${biographyRole} at Washington University in St. Louis. He directs the Weidenbaum Center and the Frick Initiatives. His research examines how presidents use power, how federal spending reaches communities, and how voters hold elected officials accountable.`;
 const portrait = "/images/editorial/andrew-reeves-portrait.jpg";
 const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg";
 ---
@@ -75,7 +74,10 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
           </a>
           <span id="portrait-details">Full-resolution landscape JPEG<br />5314 × 3134 pixels · 5.3&nbsp;MB</span>
         </div>
-        <p id="short-biography">{shortBiography}</p>
+        <div id="short-biography">
+          <p>Andrew Reeves is {biographyRole} at Washington University in St. Louis. A political scientist, he studies how presidents use power, how federal spending reaches communities, and how voters hold elected officials accountable.</p>
+          <p>Reeves directs the Weidenbaum Center, which funds social science research and hosts public forums with scholars and policymakers. He also directs the Frick Initiatives, where a $22 million commitment from Robert and Barbara Frick supports translational research to strengthen civil society. As senior advisor to the chancellor, he co-chairs the Ordered Liberty Project, which promotes free inquiry and open debate.</p>
+        </div>
         <div class="bio-links">
           <ContactCopy target="short-biography" label="Copy biography" row />
           <a href="/about/"><span>Full biography</span><span aria-hidden="true">→</span></a>
@@ -145,7 +147,9 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
   .portrait :global(img) { display: block; width: 100%; height: auto; }
   .download { grid-area: download; align-self: end; border-top: 1px solid var(--rule); padding-bottom: 14px; }
   #portrait-details { display: block; color: var(--muted); font: .92rem/1.42 var(--font-sans); }
-  #short-biography { grid-area: bio; font-size: clamp(1.16rem, 1.52vw, 1.36rem); text-wrap: pretty; }
+  #short-biography { grid-area: bio; }
+  #short-biography p { text-wrap: pretty; }
+  #short-biography p + p { margin-top: .7em; }
   .bio-links { grid-area: links; display: grid; align-self: start; border-top: 1px solid var(--rule); }
   .bio-links a { border-bottom: 1px solid var(--rule); }
   .resources a { display: flex; justify-content: space-between; text-decoration: none; }
