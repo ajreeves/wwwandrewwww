@@ -1,0 +1,141 @@
+---
+import { researchTopics, researchTopicPath, type ResearchTopic } from "@data/research-topics";
+
+interface Props {
+  current?: ResearchTopic;
+  count: number;
+}
+
+const { current, count } = Astro.props;
+const topics = researchTopics.filter((topic) => topic.slug !== current?.slug);
+const navTitle = current ? "Explore other topics" : "Explore by topic";
+---
+
+<div class="container-wide research-intro">
+  <header>
+    {current && <a href="/research/" class="back"><span aria-hidden="true">←</span> All research</a>}
+    <h1>{current?.label ?? "Research"}</h1>
+    <p>{current?.intro ?? "Why do presidents send more aid to some communities than others? Andrew Reeves studies how voters hold leaders accountable and how geography shapes American politics."}</p>
+    <a class="skip-to-papers" href="#publications">{current ? `View all ${count} publications` : "Skip to all publications"} <span aria-hidden="true">↓</span></a>
+  </header>
+
+  <nav aria-labelledby="topics-heading" class="topics">
+    <h2 id="topics-heading">{navTitle}</h2>
+    <button type="button" aria-expanded="false" aria-controls="research-topic-links" hidden>{navTitle} <span aria-hidden="true">+</span></button>
+    <ul id="research-topic-links">
+      {topics.map((topic) => (
+        <li>
+          <a href={researchTopicPath(topic.slug)}>
+            <strong>{topic.shortLabel ?? topic.label}</strong>
+            <span>{topic.question}</span>
+            <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+</div>
+
+<script>
+  const nav = document.querySelector<HTMLElement>(".research-intro nav")!;
+  const heading = nav.querySelector("h2")!;
+  const toggle = nav.querySelector("button")!;
+  const links = nav.querySelector("ul")!;
+  const mobile = window.matchMedia("(max-width: 760px)");
+  function setExpanded(expanded: boolean) {
+    toggle.setAttribute("aria-expanded", String(expanded));
+    toggle.querySelector("span")!.textContent = expanded ? "−" : "+";
+    links.hidden = !expanded;
+  }
+  function syncLayout() {
+    heading.hidden = mobile.matches;
+    toggle.hidden = !mobile.matches;
+    setExpanded(!mobile.matches);
+  }
+  toggle.addEventListener("click", () => setExpanded(links.hidden));
+  mobile.addEventListener("change", syncLayout);
+  syncLayout();
+</script>
+
+<style>
+  .research-intro {
+    display: grid;
+    grid-template-columns: 4fr 5fr;
+    gap: clamp(32px, 6vw, 92px);
+    align-items: center;
+    padding-block: clamp(32px, 3.3vw, 46px) 36px;
+  }
+  h1 { font: 400 clamp(3rem, 4.5vw, 4rem)/1.06 var(--font-display); letter-spacing: -.018em; }
+  .back {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: 44px;
+    margin: -12px 0 5px;
+    font: 500 1rem/1.25 var(--font-sans);
+    color: var(--olive-dark);
+    text-decoration: none;
+  }
+  .back:hover { text-decoration: underline; text-underline-offset: .2em; }
+  .back + h1 { font-size: clamp(2.65rem, 3.85vw, 3.45rem); text-wrap: balance; }
+  header p { margin-block: 18px 14px; font: clamp(1.19rem, 1.58vw, 1.38rem)/1.43 var(--font-serif); }
+  .skip-to-papers {
+    display: inline-flex;
+    gap: 16px;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: 18px;
+    background: var(--olive-dark);
+    color: var(--paper);
+    font: 500 1rem/1.2 var(--font-sans);
+    border-radius: 2px;
+    text-decoration: none;
+  }
+  .skip-to-papers:hover { background: var(--olive); }
+  .skip-to-papers span, .arrow { font: 1.3rem/1 var(--font-sans); }
+  .topics [hidden] { display: none; }
+  .topics :is(h2,button) { font: 600 1rem/1.35 var(--font-sans); color: var(--rust); }
+  .topics h2 { margin-bottom: 9px; }
+  .topics button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    border-block: 1px solid var(--rule);
+  }
+  button span { font-size: 1.35rem; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li { border-top: 1px solid var(--rule); }
+  li:last-child { border-bottom: 1px solid var(--rule); }
+  li a {
+    display: grid;
+    grid-template-columns: minmax(12.5rem, 37%) 1fr auto;
+    gap: 0 10px;
+    min-height: 45px;
+    padding-block: 6px;
+    align-items: center;
+    text-decoration: none;
+    color: var(--ink);
+    font: italic 1.125rem/1.3 var(--font-serif);
+  }
+  li strong { font: 500 1.02rem/1.35 var(--font-sans); }
+  li a:hover strong { text-decoration: underline; text-underline-offset: .2em; }
+  li a:hover .arrow { transform: translateX(3px); }
+  .arrow { color: var(--olive); }
+  @media (max-width: 1050px) {
+    .research-intro { gap: 32px; grid-template-columns: 1fr 1fr; }
+    li a { grid-template-columns: 1fr auto; padding-block: 8px; }
+    li strong { grid-column: 1; }
+    li .arrow { grid-column: 2; grid-row: 1 / 3; }
+  }
+  @media (max-width: 760px) {
+    .research-intro { display: block; padding-block: 28px 0; }
+    h1 { font-size: 2.55rem; }
+    .back { margin-block: -16px 1px; }
+    .back + h1 { font-size: clamp(2rem, 9.7vw, 2.55rem); }
+    header p { margin-block: 12px 16px; font-size: 1.165rem; }
+    .topics { margin-top: 14px; }
+    li:first-child { border-top: none; }
+  }
+</style>

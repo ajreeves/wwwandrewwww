@@ -1,5 +1,5 @@
-// Short readings for the main index where the usual card text is introductory
-// or needs more context. Individual essays and topic pages retain their own copy.
+// Short readings for the research archives where the usual card text is introductory
+// or needs more context. Individual essays retain their own copy.
 export const archiveFindings: Partial<Record<string, string>> = {
   "persistence-of-localism": "Even within the same party, people in different places disagree about guns, immigration and public spending.",
   "municipal-administration": "In five New England states, elected municipal clerks gave residents’ concerns more weight than appointed clerks did.",

@@ -1,29 +1,37 @@
 import type { Publication } from "../utils/publication-records.ts";
 
 export type ResearchTopicSlug = "presidential-power" | "democratic-accountability" | "political-geography" | "federal-resource-allocation" | "election-administration";
-export type ResearchTopic = { slug: ResearchTopicSlug; label: string; shortLabel?: string; title: string; description: string };
+export type ResearchTopic = { slug: ResearchTopicSlug; label: string; shortLabel?: string; title: string; description: string; question: string; intro: string };
 
 export const researchTopics: ResearchTopic[] = [
   {
     "slug": "presidential-power",
+    "question": "What limits presidential power?",
+    "intro": "How much power should a president have? Americans tend to give presidents they like more leeway, but many still object when a president bypasses Congress.",
     "label": "Presidential power",
     "title": "Presidential power research",
     "description": "What can presidents do without Congress, and what limits their power?"
   },
   {
     "slug": "democratic-accountability",
+    "question": "Whom do voters reward or blame?",
+    "intro": "When a flood hits, whom do voters hold responsible? Their judgments depend on who delivers aid, who takes responsibility and who shifts the blame.",
     "label": "Democratic accountability",
     "title": "Democratic accountability research",
     "description": "When do citizens hold leaders accountable, and whom do they credit or blame for government decisions?"
   },
   {
     "slug": "political-geography",
+    "question": "How does place shape politics?",
+    "intro": "Why do neighboring communities vote so differently? Even short moves can bring voters into closer contact with people who share their politics.",
     "label": "Political geography",
     "title": "Political geography research",
     "description": "How does place shape political views and choices?"
   },
   {
     "slug": "federal-resource-allocation",
+    "question": "Who benefits from federal spending?",
+    "intro": "Which communities get more federal aid? Presidents have reasons to favor both closely contested states and places where their party can count on support.",
     "label": "Federal resource allocation",
     "shortLabel": "Federal spending",
     "title": "Federal resource allocation research",
@@ -31,6 +39,8 @@ export const researchTopics: ResearchTopic[] = [
   },
   {
     "slug": "election-administration",
+    "question": "What makes elections work?",
+    "intro": "What does it take to run an election? These studies follow the people who staff the polls, the voters who wait in line and the officials who count the ballots.",
     "label": "Election administration",
     "title": "Election administration research",
     "description": "How do the funding, staffing and management of elections shape voters’ experiences?"

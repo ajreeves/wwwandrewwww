@@ -1,21 +1,18 @@
 ---
 import { getPublicationMetadata, publicationSearchText, type Publication } from "../utils/publication-records";
-import { researchTopicPath, researchTopics, publicationMatchesTopic } from "../data/research-topics";
+import { researchTopics, publicationMatchesTopic, type ResearchTopicSlug } from "../data/research-topics";
 import { slugify, yearRank, publicationSummary } from "../utils/publications";
-import { publicationArchiveLinks, compactPublicationAuthors } from "../utils/publication-citations";
+import { publicationArchiveLinks } from "../utils/publication-citations";
 import ArchivePublication from "./ArchivePublication.astro";
 import { archiveFindings } from "@data/archive-findings";
 import { lookupFields, normalizeQuery } from "../utils/archive-search";
 
 interface Props {
   publications: Publication[];
-  heading?: string;
-  mainArchive?: boolean;
+  topic?: ResearchTopicSlug;
 }
 
-const { publications, heading = "Publications", mainArchive = false } = Astro.props;
-
-const FilterPanel = mainArchive ? "div" : "details";
+const { publications, topic } = Astro.props;
 
 const pluralizeType = (type: string) => {
   if (type === "Book") return "Books";
@@ -47,19 +44,13 @@ const typeOptions = [
   }))
 ];
 
-const majorThemeDefinitions = researchTopics.map((topic) => ({
-  value: topic.slug,
-  label: mainArchive ? topic.shortLabel ?? topic.label : topic.label,
-  description: topic.description
-}));
-
 const archiveItems = publications.map((publication) => {
   const metadata = getPublicationMetadata(publication);
   const majorThemes = researchTopics
     .filter((topic) => publicationMatchesTopic(publication, topic))
     .map((topic) => topic.slug);
   const abstract = metadata?.abstract ?? "";
-  const displaySummary = (mainArchive && archiveFindings[publication.id]) || publicationSummary(publication.data, metadata);
+  const displaySummary = archiveFindings[publication.id] ?? publicationSummary(publication.data, metadata);
   const venue = publication.data.type === "Working Paper" ? publication.data.venue : metadata?.journal ?? publication.data.venue;
 
   const searchText = publicationSearchText(publication, metadata);
@@ -74,75 +65,54 @@ const archiveItems = publications.map((publication) => {
     venue,
     resourceLinks,
     hasReplication,
-    searchText: mainArchive ? normalizeQuery([searchText, displaySummary, hasReplication ? "Replication data" : ""].join(" ")) : searchText,
-    fields: mainArchive ? lookupFields(publication.data.title, venue, publication.data.authors).join("|") : undefined,
+    searchText: normalizeQuery([searchText, displaySummary, hasReplication ? "Replication data" : ""].join(" ")),
+    fields: lookupFields(publication.data.title, venue, publication.data.authors).join("|"),
     yearSort: yearRank(publication.data.year)
   };
 }).sort((a, b) => b.yearSort - a.yearSort || a.publication.data.title.localeCompare(b.publication.data.title));
 
-const themeOptions = majorThemeDefinitions
-  .map((theme) => ({
-    ...theme,
-    count: archiveItems.filter((item) => item.majorThemes.includes(theme.value)).length
+const themeOptions = researchTopics
+  .filter(({ slug }) => slug !== topic)
+  .map(({ slug, shortLabel, label }) => ({
+    value: slug,
+    label: shortLabel ?? label,
+    count: archiveItems.filter((item) => item.majorThemes.includes(slug)).length
   }))
   .filter((theme) => theme.count > 0);
-
+const hasReplicationData = archiveItems.some((item) => item.hasReplication);
 ---
 
-<section
-  class:list={["container-wide", mainArchive ? "catalog" : "archive-workbench"]}
-  data-publication-browser
-  id={mainArchive ? "publications" : undefined}
-  tabindex={mainArchive ? -1 : undefined}
->
-  {mainArchive ? (
-    <>
-      <header class="catalog-title">
-        <h2>{heading}</h2>
-        <p aria-live="polite" aria-atomic="true" data-publication-count>{publications.length} publications</p>
-        <button type="button" data-archive-reset hidden>Reset</button>
-      </header>
-      <div class="catalog-tools">
-        <label class="query">
-          <span class="sr-only">Search publications</span>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
-          </svg>
-          <input id="publication-search" data-archive-search type="search" autocomplete="off" placeholder="Title, author, journal or topic…" />
-        </label>
-        <button type="button" data-toggle-filters aria-controls="catalog-filters" aria-expanded="false">
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
-            <path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
-          </svg>
-          Filters
-        </button>
-        <select aria-label="Sort publications" data-archive-sort>
-          <option value="newest">Newest first</option>
-          <option value="oldest">Oldest first</option>
-        </select>
-        <select aria-label="Jump to year" data-jump-year>
-          <option value="">Jump to year</option>
-        </select>
-      </div>
-      <p class="applied" data-archive-state-summary></p>
-    </>
-  ) : (
-    <div class="archive-search-panel">
-      <h2 class="sr-only">{heading}</h2>
+<section class="container-wide catalog" data-publication-browser id="publications" tabindex="-1">
+  <header class="catalog-title">
+    <h2>All publications</h2>
+    <p aria-live="polite" aria-atomic="true" data-publication-count>{publications.length} publications</p>
+    <button type="button" data-archive-reset hidden>Reset</button>
+  </header>
+  <div class="catalog-tools">
+    <label class="query">
+      <span class="sr-only">Search publications</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+      </svg>
+      <input id="publication-search" data-archive-search type="search" autocomplete="off" placeholder="Title, author, journal or topic…" />
+    </label>
+    <button type="button" data-toggle-filters aria-controls="catalog-filters" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
+      </svg>
+      Filters
+    </button>
+    <select aria-label="Sort publications" data-archive-sort>
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+    </select>
+    <select aria-label="Jump to year" data-jump-year>
+      <option value="">Jump to year</option>
+    </select>
+  </div>
+  <p class="applied" data-archive-state-summary></p>
 
-      <div class="archive-search-row">
-        <label for="publication-search">Search publications</label>
-        <div class="archive-search-control">
-          <input id="publication-search" data-archive-search type="search" autocomplete="off" placeholder="Title, author, journal or topic…" />
-          <button type="button" data-archive-reset>Reset</button>
-        </div>
-        <p class="archive-result-count" aria-live="polite" data-publication-count>{publications.length} publications</p>
-      </div>
-    </div>
-  )}
-
-  <FilterPanel class={mainArchive ? "catalog-filters" : "archive-filters"} hidden={mainArchive} id={mainArchive ? "catalog-filters" : undefined}>
-    {!mainArchive && <summary>Filters and sort<span class="archive-filter-summary" data-archive-state-summary></span></summary>}
+  <div class="catalog-filters" hidden id="catalog-filters">
     <div class="archive-control-panel" aria-label="Publication filters">
       <div class="archive-control-group">
         <p>Publication type</p>
@@ -162,8 +132,8 @@ const themeOptions = majorThemeDefinitions
         </div>
       </div>
 
-      <div class="archive-control-group archive-theme-panel">
-        <p>Topics</p>
+      {themeOptions.length > 0 && <div class="archive-control-group archive-theme-panel">
+        <p>{topic ? "Also filed under" : "Topics"}</p>
         <div class="archive-theme-filters" role="group" aria-label="Filter publications by topic">
           <button type="button" class="archive-theme-button" data-filter-theme="all" aria-pressed="true">
             <span>All</span>
@@ -176,38 +146,26 @@ const themeOptions = majorThemeDefinitions
             </button>
           ))}
         </div>
-      </div>
+      </div>}
 
-      {mainArchive ? (
+      {hasReplicationData && (
         <label class="has-data">
           <input type="checkbox" data-has-data />
           Has replication data <span data-data-count></span>
         </label>
-      ) : (
-        <div class="archive-control-group archive-sort-group">
-          <label for="archive-sort">Sort</label>
-          <select id="archive-sort" data-archive-sort>
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
-        </div>
       )}
     </div>
-    {!mainArchive && <nav class="archive-topic-links" aria-label="About the research topics">
-      <span>Explore topics:</span>
-      {researchTopics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.label}</a>)}
-    </nav>}
-  </FilterPanel>
+  </div>
 
-  <div class={mainArchive ? "catalog-results" : "archive-list-panel"}>
-    <div class={mainArchive ? "papers" : "archive-record-list"} data-publication-list>
+  <div class="catalog-results">
+    <div class="papers" data-publication-list>
       {archiveItems.map(({ publication, abstract, displaySummary, majorThemes, venue, resourceLinks, hasReplication, searchText, fields, yearSort }, index) => (
         <>
           {(index === 0 || archiveItems[index - 1].yearSort !== yearSort) && (
-            <h3 class={mainArchive ? "year" : "archive-year-heading"} id={mainArchive ? `year-${slugify(String(publication.data.year))}` : undefined} tabindex={mainArchive ? -1 : undefined} data-year-heading={yearSort}>{publication.data.year}</h3>
+            <h3 class="year" id={`year-${slugify(String(publication.data.year))}`} tabindex="-1" data-year-heading={yearSort}>{publication.data.year}</h3>
           )}
           <article
-            class={mainArchive ? "paper" : "archive-record"}
+            class="paper"
             aria-labelledby={`publication-${publication.id}`}
             data-publication-record
             data-type={publication.data.type}
@@ -217,46 +175,9 @@ const themeOptions = majorThemeDefinitions
             data-year-label={publication.data.year}
             data-search={searchText}
             data-fields={fields}
-            data-replication={mainArchive && hasReplication ? "yes" : undefined}
+            data-replication={hasReplication ? "yes" : undefined}
           >
-            {mainArchive ? (
-              <ArchivePublication {publication} {abstract} {displaySummary} {venue} {resourceLinks} />
-            ) : (
-              <div class="archive-record-main">
-                <h4 class="archive-record-title" id={`publication-${publication.id}`}><a href={`/research/${publication.id}/`}>{publication.data.title}</a></h4>
-                <div class="archive-record-metadata">
-                  <p class="archive-record-venue"><span class="archive-record-type">{publication.data.type}</span> · {venue}<span class="archive-record-date"> · {publication.data.year}</span></p>
-                  {publication.data.authors.length > 3 ? (
-                    <details class="archive-record-authors archive-authors-disclosure">
-                      <summary>{compactPublicationAuthors(publication.data.authors)} <span class="archive-authors-label">All {publication.data.authors.length} authors<span class="sr-only"> for {publication.data.title}</span></span></summary>
-                      <p>{publication.data.authors.join(", ")}</p>
-                    </details>
-                  ) : <p class="archive-record-authors">{publication.data.authors.join(", ")}</p>}
-                </div>
-                <p class="archive-record-summary">{displaySummary}</p>
-                <div class="archive-record-actions">
-                  {abstract && (
-                    <details class="archive-record-details">
-                      <summary>View abstract<span class="sr-only"> for {publication.data.title}</span></summary>
-                      <div>
-                        <p>{abstract}</p>
-                      </div>
-                    </details>
-                  )}
-                  <nav class="archive-resource-links" aria-label={`Resources for ${publication.data.title}`}>
-                    {resourceLinks.map((link) => <a href={link.url} aria-label={`${link.label}: ${publication.data.title}`}>[{link.label}]</a>)}
-                  </nav>
-                  {majorThemes.length > 0 && (
-                    <div class="archive-record-themes" aria-label="Topics">
-                      {majorThemes.map((themeValue) => {
-                        const theme = majorThemeDefinitions.find((item) => item.value === themeValue);
-                        return theme && <a href={researchTopicPath(theme.value)}>{theme.label}</a>;
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
+            <ArchivePublication {publication} {abstract} {displaySummary} {venue} {resourceLinks} />
           </article>
         </>
       ))}
@@ -264,20 +185,19 @@ const themeOptions = majorThemeDefinitions
 
     <p class="archive-empty-message" hidden data-empty-publications>No publications match the current search and filters.</p>
   </div>
-  {mainArchive && <a class="return" href="#publications">Back to all publications ↑</a>}
+  <a class="return" href="#publications">Back to all publications ↑</a>
 </section>
 
 <script>
   import { archiveMatches } from "../utils/archive-search";
 
   document.querySelectorAll<HTMLElement>("[data-publication-browser]").forEach((root) => {
-    const main = root.id === "publications";
     const search = root.querySelector<HTMLInputElement>("[data-archive-search]")!;
     const reset = root.querySelector<HTMLButtonElement>("[data-archive-reset]")!;
     const sort = root.querySelector<HTMLSelectElement>("[data-archive-sort]")!;
-    const jump = root.querySelector<HTMLSelectElement>("[data-jump-year]");
-    const toggle = root.querySelector<HTMLButtonElement>("[data-toggle-filters]");
-    const filters = root.querySelector<HTMLElement>("#catalog-filters");
+    const jump = root.querySelector<HTMLSelectElement>("[data-jump-year]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-toggle-filters]")!;
+    const filters = root.querySelector<HTMLElement>("#catalog-filters")!;
     const replication = root.querySelector<HTMLInputElement>("[data-has-data]");
     const replicationCount = root.querySelector<HTMLElement>("[data-data-count]");
     const types = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
@@ -307,7 +227,7 @@ const themeOptions = majorThemeDefinitions
     const parameters = () => ({
       q: search.value.trim(), type: type === "all" ? "" : type,
       theme: topic === "all" ? "" : topic, sort: sort.value === "oldest" ? "oldest" : "",
-      ...(replication ? { replication: replication.checked ? "1" : "" } : {})
+      replication: replication?.checked ? "1" : ""
     });
 
     function updateUrl() {
@@ -316,32 +236,29 @@ const themeOptions = majorThemeDefinitions
         if (value) url.searchParams.set(key, value);
         else url.searchParams.delete(key);
       }
-      if (jump && url.hash.startsWith("#year-")) url.hash = "publications";
+      if (url.hash.startsWith("#year-")) url.hash = "publications";
       history.replaceState(history.state, "", url);
     }
 
     function updateGroups() {
       const ordered = sort.value === "oldest" ? [...groups].reverse() : groups;
-      if (jump) jump.length = 1;
+      jump.length = 1;
       for (const { heading, entries } of ordered) {
         if (sort.value !== order) list.append(heading, ...entries.map((r) => r.element));
         const first = entries.find((r) => !r.element.hidden);
         heading.hidden = !first;
-        if (first && jump) {
+        if (first) {
           first.element.classList.add("first-in-year");
           jump.add(new Option(heading.textContent, heading.id));
         }
       }
       order = sort.value;
-      if (jump) jump.disabled = jump.length === 1;
+      jump.disabled = jump.length === 1;
     }
 
     function apply(changeUrl = true) {
       const query = search.value.trim();
-      const words = query.toLowerCase().split(/\s+/);
-      const matches = main
-        ? archiveMatches(records, query)
-        : records.filter((record) => words.every((word) => record.text.includes(word)));
+      const matches = archiveMatches(records, query);
       const byType = (r: typeof records[number], key = type) => key === "all" || r.type === key;
       const byTopic = (r: typeof records[number], key = topic) => key === "all" || r.topics.includes(key);
       const withData = matches.filter((r) => !replication?.checked || r.data);
@@ -367,17 +284,15 @@ const themeOptions = majorThemeDefinitions
 
       count.textContent = visible.size === records.length
         ? `${records.length} ${records.length === 1 ? "publication" : "publications"}`
-        : main ? `${visible.size} of ${records.length}`
-        : `${visible.size} ${visible.size === 1 ? "result" : "results"} · ${records.length} total publications`;
+        : `${visible.size} of ${records.length}`;
       const selected = [
         type !== "all" && types.find((b) => b.dataset.filterType === type)?.querySelector("span")?.textContent,
         topic !== "all" && topics.find((b) => b.dataset.filterTheme === topic)?.querySelector("span")?.textContent,
-        replication?.checked && "Has replication data",
-        !main && sort.value === "oldest" && "Oldest first"
+        replication?.checked && "Has replication data"
       ].filter(Boolean);
       summary.textContent = selected.join(" · ");
-      if (toggle) toggle.classList.toggle("filtered", selected.length > 0);
-      if (main) reset.hidden = !Object.values(parameters()).some(Boolean);
+      toggle.classList.toggle("filtered", selected.length > 0);
+      reset.hidden = !Object.values(parameters()).some(Boolean);
       empty.hidden = visible.size > 0;
       if (changeUrl) updateUrl();
     }
@@ -391,19 +306,15 @@ const themeOptions = majorThemeDefinitions
       apply(false);
     }
 
-    if (toggle && filters) {
-      toggle.addEventListener("click", () => {
-        filters.hidden = !filters.hidden;
-        toggle.setAttribute("aria-expanded", String(!filters.hidden));
-      });
-    }
-    if (jump) {
-      const narrow = window.matchMedia("(max-width: 370px)");
-      const updatePrompt = () => { jump.options[0].text = narrow.matches ? "Year" : "Jump to year"; };
-      narrow.addEventListener("change", updatePrompt);
-      updatePrompt();
-    }
-    jump?.addEventListener("change", () => {
+    toggle.addEventListener("click", () => {
+      filters.hidden = !filters.hidden;
+      toggle.setAttribute("aria-expanded", String(!filters.hidden));
+    });
+    const narrow = window.matchMedia("(max-width: 370px)");
+    const updatePrompt = () => { jump.options[0].text = narrow.matches ? "Year" : "Jump to year"; };
+    narrow.addEventListener("change", updatePrompt);
+    updatePrompt();
+    jump.addEventListener("change", () => {
       const heading = document.getElementById(jump.value);
       if (!heading) return;
       jump.value = "";
@@ -425,12 +336,12 @@ const themeOptions = majorThemeDefinitions
     reset.addEventListener("click", () => {
       restore(new URLSearchParams());
       updateUrl();
-      if (main) search.focus({ preventScroll: true });
+      search.focus({ preventScroll: true });
     });
     window.addEventListener("popstate", () => restore(new URLSearchParams(location.search)));
     restore(new URLSearchParams(location.search));
     const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-    if (main && !location.hash && !reset.hidden && navigation?.type === "navigate") {
+    if (!location.hash && !reset.hidden && navigation?.type === "navigate") {
       root.scrollIntoView({ block: "start", behavior: "instant" });
     }
   });
