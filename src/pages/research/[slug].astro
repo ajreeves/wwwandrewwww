@@ -1,22 +1,13 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, getEntry } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import { researchTopicPath, researchTopics, publicationTopics } from "@data/research-topics";
+import { researchTopics, publicationTopics } from "@data/research-topics";
 import { getPublicationMetadata, validatePublicationMappings, type Publication } from "../../utils/publication-records";
-import publicationFigures from "../../data/publication-figures.json";
-import { normalizeTitle, yearRank, publicationSummary } from "../../utils/publications";
-import ResponsiveImage from "@components/ResponsiveImage.astro";
-import SuspicionToSacrifice from "@components/SuspicionToSacrifice.astro";
+import { normalizeTitle, publicationSummary } from "../../utils/publications";
+import PublicationEssay from "@components/PublicationEssay.astro";
+import { publicationVisuals } from "@data/publication-visuals";
 import { publicationLinks, publicationCitation } from "../../utils/publication-citations";
 import { relatedPublicationsFor } from "../../utils/publication-related";
-
-type PublicationFigure = {
-  src: string;
-  alt: string;
-  caption: string;
-  kind?: string;
-  fallback?: boolean;
-};
 
 export async function getStaticPaths() {
   const publications = await getCollection("publications");
@@ -30,18 +21,17 @@ export async function getStaticPaths() {
 interface Props { publication: Publication; }
 const { publication } = Astro.props;
 const allPublications = await getCollection("publications");
-const figureManifest = publicationFigures as Record<string, PublicationFigure>;
-
 const cleanText = (value?: string | number | null) =>
   String(value ?? "")
     .replace(/\s+/g, " ")
     .trim();
 
 const metadata = getPublicationMetadata(publication);
-const rawFigure = figureManifest[publication.id];
-const publicationFigure = rawFigure && !rawFigure.fallback ? rawFigure : undefined;
-const heroFigure = publicationFigure?.kind !== "poster" ? publicationFigure : undefined;
-const supplementalPoster = publicationFigure?.kind === "poster" ? publicationFigure : undefined;
+const book = publication.data.type === "Book" ? await getEntry("books", publication.id) : undefined;
+const visual = publicationVisuals[publication.id];
+const images = import.meta.glob<{ default: ImageMetadata }>("../../assets/research-figures/*.png", { eager: true });
+const plot = images[`../../assets/research-figures/${publication.id}.png`]?.default;
+if (visual && "alt" in visual && !plot) throw new Error(`Missing original figure for ${publication.id}`);
 
 const asList = (value?: string[] | null) => (Array.isArray(value) ? value.map(cleanText).filter(Boolean) : []);
 
@@ -51,13 +41,7 @@ const meaningfulValue = (value?: string | number | null) => {
   return text;
 };
 
-const formatAuthors = (authors: string[]) => {
-  if (authors.length <= 2) return authors.join(" and ");
-  return `${authors.slice(0, -1).join(", ")}, and ${authors.at(-1)}`;
-};
-
 const venue = publication.data.type === "Working Paper" ? publication.data.venue : cleanText(metadata?.journal) || publication.data.venue;
-const [headline, ...subtitle] = publication.data.title.split(": ");
 const contribution = publicationSummary(publication.data, metadata);
 const abstract = cleanText(metadata?.abstract);
 const fullCitation = cleanText(publication.data.type === "Working Paper" ? publication.data.citation : metadata?.citation ?? publication.data.citation);
@@ -69,14 +53,7 @@ const doiValue = citationTags.find((tag) => tag.name === "citation_doi")?.conten
 
 const themeTerms = new Map(researchTopics.map((topic) => [normalizeTitle(topic.label), topic.slug]));
 
-const themeHref = (theme: string) => {
-  const themeKey = normalizeTitle(theme);
-  const majorTheme = themeTerms.get(themeKey);
-  return majorTheme ? researchTopicPath(majorTheme) : `/research/?q=${encodeURIComponent(theme)}`;
-};
-
 const editorial = publication.data.editorial;
-const isReview = publication.data.type === "Review";
 const publicationThemeLinks = researchTopics.filter((topic) => publicationTopics(publication).includes(topic.slug)).map((topic) => topic.label);
 const methodLikeTags = new Set([
   "observational study",
@@ -103,57 +80,14 @@ const keywordThemes = [
   .slice(0, 6);
 const visibleThemes = Array.from(new Set([...publicationThemeLinks, ...keywordThemes])).slice(0, 10);
 
-const contextParagraphs = editorial?.context ?? (metadata?.policy_relevance ? [cleanText(metadata.policy_relevance)] : []);
-const keyFindings = (editorial?.findings ?? asList(metadata?.research_highlights)).slice(0, 5);
-const designRows = (isReview ? [
-  { label: "Format", value: editorial?.designLabel || "Critical book review" },
-  { label: "Evidence discussed in the book", value: asList(metadata?.data_sources).join("; ") }
-] : [
-  { label: "Design", value: editorial?.designLabel || meaningfulValue(metadata?.identification_strategy) || asList(metadata?.filters.research_design).join("; ") || (publication.data.type === "Book" ? "Book-length scholarly monograph" : "") },
-  { label: "Data", value: asList(metadata?.data_sources).join("; ") },
-  { label: "Geography", value: meaningfulValue(metadata?.geography) },
-  { label: "Time period", value: meaningfulValue(metadata?.time_period) },
-  { label: "Unit of analysis", value: meaningfulValue(metadata?.unit_of_analysis) },
-  { label: "Methods", value: asList(metadata?.methods).join("; ") }
-]).filter((row) => row.value);
-
-const citationRows = [
-  { label: "Venue", value: venue },
-  { label: "Volume", value: meaningfulValue(metadata?.volume) },
-  { label: "Article number", value: publication.data.bibliography?.articleNumber },
-  { label: "Issue", value: meaningfulValue(metadata?.issue) },
-  { label: "Pages", value: meaningfulValue(publication.data.bibliography?.pages ?? metadata?.pages) },
-  { label: "DOI", value: doiValue }
-].filter((row) => row.value);
-
-const hasCitation = Boolean(fullCitation || citationRows.length);
-if (hasCitation) {
-  const afterDocuments = primaryLinks.filter(({ label }) => label === "PDF" || label === "DOI").length;
-  primaryLinks.splice(afterDocuments, 0, { label: "Cite", url: "#citation" });
-}
-
-const summaryForPublication = (entry: Publication) => {
-  const entryMetadata = getPublicationMetadata(entry);
-  return publicationSummary(entry.data, entryMetadata);
-};
-
-const displayedRelatedPublications = relatedPublicationsFor(publication, allPublications);
-const relatedVersion = editorial?.relatedVersion
-  ? allPublications.find((entry) => entry.id === editorial.relatedVersion?.slug)
-  : undefined;
-
-const sortedPublications = [...allPublications].sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year) || a.data.title.localeCompare(b.data.title));
-const currentIndex = sortedPublications.findIndex((entry) => entry.id === publication.id);
-const previousPublication = currentIndex > 0 ? sortedPublications[currentIndex - 1] : undefined;
-const nextPublication = currentIndex >= 0 && currentIndex < sortedPublications.length - 1 ? sortedPublications[currentIndex + 1] : undefined;
+const related = relatedPublicationsFor(publication, allPublications)
+  .filter((entry) => entry.id !== editorial?.relatedVersion?.slug)
+  .slice(0, 2);
 const siteUrl = "https://andrewreeves.org";
 const publicationUrl = `${siteUrl}/research/${publication.id}/`;
 const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
-const publicationImage = heroFigure?.src ?? "/images/andrew-reeves-portrait-editorial.jpg";
-const publicationImageAlt = heroFigure?.alt ?? `Research by Andrew Reeves: ${publication.data.title}`;
-const publicationFigureCaption = publicationFigure?.kind === "poster"
-  ? "Fictional AI-generated illustration inspired by this research. Imagery and numbers are illustrative, not research findings."
-  : editorial?.figureCaption ?? publicationFigure?.caption;
+const publicationImage = plot?.src ?? book?.data.cover ?? "/images/andrew-reeves-portrait-editorial.jpg";
+const publicationImageAlt = visual && "alt" in visual ? visual.alt : book ? `Cover of ${book.data.title}` : `Research by Andrew Reeves: ${publication.data.title}`;
 const doiUrl = doiValue ? `https://doi.org/${doiValue}` : undefined;
 const schemaTypeByPublicationType: Record<string, string> = {
   Article: "ScholarlyArticle",
@@ -252,209 +186,16 @@ const publicationStructuredData = {
   <Fragment slot="head">
     {citationTags.map(({ name, content }) => <meta name={name} content={content} />)}
   </Fragment>
-  {publication.id === "suspicion-to-sacrifice" && metadata ? (
-    <SuspicionToSacrifice
-      publication={publication}
-      metadata={metadata}
-      byline={formatAuthors(authors.map((author) => author.replaceAll(" ", "\u00a0")))}
-      citation={fullCitation}
-      bibtex={bibtex}
-      related={displayedRelatedPublications.slice(0, 2)}
-    />
-  ) : (
-  <article class="publication-profile container-wide">
-    <header class:list={["publication-profile-hero", heroFigure && "publication-profile-hero-with-figure"]}>
-      <div class="publication-profile-main">
-        <div class="publication-profile-meta">
-          <p>{venue || publication.data.type} · {publication.data.year}</p>
-        </div>
-        <h1>{headline}{subtitle.length > 0 && <span> {subtitle.join(": ")}</span>}</h1>
-        <p class="publication-profile-authors">{formatAuthors(authors)}</p>
-        {primaryLinks.length > 0 && (
-          <nav class="publication-primary-links" aria-label="Publication links">
-            {primaryLinks.map((link) => (
-              <a href={link.url} class:list={{ "read-pdf": link.label === "PDF" }}>
-                {link.label === "PDF" ? "Read PDF" : link.label === "Cite" ? "View citation" : link.label}
-              </a>
-            ))}
-          </nav>
-        )}
-        <p class="publication-contribution">{contribution}</p>
-        {relatedVersion && editorial?.relatedVersion && (
-          <p class="publication-version-link"><a href={`/research/${relatedVersion.id}/`} aria-label={`${editorial.relatedVersion.label}: ${relatedVersion.data.title}`}>{editorial.relatedVersion.label}</a></p>
-        )}
-        {publication.data.resourceNote && (
-          <p class="publication-resource-note">{publication.data.resourceNote} <a href="/contact/">Ask about replication materials.</a></p>
-        )}
-      </div>
-      {heroFigure && (
-        <figure class="publication-hero-figure">
-          <ResponsiveImage src={heroFigure.src} alt={heroFigure.alt} loading="eager" sizes="(max-width: 760px) 300px, (min-width: 1200px) 355px, 30vw" />
-          {publicationFigureCaption && <figcaption>{publicationFigureCaption}</figcaption>}
-        </figure>
-      )}
-    </header>
-
-    {abstract && (
-      <details class="publication-profile-abstract">
-        <summary>Full abstract</summary>
-        <p>{abstract}</p>
-      </details>
-    )}
-
-    {contextParagraphs.length > 0 && (
-      <section class="publication-profile-section">
-        <div class="publication-profile-section-label">
-          <h2>{isReview ? "About the review" : publication.data.type === "Book" ? "About the book" : "About the research"}</h2>
-        </div>
-        <div class="publication-profile-section-body publication-essay">
-          {contextParagraphs.map((paragraph) => (
-            <p>{paragraph}</p>
-          ))}
-        </div>
-      </section>
-    )}
-
-    {keyFindings.length > 0 && (
-      <section class="publication-profile-section">
-        <div class="publication-profile-section-label">
-          <h2>{isReview ? "Evidence discussed in the book" : "Findings"}</h2>
-        </div>
-        <div class="publication-profile-section-body">
-          <ul class="publication-finding-list">
-            {keyFindings.map((finding) => (
-              <li>{finding}</li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )}
-
-    {designRows.length > 0 && (
-      <section class="publication-profile-section">
-        <div class="publication-profile-section-label">
-          <h2>{isReview ? "Review format and sources" : "Research design"}</h2>
-        </div>
-        <div class="publication-profile-section-body">
-          <dl class="publication-design-grid">
-            {designRows.map((row) => (
-              <div>
-                <dt>{row.label}</dt>
-                <dd>{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-    )}
-
-    {hasCitation && (
-      <section id="citation" tabindex="-1" aria-labelledby="citation-heading" class="publication-profile-section publication-citation-section">
-        <div class="publication-profile-section-label">
-          <h2 id="citation-heading">Citation</h2>
-        </div>
-        <div class="publication-profile-section-body">
-          {fullCitation && (
-            <div class="publication-citation-copy">
-              <p>{fullCitation}</p>
-            </div>
-          )}
-          <div class="publication-citation-copy publication-citation-actions">
-            {fullCitation && <button type="button" data-copy-text={fullCitation} aria-live="polite" hidden>Copy citation</button>}
-            <button type="button" data-copy-text={bibtex} aria-live="polite" hidden>Copy BibTeX</button>
-          </div>
-          <details class="publication-bibtex">
-            <summary>View BibTeX</summary>
-            <pre><code>{bibtex}</code></pre>
-          </details>
-          {citationRows.length > 0 && (
-            <dl class="publication-citation-grid">
-              {citationRows.map((row) => (
-                <div>
-                  <dt>{row.label}</dt>
-                  <dd>{row.value}</dd>
-                </div>
-              ))}
-            </dl>
-          )}
-        </div>
-      </section>
-    )}
-
-    {(publicationThemeLinks.length > 0 || keywordThemes.length > 0) && (
-      <nav class="publication-theme-ribbon" aria-label="Research topics and keywords">
-        {publicationThemeLinks.length > 0 && (
-          <div class="publication-theme-group">
-            <p>Topics</p>
-            <div>
-              {publicationThemeLinks.map((theme) => (
-                <a href={themeHref(theme)}>{theme}</a>
-              ))}
-            </div>
-          </div>
-        )}
-        {keywordThemes.length > 0 && (
-          <div class="publication-theme-group">
-            <p>Keywords</p>
-            <div>
-              {keywordThemes.map((theme) => (
-                <a href={themeHref(theme)}>{theme}</a>
-              ))}
-            </div>
-          </div>
-        )}
-      </nav>
-    )}
-
-    {supplementalPoster && (
-      <details class="publication-illustration">
-        <summary>View an illustration inspired by this research</summary>
-        <figure>
-          <ResponsiveImage src={supplementalPoster.src} alt={supplementalPoster.alt} loading="lazy" sizes="(max-width: 400px) calc(100vw - 40px), 320px" />
-          <figcaption>{publicationFigureCaption}</figcaption>
-        </figure>
-      </details>
-    )}
-
-    {displayedRelatedPublications.length > 0 && (
-      <section class="publication-profile-section publication-related-section">
-        <div class="publication-profile-section-label">
-          <h2>Related research</h2>
-        </div>
-        <div class="publication-profile-section-body">
-          <div class="publication-related-list">
-            {displayedRelatedPublications.map((entry) => (
-              <article class="publication-related-item">
-                <p>{entry.data.year} · {entry.data.venue}</p>
-                <h3><a href={`/research/${entry.id}/`}>{entry.data.title}</a></h3>
-                <p>{summaryForPublication(entry)}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-    )}
-
-    <nav class="publication-neighbors publication-neighbors-quiet" aria-label="Publication navigation">
-      {previousPublication ? (
-        <a href={`/research/${previousPublication.id}/`}>
-          <span>Newer</span>
-          {previousPublication.data.title}
-        </a>
-      ) : (
-        <span></span>
-      )}
-      {nextPublication ? (
-        <a href={`/research/${nextPublication.id}/`}>
-          <span>Older</span>
-          {nextPublication.data.title}
-        </a>
-      ) : (
-        <span></span>
-      )}
-    </nav>
-  </article>
-  )}
+  <PublicationEssay
+    publication={publication}
+    metadata={metadata}
+    citation={fullCitation}
+    bibtex={bibtex}
+    related={related}
+    cover={book?.data.cover}
+    visual={visual}
+    plot={plot}
+  />
 
   <script>
     const copyCitationText = async (citation: string) => {

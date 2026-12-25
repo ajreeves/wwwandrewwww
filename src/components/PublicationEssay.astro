@@ -1,0 +1,326 @@
+---
+import { publicationTopics, researchTopicPath, topicForSlug } from "@data/research-topics";
+import { publicationEssays } from "@data/publication-essays";
+import type { PublicationVisual } from "@data/publication-visuals";
+import ResearchVisual from "./PublicationVisual.astro";
+import { getPublicationMetadata, type Publication, type PublicationMetadata } from "../utils/publication-records";
+import { publicationArchiveLinks, publicationLinks } from "../utils/publication-citations";
+import { publicationSummary } from "../utils/publications";
+
+interface Props {
+  publication: Publication;
+  metadata?: PublicationMetadata;
+  visual?: PublicationVisual;
+  plot?: ImageMetadata;
+  cover?: string;
+  citation: string;
+  bibtex: string;
+  related: Publication[];
+}
+
+const { publication, metadata, citation, bibtex, related, visual, plot, cover } = Astro.props;
+const { title, venue, year, authors, editorial, resourceNote } = publication.data;
+const [headline, ...rest] = title.split(": ");
+const subtitle = rest.join(": ");
+const byline = new Intl.ListFormat("en", { type: "conjunction" }).format(
+  authors.map((author) => author.replaceAll(" ", "\u00a0"))
+);
+const essay = publicationEssays[publication.id];
+const lead = essay?.lead ?? metadata?.plain_english_summary ?? publicationSummary(publication.data, metadata);
+const topic = topicForSlug(publicationTopics(publication)[0]);
+const sharedTopic = topic && related.every((entry) => publicationTopics(entry).includes(topic.slug));
+const topicUrl = topic ? researchTopicPath(topic.slug) : "/research/";
+const links = publicationArchiveLinks(publication, metadata);
+const pdf = links.find((link) => link.label === "PDF")?.url;
+if (visual && !pdf) throw new Error(`Missing PDF source for ${publication.id}`);
+const publisher = links.find((link) => link.label === "Publisher")?.url;
+const replication = links.find((link) => link.label === "Replication")?.url;
+const extraLinks = publicationLinks(publication, metadata).filter((link) => !links.some(({ url }) => url === link.url));
+const requestData = `mailto:reeves@wustl.edu?subject=${encodeURIComponent("Data request for " + headline)}`;
+const version = editorial?.relatedVersion;
+const data = metadata?.data_sources ?? [];
+const methods = metadata?.methods ?? [];
+const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.designLabel) && publication.data.type !== "Review";
+---
+
+<article class="research-essay">
+  <header>
+    <p class="edition">
+      <a href={topicUrl}>{topic?.label ?? "Research"}</a>
+      <span>{venue}&nbsp;·&nbsp;{year}</span>
+    </p>
+    <h1>{headline}{subtitle && <><span class="sr-only">: </span><span class="subtitle">{subtitle}</span></>}</h1>
+    {authors.length > 6 ? (
+      <details class="byline supplement">
+        <summary>{authors[0]} and {authors.length - 1} coauthors</summary>
+        <p>{byline}</p>
+      </details>
+    ) : <p class="byline">{byline}</p>}
+    <p class="lead">{lead}</p>
+
+    <div class="resources" role="group" aria-label="Publication resources">
+      {pdf && <a class="read-pdf" href={pdf}>Read PDF</a>}
+      {cover && <a class="read-pdf" href={`/books/#${publication.id}`}>Explore book</a>}
+      {metadata?.abstract && (
+        <details name="paper-resource">
+          <summary>Abstract</summary>
+          <p class="resource-panel">{metadata.abstract}</p>
+        </details>
+      )}
+      <details name="paper-resource">
+        <summary>Cite</summary>
+        <div class="resource-panel">
+          <p>{citation}</p>
+          <div class="copy-actions">
+            <button type="button" data-copy-text={citation} aria-live="polite" hidden>Copy citation</button>
+            <button type="button" data-copy-text={bibtex} aria-live="polite" hidden>Copy BibTeX</button>
+          </div>
+        </div>
+      </details>
+      {replication && <a href={replication}>Replication data</a>}
+      {publisher && <a href={publisher}>Publisher</a>}
+    </div>
+    {version && <p class="version"><a href={`/research/${version.slug}/`}>{version.label}</a></p>}
+  </header>
+
+  {visual && pdf && <ResearchVisual visual={visual} pdf={pdf} plot={plot} />}
+  {publication.id === "suspicion-to-sacrifice" && metadata ? (
+    <>
+      <section>
+        <h2>How suspicion relates to confidence in elections</h2>
+        <p>
+          We asked respondents what percentage of people fill out absentee ballots intended
+          for someone else. Even after accounting for party and ideology, people who thought
+          everyday cheating was more common gave higher estimates.
+        </p>
+        <p>
+          Respondents whose estimates were 10 percentage points higher reported less confidence
+          in the national vote count. On a 0–100 scale, the gap in confidence was 3.3 points
+          before the 2024 election and 2.5 points in May 2026.
+          {pdf && <a href={`${pdf}#page=6`}>See Figure 2</a>}
+        </p>
+        <p>
+          In both surveys, people with less confidence that votes were counted as intended
+          were more willing to accept cuts to school programs, postpone buying a trash truck,
+          or shorten pool hours. Confidence had little bearing on willingness to reduce police patrols.
+        </p>
+      </section>
+
+      <section>
+        <h2>Two national surveys</h2>
+        <ul>
+          {metadata.data_sources.map((source) => <li>{source}</li>)}
+        </ul>
+        <p>Both surveys asked which services people would give up to put more money into running elections. The responses show associations and cannot establish cause and effect.</p>
+        <details class="supplement">
+          <summary>How we analyzed the surveys</summary>
+          <p>
+            We used weighted regression models to account for differences in party identification,
+            ideology, demographic characteristics and state of residence. We examined each of the
+            six tradeoffs separately. We excluded police patrols from the main measure because
+            responses to that question were only weakly related to the others. We then counted
+            how many of the remaining five tradeoffs each person accepted.
+          </p>
+          <p>
+            The combined analysis included 2,376 respondents with complete information on the
+            measures used in both surveys. We also examined how beliefs about cheating, perceived
+            fraud, confidence and willingness to accept cuts were related in each survey.
+            {pdf && <a href={`${pdf}#page=8`}>See Appendix A</a>}
+          </p>
+        </details>
+      </section>
+    </>
+  ) : (
+    <section class:list={["interpretation", { "book": cover }]}>
+      {cover && <a class="cover" href={`/books/#${publication.id}`}><img src={cover} alt={`Cover of ${headline}`} /></a>}
+      <div>
+        <h2>{essay?.heading ?? "About this research"}</h2>
+        {essay ? essay.paragraphs.map((text) => <p>{text}</p>) : (
+          (editorial?.findings ?? metadata?.research_highlights ?? []).map((text) => <p>{text}</p>)
+        )}
+      </div>
+      {hasMethods && (
+        <details class="supplement">
+          <summary>{visual ? "Data and methods" : "Sources and approach"}</summary>
+          {editorial?.designLabel && <p>{editorial.designLabel}</p>}
+          {data.length > 0 && (
+            <>
+              <h3>Sources</h3>
+              <ul>{data.map((source) => <li>{source}</li>)}</ul>
+            </>
+          )}
+          {methods.length > 0 && (
+            <>
+              <h3>Approach</h3>
+              <ul>{methods.map((method) => <li>{method}</li>)}</ul>
+            </>
+          )}
+        </details>
+      )}
+    </section>
+  )}
+
+  <section id="citation" tabindex="-1" aria-labelledby="citation-heading">
+    <h2 id="citation-heading">Cite this research</h2>
+    <p>{citation}</p>
+    <div class="copy-actions">
+      <button type="button" data-copy-text={citation} aria-live="polite" hidden>Copy citation</button>
+      <button type="button" data-copy-text={bibtex} aria-live="polite" hidden>Copy BibTeX</button>
+      {replication ? <a href={replication}>Replication data</a> : visual && <a href={requestData}>Request data</a>}
+      {extraLinks.map(({ label, url }) => <a href={url}>{label}</a>)}
+    </div>
+    {resourceNote && <p class="note">{resourceNote} <a href="/contact/">Ask about replication materials.</a></p>}
+    <details class="supplement">
+      <summary>View BibTeX</summary>
+      <pre><code>{bibtex}</code></pre>
+    </details>
+  </section>
+
+  <section class="related">
+    <h2>{related.length > 0 && sharedTopic ? `More on ${topic.label.toLowerCase()}` : "Related research"}</h2>
+    {related.length > 0 && <div class="related-grid">
+      {related.map((entry) => (
+        <article>
+          <h3><a href={`/research/${entry.id}/`} aria-label={entry.data.title}>{entry.data.title.split(": ")[0]}</a></h3>
+          <p class="journal">{entry.data.venue}&nbsp;·&nbsp;{entry.data.year}</p>
+          <p>{entry.data.cardSummary ?? publicationEssays[entry.id]?.lead ?? publicationSummary(entry.data, getPublicationMetadata(entry))}</p>
+        </article>
+      ))}
+    </div>}
+    <a class="topic-link" href={topicUrl}>{topic ? `All ${topic.label.toLowerCase()} research` : "Browse all publications"}</a>
+  </section>
+</article>
+
+<style>
+  .research-essay {
+    max-width: 42rem;
+    width: calc(100% - 40px);
+    margin-inline: auto;
+    padding-block: clamp(28px, 4vw, 52px) 48px;
+    color: var(--ink);
+    font: 1.125rem/1.55 var(--font-serif);
+    overflow-wrap: anywhere;
+  }
+
+  h1, .research-essay :global(h2) {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -.012em;
+    text-wrap: balance;
+  }
+
+  h1 { margin-block: 20px; font-size: clamp(2rem, 7.5vw, 3.5rem); line-height: 1.1; }
+  .research-essay :global(h2) { font-size: clamp(1.65rem, 4.2vw, 2rem); line-height: 1.18; }
+  p { margin: 0; }
+  p + p, h2 + p { margin-top: 14px; }
+  a, button { text-underline-offset: .22em; }
+
+  .edition, .journal, .note, .version {
+    font: .9375rem/1.45 var(--font-sans);
+    color: var(--muted);
+  }
+  .edition span { flex: 1 1 14rem; }
+  .edition { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+  .edition a { border-right: 1px solid var(--rule); padding-right: 14px; }
+  .subtitle {
+    display: block;
+    margin-top: 12px;
+    color: var(--muted);
+    font: italic clamp(1.1875rem, 3.3vw, 1.625rem)/1.25 var(--font-serif);
+    letter-spacing: normal;
+  }
+  .byline { font: 1.0625rem/1.4 var(--font-sans); }
+  .lead { margin-top: 20px; font-size: clamp(1.1875rem, 2.5vw, 1.3125rem); line-height: 1.45; }
+
+  .resources, .copy-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 clamp(14px, 3.6vw, 24px);
+    font: 1rem/1.4 var(--font-sans);
+    margin-top: 10px;
+  }
+  .resources { margin-top: 20px; }
+  .resources a, .copy-actions > :not([hidden]), summary, .topic-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--olive-dark);
+    text-decoration: underline;
+    text-decoration-color: var(--rule);
+    cursor: pointer;
+  }
+  .resources .read-pdf {
+    padding-inline: 18px;
+    border-radius: 2px;
+    color: var(--paper);
+    background: var(--olive-dark);
+    text-decoration: none;
+  }
+  .resources .read-pdf:hover { background: var(--olive); }
+  summary { list-style: none; text-underline-offset: .22em; }
+  .resources summary::-webkit-details-marker { display: none; }
+  /* Keep both summaries in the action row and put the open panel below it. */
+  .resources details { display: contents; }
+  .resources details::details-content { display: contents; }
+  .resources details:not([open]) .resource-panel { display: none; }
+  .resources details[open] summary { text-decoration-thickness: 2px; text-decoration-color: currentColor; }
+  .resource-panel {
+    flex: 0 0 100%;
+    order: 1;
+    margin-top: 18px;
+    font: 1.125rem/1.55 var(--font-serif);
+  }
+
+  section { margin-top: 32px; }
+  #citation, .related, .book { border-top: 1px solid var(--rule); padding-top: 28px; }
+  .book { display: grid; grid-template-columns: 30% 1fr; gap: 24px; }
+  .cover img { width: 100%; height: auto; }
+  .note, .version { margin-top: 12px; }
+  .interpretation .supplement { margin-top: 16px; }
+  .supplement h3 { margin: 16px 0 6px; font: 600 1rem/1.4 var(--font-sans); color: var(--rust); }
+  .supplement h3 + ul { margin-top: 0; padding-left: 1.2em; list-style: disc; }
+  ul { margin-block: 14px; font: 1rem/1.55 var(--font-sans); }
+  li + li { margin-top: 6px; }
+  .supplement { margin-top: 6px; }
+  .supplement summary, .topic-link { font: 1rem/1.4 var(--font-sans); }
+  .supplement summary { display: list-item; width: fit-content; list-style: disclosure-closed inside; padding-block: 11px; }
+  .supplement[open] summary { list-style-type: disclosure-open; }
+  pre { padding: 16px; background: #f6f3e9; white-space: pre-wrap; font-size: .875rem; }
+  .related-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; margin-block: 20px 12px; }
+  .related-grid article {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+    padding: 22px;
+    background: #f6f3e9;
+    border: 1px solid var(--rule);
+  }
+  .related-grid h3 { font: 1.375rem/1.25 var(--font-serif); text-wrap: pretty; }
+  .related-grid a { color: inherit; text-decoration: none; }
+  .related-grid a:hover { text-decoration: underline; }
+  .related-grid p { margin: 0; }
+  .journal { font-size: .875rem; }
+  .research-essay :is(a, button, summary):hover { text-decoration-color: currentColor; }
+
+  @media (max-width: 640px) {
+    h1 { margin-block: 16px; }
+    .lead { margin-top: 16px; }
+    .resources { margin-top: 16px; }
+    section { margin-top: 26px; }
+    #citation, .related, .book { padding-top: 22px; }
+    .related-grid { grid-template-columns: 1fr; }
+    .resources, .copy-actions { font-size: .9375rem; }
+    .resources .read-pdf { padding-inline: 12px; }
+    .edition, .note, .version { font-size: .875rem; }
+    .edition { column-gap: 10px; }
+    .edition a { padding-right: 10px; }
+    .book { grid-template-columns: 1fr; }
+    .cover { width: 44%; margin-inline: auto; }
+  }
+  @media (max-width: 500px) {
+    .edition a { border: none; padding: 0; }
+    .edition { flex-direction: column; }
+    .edition span { flex: none; }
+  }
+</style>
