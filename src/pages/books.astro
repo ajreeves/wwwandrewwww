@@ -2,173 +2,37 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import BookFeature from "@components/BookFeature.astro";
-import PageHeader from "@components/PageHeader.astro";
-import { researchTopicPath } from "@data/research-topics";
+import BookStudy from "@components/BookStudy.astro";
+import BookReadingList from "@components/BookReadingList.astro";
+import { bookDetails } from "@data/book-details";
+import { researchTopicPath, topicForSlug } from "@data/research-topics";
+import { yearRank } from "../utils/publications";
 
-const yearRank = (year: number | string) => (typeof year === "number" ? year : 9999);
-const books = (await getCollection("books")).sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year));
-const publications = await getCollection("publications");
-const publicationsBySlug = new Map(publications.map((publication) => [publication.id, publication]));
+const publications = new Map((await getCollection("publications")).map((entry) => [entry.id, entry]));
+function getPublication(id: string) {
+  const publication = publications.get(id);
+  if (!publication) throw new Error(`Missing publication on Books page: ${id}`);
+  return publication;
+}
 
-const themeLinks = {
-  presidentialPower: researchTopicPath("presidential-power"),
-  democraticAccountability: researchTopicPath("democratic-accountability"),
-  federalResourceAllocation: researchTopicPath("federal-resource-allocation"),
-  politicalGeography: researchTopicPath("political-geography")
-};
-
-const bookDetails = {
-  "no-blank-check": {
-    argument: [
-      "Presidents can change policy without Congress. Andrew Reeves and Jon C. Rogowski ask whether public opinion limits that power, alongside Congress, the courts, and the practical limits of administration.",
-      "Using surveys, experiments, historical polling, and comparative evidence, the authors show that citizens judge how presidents pursue a policy as well as the policy itself. They may oppose a president bypassing Congress even when they support the outcome. That opposition can carry political costs for presidents."
-    ],
-    themes: [
-      { label: "Presidential power", href: themeLinks.presidentialPower },
-      { label: "Democratic accountability", href: themeLinks.democraticAccountability },
-      { label: "Executive authority", href: themeLinks.presidentialPower },
-      { label: "Public opinion", href: themeLinks.democraticAccountability },
-      { label: "Constitutional politics", href: themeLinks.presidentialPower }
-    ],
-    reception: [
-      {
-        label: "Review in Perspectives on Politics",
-        reviewer: "Matthew Eshbaugh-Soha",
-        url: "https://www.cambridge.org/core/books/no-blank-check/0FE4E2FC0D017DC70566FDFE94B89007"
-      },
-      {
-        label: "Review in Political Science Quarterly",
-        reviewer: "Kenneth Lowande",
-        url: "https://academic.oup.com/psq/article/139/1/132/7512574"
-      },
-      {
-        label: "Review in Law & Liberty",
-        reviewer: "Philip A. Wallach",
-        url: "https://lawliberty.org/book-review/checking-the-american-presidency/"
-      },
-      {
-        label: "Review in Congress & the Presidency",
-        reviewer: "Andrew Rudalevige",
-        url: "https://www.tandfonline.com/doi/abs/10.1080/07343469.2024.2307327"
-      }
-    ],
-    endorsements: [
-      {
-        excerpt: "Political scientists have forever, assumed that ordinary people have no meaningful views about the presidency and presidential power. No longer can that assumption stand. In a masterful work, Andrew Reeves and Jon C. Rogowski have shown that not only do people hold views, expectations, and judgments of the presidency but that their opinions are highly consequential for politics. Hats off to a path-breaking piece of research!",
-        scholar: "James L. Gibson",
-        affiliation: "Washington University in St. Louis",
-        url: "https://www.cambridge.org/core/books/no-blank-check/0FE4E2FC0D017DC70566FDFE94B89007"
-      },
-      {
-        excerpt: "Executive orders, signing statements, budget impoundment, brinksmanship - has the system of checks and balances failed? Has the United States entered the era of the imperial President? Andrew Reeves and Jon C. Rogowski, two of the nation's leading scholars of American institutions, offer a careful and thorough assessment of the ability of its President to act unilaterally. The public - through its commitment to ideas embodied in the Constitution - has time and again constrained what Presidents do. The public itself, more than Congress, has preserved the American system of checks-and-balances. No Blank Check is required reading for any serious scholar or student of American politics.",
-        scholar: "Stephen Ansolabehere",
-        affiliation: "Harvard University",
-        url: "https://www.cambridge.org/core/books/no-blank-check/0FE4E2FC0D017DC70566FDFE94B89007"
-      },
-      {
-        excerpt: "A president is by far the most public politician in America. How successfully they exploit public strategies remains an unsettled question, even after several decades of active research. Into this research field, Andrew Reeves and Jon C. Rogowski offer a fresh consideration: the American public's expectations about how presidents should and should not pursue their goals. For this, No Blank Check commands our attention.",
-        scholar: "Samuel Kernell",
-        affiliation: "UC San Diego",
-        url: "https://www.cambridge.org/core/books/no-blank-check/0FE4E2FC0D017DC70566FDFE94B89007"
-      }
-    ],
-    related: [
-      "public-cost-unilateral-action",
-      "democratic-values-executive-power",
-      "unilateral-powers-public-opinion",
-      "contextual-determinants",
-      "unilateral-inaction"
-    ],
-    publicationInfo: [
-      { label: "Publisher", value: "Cambridge University Press" },
-      { label: "Publication date", value: "Sept. 15, 2022 (digital); Sept. 22, 2022 (hardback/paperback)" },
-      { label: "Pages", value: "338 pages" },
-      { label: "ISBN", value: "9781316795811 (ebook); 9781107174306 (hardback); 9781316626474 (paperback)" },
-      { label: "DOI", value: "10.1017/9781316795811", url: "https://doi.org/10.1017/9781316795811" }
-    ]
-  },
-  "particularistic-president": {
-    argument: [
-      "Presidents are elected nationally, but does that mean they represent all places equally? Douglas L. Kriner and Andrew Reeves examine how presidents decide where federal resources go.",
-      "Across disaster declarations, military base closings, transportation grants, and federal spending, the authors find that presidents often favor swing states and supporters of their party. The Electoral College and party coalitions help explain why moving decisions from Congress to the presidency does not necessarily make representation more equal."
-    ],
-    themes: [
-      { label: "Federal spending", href: themeLinks.federalResourceAllocation },
-      { label: "Distributive politics", href: themeLinks.federalResourceAllocation },
-      { label: "Political inequality", href: themeLinks.democraticAccountability },
-      { label: "Executive branch politics", href: themeLinks.presidentialPower },
-      { label: "Electoral incentives", href: themeLinks.politicalGeography }
-    ],
-    reception: [
-      {
-        label: "Review in Congress & the Presidency",
-        reviewer: "Adam L. Warber",
-        url: "https://www.tandfonline.com/doi/abs/10.1080/07343469.2016.1169116"
-      },
-      {
-        label: "Review in The Journal of Politics",
-        reviewer: "Alex Acs",
-        url: "https://www.journals.uchicago.edu/doi/10.1086/685836"
-      },
-      {
-        label: "Review in Perspectives on Politics",
-        reviewer: "David A. Crockett",
-        url: "https://www.cambridge.org/core/journals/perspectives-on-politics/article/abs/particularistic-president-executive-branch-politics-and-political-equality-by-douglas-l-kriner-and-andrew-reeves-new-york-cambridge-university-press-2015-237p-8184-cloth-2525-paper/68F27782F474D4AC3E05F74BB4D9E4E1"
-      }
-    ],
-    endorsements: [
-      {
-        excerpt: "In this well-informed and rigorous work, the authors challenge the view of presidential universalism with their finding that presidents routinely allocate federal resources to benefit their partisan and electoral constituencies. The fact that chief executives skew policy to the demands of the electoral college encourages us to reconsider our views of the presidency and the manner in which we elect its occupants.",
-        scholar: "George Edwards",
-        affiliation: "Texas A&M",
-        url: "https://www.cambridge.org/core/books/particularistic-president/1C2686B436BCBFAB3D46EDBD7C2A17C3"
-      },
-      {
-        excerpt: "Doug Kriner and Andrew Reeves have written a terrific book that is destined to shake up the presidency subfield. I, myself, will be arguing with it for a long time. Marshaling an eclectic array of data, Kriner and Reeves contend that presidents are not quite the national statesmen that they are made out to be. Rather, in their basic orientation toward distributive politics and disaster relief aid, presidents can be just as narrow-minded and shortsighted as legislators. Whether presidents and legislators are of a piece, well, that remains to be seen. But with this stimulating book, a gauntlet has been dropped.",
-        scholar: "William Howell",
-        affiliation: "Sydney Stein Professor in American Politics, University of Chicago",
-        url: "https://www.cambridge.org/core/books/particularistic-president/1C2686B436BCBFAB3D46EDBD7C2A17C3"
-      },
-      {
-        excerpt: "In a book that is beautifully crafted and filled with careful empirical analysis, Kriner and Reeves offer a forceful challenge to mainstream thinking on the presidency, arguing that presidents are just as particularistic in their approach to politics as members of Congress are and cannot be relied upon to counterbalance the latter's parochialism. This volume is destined to be controversial and to stimulate new thinking and research on the presidency.",
-        scholar: "Terry Moe",
-        affiliation: "William Bennett Munro Professor of Political Science, Stanford University, California",
-        url: "https://www.cambridge.org/core/books/particularistic-president/1C2686B436BCBFAB3D46EDBD7C2A17C3"
-      }
-    ],
-    related: [
-      "presidential-particularism-divide-dollar",
-      "spending",
-      "prespart",
-      "political-disaster",
-      "all-presidents-senators",
-      "electoral-college-particularism",
-      "pasachoff-reply"
-    ],
-    publicationInfo: [
-      { label: "Publisher", value: "Cambridge University Press" },
-      { label: "Publication date", value: "June 5, 2015 (digital); June 12, 2015 (hardback/paperback)" },
-      { label: "Pages", value: "248 pages" },
-      { label: "ISBN", value: "9781139839341 (ebook); 9781107038714 (hardback); 9781107616813 (paperback)" },
-      { label: "Award", value: "Winner of the 2016 Richard E. Neustadt Award from APSA's Presidents and Executive Politics Section" },
-      { label: "DOI", value: "10.1017/CBO9781139839341", url: "https://doi.org/10.1017/CBO9781139839341" }
-    ]
-  }
-};
-
-const detailsFor = (slug: string) => bookDetails[slug as keyof typeof bookDetails];
-const relatedPublicationsFor = (slugs: string[]) =>
-  slugs.flatMap((slug) => {
-    const publication = publicationsBySlug.get(slug);
-    return publication ? [publication] : [];
+const books = (await getCollection("books"))
+  .sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year))
+  .map((book) => {
+    const details = bookDetails[book.id];
+    if (!details) throw new Error(`Missing details for ${book.id}`);
+    const source = details.endorsements.find(({ excerpt }) => excerpt.includes(details.quotation));
+    if (!source) throw new Error(`Unattributed endorsement for ${book.id}`);
+    return {
+      ...book, details, source,
+      publication: getPublication(book.id),
+      study: getPublication(details.study),
+      related: details.related.map(getPublication),
+      topics: details.topics.map((slug) => topicForSlug(slug)!)
+    };
   });
+
 const siteUrl = "https://andrewreeves.org";
 const absoluteUrl = (path: string) => new URL(path, siteUrl).toString();
-const authorNamesFor = (book: (typeof books)[number]) =>
-  book.id === "particularistic-president"
-    ? [...book.data.coauthors, "Andrew Reeves"]
-    : ["Andrew Reeves", ...book.data.coauthors];
-const tocLinks = books.map((book) => ({ href: `#${book.id}`, label: book.data.title }));
 const booksStructuredData = {
   "@context": "https://schema.org",
   "@graph": [
@@ -215,7 +79,7 @@ const booksStructuredData = {
           "@id": `${siteUrl}/books/#${book.id}`,
           name: book.data.title,
           alternateName: book.data.subtitle,
-          description: book.data.summary,
+          description: book.details.argument,
           image: absoluteUrl(book.data.cover),
           url: book.data.url ?? `${siteUrl}/books/#${book.id}`,
           datePublished: String(book.data.year),
@@ -223,7 +87,7 @@ const booksStructuredData = {
             "@type": "Organization",
             name: book.data.publisher
           },
-          author: authorNamesFor(book).map((name) => ({
+          author: book.publication.data.authors.map((name) => ({
             "@type": "Person",
             name
           }))
@@ -242,126 +106,180 @@ const booksStructuredData = {
   imageAlt={`Cover of ${books[0]?.data.title ?? "Andrew Reeves book"}`}
   structuredData={booksStructuredData}
 >
-  <PageHeader
-    title="Books"
-    intro="Andrew Reeves’s two books examine how presidents distribute federal resources and how the public limits presidential power."
-  />
+  <div class="container-wide books-page">
+    <header class="intro">
+      <h1>Books</h1>
+      <p>What limits presidential power? Which communities benefit when presidents use it?</p>
+    </header>
 
-  <nav class="container-wide page-toc" aria-label="On this page">
-    <div>
-      {tocLinks.map((item) => <a href={item.href}>{item.label}</a>)}
+    <div class="pair shelf">
+      {books.map((book) => <BookFeature {book} />)}
     </div>
-  </nav>
 
-  <section class="container-wide book-gallery page-section">
-    {
-      books.map((book, index) => {
-        const details = detailsFor(book.id);
-        const relatedPublications = details ? relatedPublicationsFor(details.related) : [];
+    <section aria-labelledby="studies">
+      <h2 id="studies">Research behind the books</h2>
+      <div class="pair studies">
+        {books.map((book) => <BookStudy {book} />)}
+      </div>
+    </section>
 
-        return (
-          <>
-            <article id={book.id} class="book-destination" aria-labelledby={`${book.id}-title`}>
-              <BookFeature book={book} reversed={index % 2 === 1} headingLevel={2} headingId={`${book.id}-title`} />
+    <section aria-labelledby="reception">
+      <h2 id="reception">Reviews and recognition</h2>
+      <div class="pair">
+        {books.map(({data, details, source}) => (
+          <div class="reception">
+            <h3>{data.title}</h3>
+            <figure>
+              <blockquote cite={source.url}>“{details.quotation}”</blockquote>
+              <figcaption>{source.scholar}, {source.institution ?? source.affiliation}</figcaption>
+            </figure>
+            <details>
+              <summary>{details.reception.length} reviews and {details.endorsements.length} endorsements<span class="sr-only"> for {data.title}</span></summary>
+              <h4>Reviews</h4>
+              <ul>
+                {details.reception.map((review) => (
+                  <li>
+                    <a href={review.url}><i>{review.label}</i> · {review.reviewer}<span aria-hidden="true"> ↗</span></a>
+                  </li>
+                ))}
+              </ul>
+              <h4>Endorsements</h4>
+              {details.endorsements.map((item) => (
+                <figure>
+                  <blockquote cite={item.url}>“{item.excerpt}”</blockquote>
+                  <figcaption>{item.scholar}, {item.affiliation}</figcaption>
+                </figure>
+              ))}
+            </details>
+          </div>
+        ))}
+      </div>
+    </section>
 
-              {details && (
-                <div class="book-expanded-panel">
-                  <section class="editorial-subsection editorial-subsection-split book-argument-block" aria-labelledby={`${book.id}-title ${book.id}-argument`}>
-                    <div class="editorial-subsection-heading">
-                      <h3 id={`${book.id}-argument`}>The argument</h3>
-                    </div>
-                    <div class="editorial-prose book-prose">
-                      {details.argument.map((paragraph) => <p>{paragraph}</p>)}
-                    </div>
-                  </section>
+    <section aria-labelledby="reading">
+      <h2 id="reading">Further reading</h2>
+      <div class="pair">
+        {books.map(({data, related, topics}) => (
+          <div class="reading">
+            <h3>{data.title}</h3>
+            <BookReadingList papers={related.slice(0, 2)} />
+            {related.length > 2 && (
+              <details>
+                <summary>{related.length - 2} more articles<span class="sr-only"> related to {data.title}</span></summary>
+                <BookReadingList papers={related.slice(2)} />
+              </details>
+            )}
+            <nav aria-label={`Research topics for ${data.title}`}>
+              {topics.map((topic) => (
+                <a href={researchTopicPath(topic.slug)}>{topic.shortLabel ?? topic.label}<span aria-hidden="true"> →</span></a>
+              ))}
+            </nav>
+          </div>
+        ))}
+      </div>
+    </section>
 
-                  <section class="editorial-info-grid book-detail-grid" aria-label={`${book.data.title} details`}>
-                    <div class="editorial-info-card book-detail-card book-detail-card-themes">
-                      <p class="kicker">Key themes</p>
-                      <div class="editorial-tag-list book-theme-list">
-                        {details.themes.map((theme) => (
-                          <a href={theme.href}>{theme.label}</a>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div class="editorial-info-card book-detail-card">
-                      <p class="kicker">Reviews</p>
-                      <div class="editorial-quote-list book-quote-list">
-                        {details.reception.map((item) => (
-                          <figure>
-                            <figcaption>
-                              <a href={item.url}>{item.label}</a>
-                              <br />
-                              {item.reviewer}
-                            </figcaption>
-                          </figure>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div class="editorial-info-card book-detail-card">
-                      <p class="kicker">Endorsements</p>
-                      {details.endorsements.length > 0 ? (
-                        <div class="editorial-quote-list book-quote-list">
-                          {details.endorsements.slice(0, 1).map((item) => (
-                            <figure>
-                              <blockquote>“{item.excerpt}”</blockquote>
-                              <figcaption>
-                                <a href={item.url}>{item.scholar}</a>, {item.affiliation}
-                              </figcaption>
-                            </figure>
-                          ))}
-                          {details.endorsements.length > 1 && (
-                            <details class="book-more">
-                              <summary>More endorsements<span class="sr-only"> for {book.data.title}</span></summary>
-                              <div class="editorial-quote-list book-quote-list">
-                                {details.endorsements.slice(1).map((item) => (
-                                  <figure>
-                                    <blockquote>“{item.excerpt}”</blockquote>
-                                    <figcaption><a href={item.url}>{item.scholar}</a>, {item.affiliation}</figcaption>
-                                  </figure>
-                                ))}
-                              </div>
-                            </details>
-                          )}
-                        </div>
-                      ) : null}
-                    </div>
-                  </section>
-
-                  <section class="editorial-subsection editorial-subsection-split book-related-section" aria-labelledby={`${book.id}-title ${book.id}-related`}>
-                    <div class="editorial-subsection-heading">
-                      <h3 id={`${book.id}-related`}>Related articles</h3>
-                    </div>
-                    <div class="editorial-related-list book-related-list">
-                      {relatedPublications.map((publication) => (
-                        <a href={`/research/${publication.id}/`} class="editorial-related-item book-related-item">
-                          <span>{publication.data.title}</span>
-                          <small>{publication.data.venue} · {publication.data.year}</small>
-                        </a>
-                      ))}
-                    </div>
-                  </section>
-
-                  <details class="editorial-info-card editorial-definition-card book-publication-info book-more">
-                    <summary>Publication information<span class="sr-only"> for {book.data.title}</span></summary>
-                    <dl>
-                      {details.publicationInfo.map((item) => (
-                        <>
-                          <dt>{item.label}</dt>
-                          <dd>{item.url ? <a href={item.url}>{item.value}</a> : item.value}</dd>
-                        </>
-                      ))}
-                    </dl>
-                  </details>
-                </div>
-              )}
-            </article>
-
-          </>
-        );
-      })
-    }
-  </section>
+    <section aria-labelledby="details">
+      <h2 id="details">Publication details</h2>
+      <div class="pair editions">
+        {books.map(({data, details}) => (
+          <details>
+            <summary>{data.title}<span class="sr-only"> publication details</span></summary>
+            <dl>
+              {details.publicationInfo.map((item) => (
+                <>
+                  <dt>{item.label}</dt>
+                  <dd>{item.url ? <a href={item.url}>{item.value}</a> : item.value}</dd>
+                </>
+              ))}
+            </dl>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .books-page { padding-block: clamp(32px, 3.3vw, 46px) 64px; color: var(--ink); }
+  .intro { border-bottom: 1px solid var(--rule); padding-bottom: 26px; }
+  h1, h2, h3, h4, p, figure, blockquote, dd, dl, ul { margin: 0; }
+  h1 { font: 400 clamp(3rem, 4.5vw, 4rem)/1.06 var(--font-display); letter-spacing: -.018em; }
+  .intro p { margin-top: 14px; font: clamp(1.19rem, 1.58vw, 1.38rem)/1.43 var(--font-serif); text-wrap: pretty; }
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(36px, 5vw, 72px);
+    position: relative;
+  }
+  .shelf { margin-top: 32px; }
+  .shelf::after { content: ""; position: absolute; inset: 0 auto 0 50%; border-left: 1px solid var(--rule); }
+  section { margin-top: clamp(36px, 4vw, 54px); }
+  h2 {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    font: 400 clamp(1.8rem, 2.65vw, 2.25rem)/1.16 var(--font-display);
+    letter-spacing: -.012em;
+    margin-bottom: 22px;
+  }
+  h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  h3 { font: 500 1.04rem/1.35 var(--font-sans); color: var(--rust); }
+  h4 { font: 400 1.35rem/1.25 var(--font-display); margin-block: 18px 8px; }
+  .studies { column-gap: 24px; }
+  .reception, .reading { display: grid; grid-row: span 3; grid-template-rows: subgrid; min-width: 0; }
+  .reception figure { margin-block: 16px 18px; }
+  .reception > figure { display: flex; flex-direction: column; justify-content: space-between; }
+  blockquote { font: italic 1.4rem/1.38 var(--font-serif); text-wrap: pretty; }
+  figcaption { margin-top: 10px; font: 1rem/1.4 var(--font-sans); color: var(--muted); }
+  details blockquote { font: 1.1rem/1.45 var(--font-serif); }
+  details figure + figure { padding-top: 16px; border-top: 1px solid var(--rule); }
+  details { align-self: start; font: 1rem/1.4 var(--font-sans); border-block: 1px solid var(--rule); }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 49px;
+    color: var(--olive-dark);
+    cursor: pointer;
+    list-style: none;
+    padding-block: 8px;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+" / ""; font: 1.3rem/1 var(--font-sans); }
+  details[open] > summary::after { content: "−" / ""; }
+  summary:hover, a:hover { text-decoration: underline; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+  ul { list-style: none; padding: 0; }
+  .reception li a { display: block; min-height: 44px; padding-block: 10px; text-underline-offset: .2em; }
+  .reading { grid-row: span 4; }
+  .reading > h3 { margin-bottom: 4px; }
+  nav { display: flex; align-self: end; flex-wrap: wrap; gap: 0 22px; margin-top: 7px; font: 1rem/1.35 var(--font-sans); }
+  nav a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--olive-dark); text-underline-offset: .2em; }
+  .editions summary { font: 400 1.35rem/1.3 var(--font-display); min-height: 54px; }
+  dl { display: grid; grid-template-columns: 25% 1fr; gap: 12px; padding-block: 14px 22px; overflow-wrap: anywhere; }
+  dt { color: var(--muted); }
+  .books-page :global(:is(a, button, summary):focus-visible) { outline: 2px solid var(--olive); outline-offset: 3px; }
+  @media (max-width: 900px) {
+    .books-page { max-width: 730px; padding-block: 28px 42px; }
+    .intro { padding-bottom: 18px; }
+    h1 { font-size: 2.55rem; }
+    .intro p { margin-top: 11px; font-size: 1.17rem; }
+    .pair { grid-template-columns: minmax(0, 1fr); row-gap: 24px; }
+    .shelf { margin-top: 22px; }
+    .shelf::after { display: none; }
+    h2 { margin-bottom: 18px; }
+    .reception, .reading { display: block; }
+    .studies { row-gap: 16px; }
+    .editions { row-gap: 0; }
+    .editions details + details { border-top: 0; }
+    blockquote { font-size: 1.24rem; }
+    nav a { font-size: .95rem; }
+  }
+  @media (max-width: 550px) {
+    h2 { display: block; font-size: 1.75rem; }
+    .intro p { line-height: 1.36; }
+    .shelf { margin-top: 20px; }
+    dl { font-size: .95rem; }
+  }
+</style>
