@@ -5,6 +5,22 @@ import { publicationTopicAssignments } from "../src/data/research-topics.ts";
 import { publicationSearchText } from "../src/utils/publication-records.ts";
 import { rankedMatches } from "../src/utils/search-ranking.ts";
 import { mediaSearchEntries, supplementalSearchEntries } from "../src/utils/site-search.ts";
+import { doctoralStudents, undergraduateHonorsTheses } from "../src/data/doctoralStudents.ts";
+import { contentAnchor } from "../src/utils/content-anchors.ts";
+
+test("students can be found by their questions and thesis titles at unique profile anchors", () => {
+  const students = [...doctoralStudents, ...undergraduateHonorsTheses];
+  const profiles = supplementalSearchEntries.filter(({ type }) => type === "Student");
+  assert.equal(profiles.length, students.length);
+  assert.equal(new Set(profiles.map(({ url }) => url)).size, students.length);
+  for (const student of students) {
+    const profile = profiles.find(({ title }) => title === student.name);
+    assert.equal(profile.url, `/students/#${contentAnchor("student", student.name)}`);
+    for (const text of [student.research_description, student.dissertation_or_thesis_title]) {
+      if (text) assert(profile.searchText.includes(text.toLowerCase()), student.name);
+    }
+  }
+});
 
 test("exact book titles and research topics outrank incidental mentions", () => {
   const book = { title: "No Blank Check", searchText: "no blank check" };

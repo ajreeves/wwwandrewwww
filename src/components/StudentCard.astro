@@ -1,7 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { StudentRecord } from "@data/doctoralStudents";
-import ResponsiveImage from "@components/ResponsiveImage.astro";
+import ResponsiveImage from "./ResponsiveImage.astro";
+import BookReadingList from "./BookReadingList.astro";
 import { contentAnchor } from "../utils/content-anchors";
 
 interface Props {
@@ -10,121 +11,158 @@ interface Props {
 }
 
 const { student, publications = [] } = Astro.props;
-const initials = student.name.split(/\s+/).filter(Boolean).map((part) => part[0]);
-const monogram = initials.length > 1 ? `${initials[0]}${initials.at(-1)}` : initials[0];
-const hasDetails = student.current_position || student.dissertation_or_thesis_title || student.awards?.length;
-const profileHost = student.profile_url ? new URL(student.profile_url).hostname : "";
-const profileIsLinkedIn = profileHost === "linkedin.com" || profileHost.endsWith(".linkedin.com");
-const linkedInUrl = student.linkedin_url ?? (profileIsLinkedIn ? student.profile_url : undefined);
-const primaryLink = student.homepage_url ?? linkedInUrl ?? student.profile_url;
-const PortraitTag = primaryLink ? "a" : "div";
-const portraitLinkLabel = `${student.name}: ${student.homepage_url ? "homepage" : linkedInUrl ? "LinkedIn profile" : "profile"}`;
+const { name, degree, year, role, institution, dissertation_or_thesis_title: title } = student;
+const id = contentAnchor("student", name);
+const doctoral = student.category === "doctoral";
+const advising = {
+  "Chair": "Reeves chaired the committee",
+  "Committee chair": "Reeves chaired the committee",
+  "Committee member": "Reeves served on the committee",
+  "Outside committee member": "Reeves served as an outside committee member",
+  "Honors thesis advisor": "Reeves advised the thesis"
+}[role];
+const school = institution === "Washington University in St. Louis" ? "WashU" : institution;
+const profileLinks = new Map<string, string>();
+if (student.homepage_url) profileLinks.set(student.homepage_url, "Website");
+if (student.profile_url) profileLinks.set(student.profile_url, "Profile");
+if (student.linkedin_url) profileLinks.set(student.linkedin_url, "LinkedIn");
+const links = Array.from(profileLinks, ([url, label]) => ({
+  url, label: /(^|\.)linkedin\.com$/.test(new URL(url).hostname) ? "LinkedIn" : label
+}));
+const shortTitles: Record<string, string> = {
+  "short-haul-moves": "Short-Haul Moves",
+  "municipal-administration": "Elections and Representation",
+  "local-unemployment": "Local Unemployment and Voting",
+  "disaster-relief": "The Politics of Disaster Relief"
+};
 ---
 
-<article class="student-card" id={contentAnchor("student", student.name)}>
-  <header class="student-card-header">
-    <PortraitTag class="student-card-portrait" href={primaryLink} aria-label={primaryLink ? portraitLinkLabel : undefined}>
-      {student.photo_url ? (
-        <ResponsiveImage
-          src={student.photo_url}
-          alt={`Portrait of ${student.name}`}
-          sizes="(max-width: 640px) 80px, 112px"
-          loading="lazy"
-        />
-      ) : <span class="student-card-initials" aria-hidden="true">{monogram}</span>}
-    </PortraitTag>
-    <div class="student-card-identity">
-      <div class="student-card-heading">
-        <h3>{primaryLink ? <a class="student-name-link" href={primaryLink}>{student.name}</a> : student.name}</h3>
-        <p class="student-card-advising"><span class="student-card-advising-label">Advising role: </span>{student.role} <span class="student-card-year">· {student.year}</span></p>
-      </div>
-      <p class="student-card-education"><span>{student.degree}</span> <span class="student-card-education-separator" aria-hidden="true">·</span> <span>{student.institution}</span></p>
-      {(student.homepage_url || student.profile_url || linkedInUrl) && (
-        <div class="student-card-links">
-          {student.homepage_url && <a href={student.homepage_url}>Homepage<span class="sr-only">: {student.name}</span></a>}
-          {linkedInUrl && <a href={linkedInUrl}>LinkedIn<span class="sr-only">: {student.name}</span></a>}
-          {student.profile_url && !profileIsLinkedIn && <a href={student.profile_url}>Profile<span class="sr-only">: {student.name}</span></a>}
-        </div>
+<article class:list={["profile", { doctoral, honors: !doctoral }]} id={id} aria-labelledby={`${id}-name`} tabindex="-1">
+  <div class="portrait">
+    {student.photo_url ? (
+      <ResponsiveImage src={student.photo_url} alt="" sizes="(max-width: 550px) 74px, 104px" loading="lazy" />
+    ) : <span aria-hidden="true">{name.split(" ").map((part) => part[0]).join("")}</span>}
+    {student.photo_credit && <small>Photo by {student.photo_credit}</small>}
+  </div>
+
+  <div class="identity">
+    {doctoral ? (
+      <>
+        <h3 id={`${id}-name`}>{name}</h3>
+        <p class="degree">{degree.replace("PhD, ", "PhD in ")} · {school}</p>
+        <p class="role">{year} · {advising}</p>
+        {student.current_position && <p class="position">{student.current_position}</p>}
+      </>
+    ) : (
+      <>
+        <h3>{title}</h3>
+        <p class="author"><span id={`${id}-name`}>{name}</span> · {year}</p>
+      </>
+    )}
+  </div>
+
+  <div class="work">
+    {doctoral && (
+      <>
+        {student.research_description && <p class="question">{student.research_description}</p>}
+        {title && <p class="dissertation">
+          <span class="work-label">Dissertation</span>{" "}
+          {student.dissertation_url ? (
+            <a href={student.dissertation_url}><i>{title}</i><span aria-hidden="true"> ↗</span></a>
+          ) : <i>{title}</i>}
+        </p>}
+      </>
+    )}
+    {student.awards?.map((award) => (
+      <p class="award">
+        <svg width="17" height="21" viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+          <path d="m5 12-2 8 6-3 6 3-2-8" stroke-linejoin="round" />
+          <circle cx="9" cy="7.5" r="6.5"/><circle cx="9" cy="7.5" r="3.6" stroke-width="1"/>
+        </svg>
+        {award.replace(/^Winner of /, "")}
+      </p>
+    ))}
+    <div class="links">
+      {links.map(({ url, label }) => (
+        <a href={url}><span>{label}<span class="sr-only"> for {name}</span></span> <span aria-hidden="true">↗</span></a>
+      ))}
+      {publications.length === 1 && (
+        <a href={`/research/${publications[0].id}/`}>
+          <span>{shortTitles[publications[0].id] ?? publications[0].data.title}<span class="sr-only"> with Reeves</span></span>
+          <span aria-hidden="true">→</span>
+        </a>
       )}
     </div>
-  </header>
-  {student.photo_credit && <p class="student-card-photo-credit">Photo: {student.photo_credit}</p>}
-  {student.research_description && <p class="student-card-description">{student.research_description}</p>}
-
-  {hasDetails && <dl class="student-card-details">
-    {student.current_position && <div><dt>Position</dt><dd>{student.current_position}</dd></div>}
-    {student.dissertation_or_thesis_title && (
-      <div>
-        <dt>{student.category === "doctoral" ? "Dissertation" : "Thesis"}</dt>
-        <dd>{student.dissertation_or_thesis_title}</dd>
-      </div>
+    {publications.length > 1 && (
+      <details>
+        <summary>{publications.length} publications with Reeves<span class="sr-only"> by {name}</span></summary>
+        <BookReadingList papers={publications} />
+      </details>
     )}
-    {student.awards && student.awards.length > 0 && (
-      <div><dt>Recognition</dt><dd><ul>{student.awards.map((award) => <li>{award}</li>)}</ul></dd></div>
-    )}
-  </dl>}
-
-  {publications.length > 0 && (
-    <div class="student-card-work">
-      <p class="kicker">Selected collaborative work</p>
-      <ul>
-        {publications.map((publication) => (
-          <li>
-            <a href={`/research/${publication.id}/`}>{publication.data.title}</a>
-            <span>{publication.data.year} · {publication.data.venue}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )}
+  </div>
 </article>
 
 <style>
-  .student-card {
+  .profile {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    align-content: start;
+    column-gap: 19px;
     min-width: 0;
-    padding: clamp(1rem, 1.5vw, 1.25rem);
-    border: 1px solid var(--rule);
-    border-top: 3px solid var(--olive);
-    background: var(--paper);
+    padding-block: 22px 12px;
+    border-top: 1px solid var(--rule);
+    font: .96rem/1.35 var(--font-sans);
     overflow-wrap: anywhere;
   }
-  .student-card-header { display: flex; align-items: flex-start; gap: 1rem; }
-  .student-card-portrait { flex: 0 0 112px; width: 112px; height: 140px; overflow: hidden; border-radius: 2px; background: var(--ivory); }
-  a.student-card-portrait:hover, a.student-card-portrait:focus-visible { outline: 3px solid var(--olive-dark); outline-offset: 4px; }
-  .student-card-portrait :global(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .student-card-initials { display: grid; place-items: center; height: 100%; border: 1px solid var(--rule); color: var(--olive-dark); font-family: var(--font-serif); font-size: 1.8rem; letter-spacing: 0.04em; }
-  .student-card-identity { min-width: 0; }
-  h3 { margin: 0; font-size: clamp(1.4rem, 2vw, 1.8rem); line-height: 1.2; }
-  .student-name-link { color: inherit; text-decoration: none; }
-  .student-name-link:hover, .student-name-link:focus-visible { color: var(--olive-dark); text-decoration: underline; text-underline-offset: 0.15em; }
-  .student-card-advising { margin: 0.35rem 0 0; color: var(--muted); font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.45; }
-  .student-card-year { white-space: nowrap; }
-  .student-card-photo-credit { margin: 0.4rem 0 0; color: var(--muted); font-family: var(--font-sans); font-size: 0.75rem; }
-  .student-card-education { margin: 0.35rem 0 0; color: var(--muted); font-family: var(--font-sans); font-size: 0.9rem; line-height: 1.5; }
-  .student-card-description { margin: 0.65rem 0 0; font-size: 1.05rem; line-height: 1.5; }
-  .student-card-details { display: grid; gap: 0.45rem; margin: 0.65rem 0 0; }
-  .student-card-details div { display: grid; grid-template-columns: 5rem minmax(0, 1fr); gap: 0.6rem; }
-  dt { color: var(--muted); font-family: var(--font-sans); font-size: 0.8rem; line-height: 1.5; }
-  dd { margin: 0; font-size: 0.95rem; line-height: 1.5; }
-  ul { list-style: none; padding: 0; margin: 0; }
-  .student-card-work { border-top: 1px solid var(--rule); margin-top: 0.75rem; padding-top: 0.65rem; }
-  .student-card-work .kicker { margin: 0; }
-  .student-card-work ul { display: grid; gap: 0.55rem; margin-top: 0.4rem; }
-  .student-card-work li { line-height: 1.4; }
-  .student-card-work a { font-size: 1rem; line-height: 1.4; }
-  .student-card-work span { display: block; margin-top: 0.25rem; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
-  .student-card-links { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin-top: 0.25rem; }
-  .student-card-links a { display: inline-flex; align-items: center; min-height: 28px; font-family: var(--font-sans); font-size: 0.85rem; }
-  @media (max-width: 640px) {
-    .student-card-header { display: grid; grid-template-columns: 80px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 0.25rem 0.75rem; }
-    .student-card-identity { display: contents; }
-    .student-card-heading { grid-column: 2; grid-row: 1; min-width: 0; }
-    .student-card-portrait { grid-column: 1; grid-row: 1 / span 2; width: 80px; height: 100px; }
-    .student-card-initials { font-size: 1.5rem; }
-    .student-card-advising-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
-    .student-card-education { display: flex; flex-direction: column; grid-column: 1 / -1; grid-row: 3; margin-top: 0.4rem; }
-    .student-card-education-separator { display: none; }
-    .student-card-links { grid-column: 2; grid-row: 2; align-self: start; margin-top: 0; }
-    .student-card-details div { grid-template-columns: minmax(0, 1fr); gap: 0.1rem; }
+  .profile:target {
+    background: #f7f4eb;
+    box-shadow: -12px 0 #f7f4eb, -15px 0 var(--olive), 12px 0 #f7f4eb;
+  }
+  .portrait :global(img), .portrait > span { display: block; width: 100%; height: auto; aspect-ratio: 4/5; object-fit: cover; }
+  .portrait > span { display: grid; place-items: center; background: var(--limestone); font: 1.6rem var(--font-display); }
+  h3, p { margin: 0; text-wrap: pretty; }
+  h3 { font: 400 clamp(1.5rem, 2.2vw, 1.85rem)/1.15 var(--font-display); letter-spacing: -.012em; }
+  .degree { margin-top: 7px; color: var(--rust); font-weight: 500; }
+  .role { color: var(--muted); margin-top: 2px; }
+  .position { margin-top: 8px; }
+  .doctoral .work { grid-column: 1 / -1; margin-top: 13px; }
+  .question { font: 1.22rem/1.35 var(--font-serif); }
+  .dissertation { margin-top: 6px; font: 1.1rem/1.35 var(--font-serif); color: var(--muted); }
+  .work-label { font: .91rem/1.35 var(--font-sans); margin-right: 5px; }
+  .dissertation span[aria-hidden] { font: 1rem var(--font-sans); white-space: nowrap; }
+  a { color: var(--olive-dark); text-decoration: none; }
+  a i, .links a > span:first-child { text-decoration: underline 1px var(--rule); text-underline-offset: .18em; }
+  a:hover i, .links a:hover span { text-decoration-color: currentColor; }
+  .award { display: flex; align-items: flex-start; gap: 7px; margin-top: 10px; font-size: .95rem; color: var(--rust); }
+  .award svg { flex: none; }
+  .links { display: flex; gap: 0 20px; flex-wrap: wrap; margin-top: 4px; }
+  .links a, summary { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; }
+  details { border-top: 1px solid var(--rule); }
+  summary { width: 100%; cursor: pointer; justify-content: space-between; list-style: none; color: var(--olive-dark); }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+" / ""; font-size: 1.25rem; }
+  details[open] > summary::after { content: "−" / ""; }
+  summary:hover { text-decoration: underline; text-underline-offset: .18em; }
+  .honors { grid-template-columns: 80px minmax(0, 1fr); }
+  .honors .portrait { grid-row: span 2; }
+  .honors h3 { font-size: 1.48rem; }
+  .author { margin-top: 8px; color: var(--muted); font-size: 1rem; }
+  .author span { font-weight: 600; color: var(--ink); }
+  @media (max-width: 1100px) {
+    .doctoral { grid-template-columns: 88px minmax(0, 1fr); }
+    .profile { column-gap: 16px; }
+  }
+  @media (max-width: 550px) {
+    .profile { grid-template-columns: 74px minmax(0, 1fr); column-gap: 14px; padding-block: 18px 8px; font-size: .92rem; }
+    h3 { font-size: 1.47rem; }
+    .degree { margin-top: 5px; }
+    .position { margin-top: 6px; }
+    .question { font-size: 1.14rem; }
+    .dissertation { font-size: 1.05rem; }
+    .links { column-gap: 15px; }
+    .honors .portrait { grid-row: auto; }
+    .honors .work { grid-column: 1 / -1; }
+    .honors h3 { font-size: 1.24rem; }
+    .author, .award { font-size: .92rem; }
   }
 </style>

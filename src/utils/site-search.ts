@@ -29,7 +29,7 @@ const pages = [
   { title: "Research", url: "/research/", summary: "Publications, abstracts, PDFs and replication materials.", keywords: "presidency federal spending political geography public opinion" },
   { title: "Books", url: "/books/", summary: "No Blank Check and The Particularistic President, with reviews and publication information.", keywords: "Cambridge presidential power" },
   { title: "Teaching", url: "/teaching/", summary: "Courses, syllabi and teaching awards in American politics.", keywords: "David Hadas Delores K. Kennedy undergraduate graduate" },
-  { title: "Students", url: "/students/", summary: "Doctoral advising, undergraduate honors theses and student profiles.", keywords: "mentorship mentoring alumni" },
+  { title: "Students and advising", url: "/students/", summary: "Doctoral dissertations, undergraduate honors theses and research with students.", keywords: "mentorship mentoring alumni" },
   { title: "News and media", url: "/news/", summary: "Essays, commentary and news coverage of Reeves’s research.", keywords: "press op-eds journalism" },
   { title: "Talks and events", url: "/talks/", summary: "Recordings of public talks, panels and Weidenbaum Center conversations.", keywords: "video YouTube speakers" },
   { title: "Contact", url: "/contact/", summary: "Email, office hours, telephone and mailing address.", keywords: "reeves@wustl.edu Seigle Hall office appointment" },
@@ -77,7 +77,7 @@ export const supplementalSearchEntries: SiteSearchEntry[] = [
     type: "Student",
     year: student.year,
     url: `/students/#${contentAnchor("student", student.name)}`
-  }, [student.institution, student.role, student.category, ...(student.awards ?? [])].join(" "))),
+  }, [student.institution, student.role, student.category, student.research_description, ...(student.awards ?? [])].join(" "))),
   ...courses.map((course) => entry({
     title: course.title,
     summary: `${course.question} ${course.activity} ${course.links[0].label}`,

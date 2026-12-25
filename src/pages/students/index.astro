@@ -1,152 +1,130 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
 import StudentCard from "@components/StudentCard.astro";
-import {
-  doctoralStudents,
-  type StudentRecord,
-  undergraduateHonorsNote,
-  undergraduateHonorsTheses
-} from "@data/doctoralStudents";
+import StudentResearch from "@components/StudentResearch.astro";
+import { doctoralStudents, undergraduateHonorsTheses, type StudentRecord } from "@data/doctoralStudents";
 
-const publications = await getCollection("publications");
-const publicationBySlug = new Map(publications.map((publication) => [publication.id, publication]));
-
-const getPublication = (slug: string) => {
-  const publication = publicationBySlug.get(slug);
-  if (!publication) {
-    throw new Error(`Missing publication for Students page: ${slug}`);
-  }
-  return publication;
+const publications = new Map((await getCollection("publications")).map((paper) => [paper.id, paper]));
+const getPublication = (id: string) => {
+  const paper = publications.get(id);
+  if (!paper) throw new Error(`Missing publication on Students page: ${id}`);
+  return paper;
 };
-
 const newestFirst = (a: StudentRecord, b: StudentRecord) => {
   const yearA = typeof a.year === "number" ? a.year : 9999;
   const yearB = typeof b.year === "number" ? b.year : 9999;
   return yearB - yearA || a.name.localeCompare(b.name);
 };
-const sortedDoctoralStudents = [...doctoralStudents].sort(newestFirst);
-const sortedUndergraduateTheses = [...undergraduateHonorsTheses].sort(newestFirst);
-
-const tocLinks = [
-  { href: "#doctoral-students-heading", label: "Doctoral students" },
-  { href: "#undergraduate-theses-heading", label: "Undergraduate honors theses" }
-] as const;
-
+const doctoral = [...doctoralStudents].sort(newestFirst);
+const theses = [...undergraduateHonorsTheses].sort(newestFirst);
 ---
 
 <BaseLayout
   title="Students and Advising"
   active="Students"
-  description="Mentorship, advising, and student research."
+  description="Explore doctoral dissertations, undergraduate honors theses and research collaborations with Andrew Reeves at Washington University in St. Louis and Boston University."
 >
-  <div class="students-opening">
-    <PageHeader
-      title="Students"
-      intro="Doctoral students and undergraduate thesis advisees of Andrew Reeves."
-      compact
-    />
-  </div>
+  <div class="container-wide students">
+    <header>
+      <div>
+        <h1>Students and advising</h1>
+        <p>When do candidates decide to run? Does civic education encourage young people to participate in politics? Students working with Andrew Reeves have explored both questions.</p>
+      </div>
+      <nav aria-label="Find student work">
+        <a href="#doctoral-students-heading"><span>Doctoral students</span><b>{doctoral.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="#undergraduate-theses-heading"><span>Undergraduate honors theses</span><b>{theses.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="#advising"><span>Ask about advising</span><span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
 
-  <nav class="container-wide page-toc" aria-label="On this page">
-    <div>
-      {tocLinks.map((item) => <a href={item.href}>{item.label}</a>)}
-    </div>
-  </nav>
+    <section aria-labelledby="collaborations">
+      <h2 id="collaborations">Research with students</h2>
+      <StudentResearch {publications} />
+    </section>
 
-  <section class="container-wide page-section student-page-frame" aria-labelledby="doctoral-students-heading">
-    <div class="page-section-heading">
+    <section aria-labelledby="doctoral-students-heading">
       <h2 id="doctoral-students-heading">Doctoral students</h2>
-    </div>
+      <p class="intro">These students completed doctorates at WashU and Boston University. Years indicate when Reeves served on each committee.</p>
+      <div class="directory">
+        {doctoral.map((student) => (
+          <StudentCard {student} publications={(student.related_publications ?? []).map(getPublication)} />
+        ))}
+      </div>
+    </section>
 
-    <div class="student-card-list">
-      {sortedDoctoralStudents.map((student) => (
-        <StudentCard student={student} publications={(student.related_publications ?? []).map(getPublication)} />
-      ))}
-    </div>
-  </section>
-
-  <section class="container-wide page-section student-page-frame student-undergraduate-frame" aria-labelledby="undergraduate-theses-heading">
-    <div class="page-section-heading">
+    <section aria-labelledby="undergraduate-theses-heading">
       <h2 id="undergraduate-theses-heading">Undergraduate honors theses</h2>
-    </div>
+      <p class="intro">Reeves advised these senior honors theses in political science at WashU.</p>
+      <div class="directory">
+        {theses.map((student) => <StudentCard {student} />)}
+      </div>
+    </section>
 
-    {
-      undergraduateHonorsTheses.length > 0 ? (
-        <div class="student-card-list">
-          {sortedUndergraduateTheses.map((student) => <StudentCard student={student} />)}
-        </div>
-      ) : (
-        <div class="student-empty-note">
-          <p>{undergraduateHonorsNote}</p>
-        </div>
-      )
-    }
-  </section>
+    <section aria-labelledby="advising" class="contact">
+      <h2 id="advising">Interested in working together?</h2>
+      <p>To discuss a thesis or dissertation, email Andrew Reeves with a brief description of your research question. Office hours are by appointment during the academic year.</p>
+      <a href="/contact/">Contact Andrew about advising <span aria-hidden="true">→</span></a>
+      <a href="/teaching/">Courses and syllabi <span aria-hidden="true">→</span></a>
+    </section>
+  </div>
 </BaseLayout>
 
-<script>
-  // Measure natural card heights without moving DOM nodes or changing tab order.
-  // Ordinary grid rows remain the fallback when ResizeObserver is unavailable.
-  if ("ResizeObserver" in window) {
-    const lists = [...document.querySelectorAll<HTMLElement>(".student-card-list")];
-    let frame = 0;
-
-    const updateSpans = () => {
-      frame = 0;
-      const measurements = lists.flatMap((list) => {
-        const styles = getComputedStyle(list);
-        const gap = parseFloat(styles.columnGap);
-        const rowHeight = parseFloat(styles.getPropertyValue("--student-card-row-height"));
-        return [...list.querySelectorAll<HTMLElement>(".student-card")].map((card) => ({
-          card,
-          span: String(Math.ceil((card.getBoundingClientRect().height + gap) / rowHeight))
-        }));
-      });
-      for (const { card, span } of measurements) {
-        card.style.setProperty("--student-card-span", span);
-      }
-      for (const list of lists) list.dataset.stacked = "true";
-    };
-
-    const scheduleLayout = () => {
-      if (!frame) frame = requestAnimationFrame(updateSpans);
-    };
-    const observer = new ResizeObserver(scheduleLayout);
-    for (const list of lists) {
-      for (const card of list.querySelectorAll<HTMLElement>(".student-card")) observer.observe(card);
-    }
-    scheduleLayout();
-  }
-</script>
-
 <style>
-  .students-opening :global(.page-opening) { padding-block: clamp(1.5rem, 3vw, 2.5rem); }
-  .students-opening :global(.page-opening-panel) { min-height: 0; padding: clamp(1.25rem, 2.5vw, 2rem); }
-  .students-opening :global(.page-opening-panel > .kicker) { margin-bottom: 0.65rem; }
-  .students-opening :global(.page-intro) { margin-top: 0.8rem; font-size: clamp(1.05rem, 1.4vw, 1.25rem); line-height: 1.5; }
-  .student-page-frame .page-section-heading { display: block; border-top: 0; margin-bottom: 1.5rem; padding-top: 1.5rem; }
-  .student-page-frame .page-section-heading h2 { max-width: none; font-size: clamp(1.8rem, 3vw, 2.6rem); line-height: 1.15; }
-  .student-card-list {
-    --student-card-row-height: 4px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
-    gap: 1rem;
-    margin-top: 0;
+  .students { padding-block: clamp(30px, 3.3vw, 46px) 52px; color: var(--ink); }
+  .students :global(:is(a, summary):focus-visible) { outline: 2px solid var(--olive); outline-offset: 3px; }
+  header { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(36px, 6vw, 88px); align-items: center; }
+  h1, h2, p { margin: 0; }
+  h1 { font: 400 clamp(2.9rem, 4.5vw, 4rem)/1.08 var(--font-display); letter-spacing: -.018em; text-wrap: balance; }
+  p { max-width: 68ch; font: 1.2rem/1.42 var(--font-serif); text-wrap: pretty; }
+  header p { margin-top: 15px; font-size: clamp(1.2rem, 1.58vw, 1.38rem); }
+  nav { border-top: 1px solid var(--rule); }
+  a { color: var(--olive-dark); text-decoration: none; font: 500 1rem/1.3 var(--font-sans); }
+  nav a { display: flex; align-items: center; gap: 18px; min-height: 53px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: 1.08rem; }
+  nav a span:first-child { flex: 1; }
+  nav a span[aria-hidden] { font-size: 1.23rem; }
+  nav b { font: 400 1.36rem/1 var(--font-display); color: var(--rust); }
+  nav a:hover span:first-child, .contact a:hover { text-decoration: underline 1px; text-underline-offset: .19em; }
+  section { margin-top: clamp(32px, 3.45vw, 48px); }
+  section:first-of-type { margin-top: clamp(26px, 2.7vw, 38px); }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+    font: 400 clamp(1.8rem, 2.65vw, 2.25rem)/1.16 var(--font-display);
+    letter-spacing: -.012em;
+    text-wrap: pretty;
   }
-  @media (min-width: 1001px) {
-    .student-card-list[data-stacked] {
-      grid-auto-rows: var(--student-card-row-height);
-      grid-auto-flow: row; /* Sparse placement preserves top-to-bottom, left-to-right order. */
-      row-gap: 0;
-    }
-    .student-card-list[data-stacked] > :global(.student-card) {
-      grid-row-end: span var(--student-card-span);
-    }
+  h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  .intro { margin-block: -8px 18px; max-width: none; }
+  .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 4.8vw, 68px); }
+  .contact p { margin-block: -5px 16px; }
+  .contact a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+  .contact a:first-of-type { padding: 8px 16px; background: var(--olive-dark); color: var(--paper); border-radius: 2px; margin-right: 22px; }
+  .contact a:first-of-type:hover { background: var(--olive); text-decoration: none; }
+  @media (max-width: 960px) {
+    header { grid-template-columns: 1.3fr 1fr; gap: 24px; }
+    h1 { font-size: 2.6rem; }
+    header p { font-size: 1.16rem; line-height: 1.36; }
+    nav a { gap: 10px; font-size: 1rem; }
+    .directory { grid-template-columns: 1fr; }
+    h2 { margin-bottom: 16px; }
+    .intro, .contact p { font-size: 1.13rem; }
   }
-  @media (max-width: 1000px) {
-    .student-card-list { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 760px) {
+    .students { padding-block: 24px 34px; }
+    header { grid-template-columns: 1fr; gap: 18px; }
+    header p { margin-top: 10px; }
+    nav a { min-height: 44px; }
+    nav b { font-size: 1.15rem; }
+    h1 { font-size: clamp(1.9rem, 9.4vw, 2.6rem); }
+    h2 { font-size: 1.75rem; gap: 14px; }
+    .intro { margin-block: -5px 14px; }
+    .contact a { font-size: .96rem; }
+  }
+  @media (max-width: 440px) {
+    h2 { display: block; }
+    .contact a:first-of-type { margin-right: 0; }
   }
 </style>

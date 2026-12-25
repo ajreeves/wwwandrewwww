@@ -1,0 +1,178 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { doctoralStudents } from "@data/doctoralStudents";
+import { contentAnchor } from "../utils/content-anchors";
+import ResponsiveImage from "./ResponsiveImage.astro";
+import moves from "../assets/research-figures/short-haul-moves.png";
+import clerks from "../assets/research-figures/municipal-administration.png";
+
+interface Props {
+  publications: Map<string, CollectionEntry<"publications">>;
+}
+const { publications } = Astro.props;
+const work = [
+  {
+    name: "Jordon Newton",
+    id: "short-haul-moves",
+    question: "Can a move across town change the political map?",
+    finding: "Even on short moves, voters tended to settle among neighbors who shared their politics."
+  },
+  {
+    name: "Jordan Duffin Wong",
+    id: "municipal-administration",
+    question: "Whose opinions matter to a town clerk?",
+    finding: "Elected clerks said they gave residents’ views more weight than appointed clerks did."
+  },
+  {
+    name: "David Miller",
+    id: "pass-the-buck",
+    question: "What happens when a mayor takes the blame?",
+    finding: "In a flood experiment, voters gave the mayor higher marks when he took responsibility."
+  }
+].map((item) => {
+  const student = doctoralStudents.find(({ name }) => name === item.name);
+  const paper = publications.get(item.id);
+  if (!student?.related_publications?.includes(item.id) || !paper) {
+    throw new Error(`Missing collaboration for ${item.name} on ${item.id}`);
+  }
+  return { ...item, photo: student.photo_url, paper: paper.data };
+});
+---
+
+<div class="studies">
+  {work.map(({ name, photo, id, question, finding, paper }) => (
+    <article>
+      <a class="person" href={`#${contentAnchor("student", name)}`} aria-label={`${name} — go to student profile`}>
+        {photo && <ResponsiveImage src={photo} alt="" sizes="44px" />}
+        <span>
+          <strong>{name} <span aria-hidden="true">↓</span></strong>
+          <small>{paper.venue} · {paper.year}</small>
+        </span>
+      </a>
+      <a class="study" href={`/research/${id}/`} aria-labelledby={`question-${id}`}>
+        <div class="graphic">
+          {id === "short-haul-moves" && (
+            /* Figure 3. Keep the original flow widths and colors. */
+            <svg viewBox="0 0 320 154" role="img" aria-label="Movers between San Francisco area ZIP codes, 2012–2020. Wider ribbons show more movers. Blue indicates more Democrats and red more Republicans.">
+              <text x="160" y="15" class="label">Moves in the San Francisco area</text>
+              <svg x="29" y="26" width="262" height="98" viewBox="73 5 218 319" preserveAspectRatio="none">
+                <image href={moves.src} width="370" height="363" />
+              </svg>
+              <path d="M29 26v98M291 26v98" stroke="#245774" stroke-width="2"/>
+              <text x="29" y="146">Previous ZIP code</text>
+              <text x="291" y="146" text-anchor="end">New ZIP code</text>
+            </svg>
+          )}
+          {id === "municipal-administration" && (
+            /* Figure 5, lower panel. Last three groups, all three models and 95% intervals. */
+            <svg viewBox="0 0 320 154" role="img" aria-label="Elected minus appointed clerks’ concern about each group’s opinions on a zero-to-one scale. All three models show positive differences for residents and negative differences for municipal executives and legislators. Lines show 95% confidence intervals.">
+              <text x="160" y="15" class="label">Elected minus appointed clerks</text>
+              <text x="160" y="33" text-anchor="middle">Concern about job ratings on a 0–1 scale</text>
+              <svg x="48" y="40" width="262" height="89" viewBox="667 803 790 432" preserveAspectRatio="none">
+                <image href={clerks.src} width="1501" height="1481" />
+              </svg>
+              <g text-anchor="end">
+                <text x="42" y="59">+0.2</text>
+                <text x="42" y="89">0</text>
+                <text x="42" y="119">−0.2</text>
+              </g>
+              <g text-anchor="middle">
+                <text x="90" y="146">Residents</text>
+                <text x="175" y="146">Executives</text>
+                <text x="260" y="146">Legislators</text>
+              </g>
+            </svg>
+          )}
+          {id === "pass-the-buck" && (
+            /* Figure 1. Change in approval relative to the control group. */
+            <svg viewBox="0 0 320 154" role="img" aria-label="Compared with the control group, approval rose 23 percentage points when the mayor took responsibility and fell 6 points when he shifted blame.">
+              <text x="160" y="15" class="label">Change in approval after a flood</text>
+              <text x="4" y="54">Took responsibility</text>
+              <text x="4" y="96">Shifted blame</text>
+              <path stroke="var(--rule)" d="M169 29V116"/>
+              <rect x="169" y="37" width="115" height="22" fill="var(--olive)" />
+              <rect x="139" y="79" width="30" height="22" fill="#a67244" />
+              <text x="290" y="54" class="value">+23</text>
+              <text x="134" y="96" class="value" text-anchor="end">−6</text>
+              <text x="160" y="141" text-anchor="middle">Percentage points vs. the control group</text>
+            </svg>
+          )}
+        </div>
+        <h3 id={`question-${id}`}>{question}<span aria-hidden="true">→</span></h3>
+        <p>{finding}</p>
+      </a>
+    </article>
+  ))}
+</div>
+
+<style>
+  .studies {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 20px;
+  }
+  article {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    min-width: 0;
+    background: #f7f4eb;
+    border: 1px solid var(--rule);
+    padding: 0 clamp(15px, 1.45vw, 22px) 18px;
+  }
+  a { text-decoration: none; color: var(--ink); }
+  .person { display: flex; align-items: center; gap: 13px; padding-block: 14px; font: 1rem/1.26 var(--font-sans); }
+  .person :global(img) { width: 44px; height: 55px; flex: none; object-fit: cover; }
+  strong { font-size: 1.045rem; font-weight: 600; }
+  small { display: block; margin-top: 3px; color: var(--muted); font-size: .9rem; }
+  .person strong span, h3 span { margin-left: 4px; color: var(--olive); font: 1.15rem/1 var(--font-sans); }
+  .study { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+  .graphic { display: grid; place-items: center; padding-block: 14px; border-block: 1px solid var(--rule); }
+  svg { display: block; overflow: hidden; }
+  .graphic > svg { width: 100%; max-width: 20rem; height: auto; mix-blend-mode: multiply; }
+  text { font: 14px var(--font-sans); fill: var(--muted); font-variant-numeric: lining-nums; }
+  .label, .value { font-size: 15px; font-weight: 600; fill: var(--ink); }
+  .label { text-anchor: middle; }
+  h3 {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+    margin: 14px 0 8px;
+    font: 400 clamp(1.4rem, 1.95vw, 1.6rem)/1.16 var(--font-display);
+    letter-spacing: -.012em;
+    text-wrap: pretty;
+  }
+  h3 span { line-height: 1.45; }
+  p { margin: 0; font: 1.12rem/1.38 var(--font-serif); text-wrap: pretty; }
+  .person:hover strong, .study:hover h3 { color: var(--olive-dark); text-decoration: underline 1px; text-underline-offset: .2em; }
+  @media (max-width: 1099px) {
+    .studies { column-gap: 12px; }
+    .person { gap: 10px; }
+    small { font-size: .86rem; }
+  }
+  @media (max-width: 960px) {
+    .studies { grid-template-columns: 1fr; gap: 16px; }
+    article {
+      display: grid;
+      grid-template-columns: 43% 1fr;
+      grid-template-rows: auto auto 1fr;
+      grid-row: auto;
+      column-gap: 22px;
+      padding: 16px 20px;
+    }
+    .person { grid-area: 1 / 2; z-index: 1; padding: 0; }
+    .study { grid-area: 1 / 1 / 4 / 3; grid-template-columns: subgrid; }
+    .graphic { grid-column: 1; grid-row: 1 / 4; padding: 0; border: 0; }
+    h3 { grid-area: 2 / 2; margin-top: 10px; }
+    p { grid-area: 3 / 2; font-size: 1.07rem; }
+  }
+  @media (max-width: 640px) {
+    article, .study { display: block; }
+    article { padding: 14px 16px; }
+    .graphic { margin-block: 12px; padding-block: 10px; border-block: 1px solid var(--rule); }
+    .graphic > svg { max-width: 19rem; }
+    h3 { margin: 0 0 6px; }
+    .person :global(img) { width: 40px; height: 50px; }
+    small { font-size: .9rem; }
+  }
+</style>

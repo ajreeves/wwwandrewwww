@@ -11,11 +11,13 @@ export interface StudentRecord {
   name: string;
   category: StudentCategory;
   role: AdvisingRelationship;
+  // Doctoral years track committee service in Reeves’s CV, which can differ from the dissertation year.
   year: number | "In progress";
   degree: string;
   institution: string;
   research_description?: string;
   dissertation_or_thesis_title?: string;
+  dissertation_url?: string;
   current_position?: string;
   awards?: string[];
   homepage_url?: string;
@@ -34,6 +36,7 @@ export interface StudentRecord {
   notes?: string;
 }
 
+// Edwards award years: https://apsanet.org/membership/organized-sections/organized-section-awards/past-awards/section-9/
 export const doctoralStudents: StudentRecord[] = [
   {
     name: "Jordon Newton",
@@ -46,14 +49,17 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2026,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research connected to migration, political geography, and the spatial organization of American politics.",
+    research_description: "Do term limits encourage challengers to run or to wait for an open seat?",
+    dissertation_or_thesis_title: "Three Papers on the Impacts of Electoral Rules on the Behavior of Politicians",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/3817/",
+    current_position: "Postdoctoral Researcher, Center for Effective Lawmaking, Vanderbilt University",
     homepage_url: "https://www.jnewton.org/",
     image_url: "/images/students/jordon-newton-site.png",
     image_alt: "Screenshot of Jordon Newton's professional website.",
     image_source: "https://www.jnewton.org/",
     image_kind: "site_screenshot",
     related_publications: ["short-haul-moves"],
-    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture; advising year updated from the May 24, 2026 CV."
+    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture; advising year updated from the May 24, 2026 CV. Position from the author’s homepage and Reeves’s CV."
   },
   {
     name: "Jordan Duffin Wong",
@@ -66,7 +72,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2025,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Work connected to municipal administration, representation, rural planning, and public institutions.",
+    research_description: "How does living outside a city or town shape the way Americans vote?",
+    dissertation_or_thesis_title: "The Constellation of American Voters: Understanding Americans Who Live In and Out of American Municipalities",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/3626/",
     current_position: "Chief Data Scientist, FIVE RULE Rural Planning",
     homepage_url: "https://jordanduffinw.github.io/",
     image_url: "/images/students/jordan-duffin-wong-site.png",
@@ -87,12 +95,17 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2024,
     degree: "PhD, Economics",
     institution: "Washington University in St. Louis",
-    profile_url: "https://www.linkedin.com/in/xshin/",
+    research_description: "Which workers face the greatest risk of losing their jobs when imports rise?",
+    dissertation_or_thesis_title: "Two Perspectives on Macroeconomics and Inequality",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/3322/",
+    current_position: "Assistant Teaching Professor of Economics, Ball State University",
+    profile_url: "https://www.bsu.edu/academics/collegesanddepartments/economics/about-us/faculty-and-staff/shinaleph",
+    linkedin_url: "https://www.linkedin.com/in/xshin/",
     image_url: "/images/students/aleph-shin-linkedin.png",
     image_alt: "Screenshot of Aleph Shin's LinkedIn profile.",
     image_source: "https://www.linkedin.com/in/xshin/",
     image_kind: "site_screenshot",
-    notes: "LinkedIn profile supplied by Andrew Reeves and verified by authenticated screenshot capture."
+    notes: "LinkedIn profile supplied by Andrew Reeves and verified by authenticated screenshot capture. Position from the Ball State faculty profile."
   },
   {
     name: "Hyunjoo Oh",
@@ -105,6 +118,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2024,
     degree: "PhD, Business",
     institution: "Washington University in St. Louis",
+    research_description: "How do a company’s suppliers and its investments in a community shape its lobbying?",
+    dissertation_or_thesis_title: "Essays on Corporate Lobbying",
+    dissertation_url: "https://repository.library.washu.edu/olin_etds/51/",
     current_position: "Founder & CEO, UNIVERSE8 Inc.",
     profile_url: "https://www.linkedin.com/in/hyunjoo-oh/",
     image_url: "/images/students/hyunjoo-oh-linkedin.png",
@@ -124,6 +140,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2024,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
+    research_description: "When city meetings moved online, whose voices did local officials hear?",
+    dissertation_or_thesis_title: "A Big Voice in a Small Democracy: Three Papers on American Local Politics",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/3009/",
     current_position: "Senior Data Scientist, Maritz",
     homepage_url: "https://lucasboschelli.org/",
     image_url: "/images/students/lucas-boschelli-site.png",
@@ -143,9 +162,11 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2023,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on presidential power, congressional politics, executive rhetoric, and democratic accountability.",
+    research_description: "When do presidents appeal to facts, and when do they appeal to emotion?",
+    dissertation_or_thesis_title: "Three Essays on Presidential Power, Persuasion, and Interbranch Conflict",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/2994/",
     current_position: "Assistant Professor of Political Science, UC San Diego",
-    awards: ["George C. Edwards III Dissertation Award"],
+    awards: ["2024 George C. Edwards III Dissertation Award"],
     homepage_url: "https://benjaminnoble.org/",
     profile_url: "https://polisci.ucsd.edu/people/faculty/faculty-directory/currently-active-faculty/noble-profile.html",
     image_url: "/images/students/ben-noble-site.png",
@@ -166,7 +187,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2023,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research connected to American national institutions, political development, and quantitative methodology.",
+    research_description: "How did new House rules change the way Congress writes laws?",
+    dissertation_or_thesis_title: "The Transformation of Congressional Policy Making in a Partisan Era",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/2998/",
     current_position: "Assistant Professor of Political Science, Rollins College",
     homepage_url: "https://sites.google.com/view/patrick-rickert/",
     image_url: "/images/students/patrick-rickert-site.png",
@@ -186,7 +209,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2023,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on public opinion, executive power, crisis politics, and presidential accountability.",
+    research_description: "How do people judge a federal agency when they know little about its work?",
+    dissertation_or_thesis_title: "Three Essays on Public Attitudes toward Federal Agencies",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/2827/",
     current_position: "Data Scientist, Clayco",
     profile_url: "https://www.linkedin.com/in/zoeang/",
     image_url: "/images/students/zoe-ang-linkedin.png",
@@ -207,16 +232,19 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2020,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on crisis management, blame, delegation, and public evaluations of political leadership.",
-    current_position: "Assistant Professor, American University",
-    awards: ["George C. Edwards III Dissertation Award"],
+    research_description: "Which interest groups get a meeting with the president, and why?",
+    dissertation_or_thesis_title: "All the Presidents' Organized Interests",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/2222/",
+    current_position: "Assistant Professor of Government, American University",
+    profile_url: "https://www.american.edu/spa/faculty/dmiller.cfm",
+    awards: ["2021 George C. Edwards III Dissertation Award"],
     homepage_url: "https://www.davidryanmiller.com/",
     image_url: "/images/students/david-miller-site.png",
     image_alt: "Screenshot of David Ryan Miller's professional website.",
     image_source: "https://www.davidryanmiller.com/",
     image_kind: "site_screenshot",
-    related_publications: ["pass-the-buck", "commissions", "electionsbib"],
-    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture."
+    related_publications: ["pass-the-buck", "commissions", "electionsbib", "lines", "polling", "polling-place-quality"],
+    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture. Position and publications from https://www.american.edu/spa/faculty/dmiller.cfm."
   },
   {
     name: "Min Hee Seo",
@@ -229,7 +257,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2020,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Work connected to public opinion, institutional context, and political behavior.",
+    research_description: "When residents ask city hall for help, whose requests get a response?",
+    dissertation_or_thesis_title: "Three Essays on Citizen-Initiated Service Requests and Responses from Municipal Governments",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/2243/",
     current_position: "Health Data Scientist, U.S. News & World Report",
     profile_url: "https://www.linkedin.com/in/min-hee-seo/",
     image_url: "/images/students/min-hee-seo-linkedin.png",
@@ -250,7 +280,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2019,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on American legal and political institutions, courts, representation, and election administration.",
+    research_description: "How do federal appeals judges use the language of their opinions to influence others?",
+    dissertation_or_thesis_title: "The Strategic Use of Writing Style on the U.S. Courts of Appeals",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/1887/",
     current_position: "Associate Professor of Political Science, Bowling Green State University",
     homepage_url: "https://www.joshuaboston.com/",
     image_url: "/images/students/joshua-boston-site.png",
@@ -271,7 +303,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2019,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on political institutions, political behavior, public policy, and environmental politics.",
+    research_description: "How do the rules for passing legislation shape voters’ choices?",
+    dissertation_or_thesis_title: "Three Essays on Separation of Powers and Competitive Elections",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/1866/",
     current_position: "Associate Professor, Pohang University of Science and Technology",
     homepage_url: "https://sites.google.com/view/myunghoon/home",
     profile_url: "https://postech.ac.kr/eng/research/researcher_search_list.do?id=2ee4c28811b498945b87f5d3a4aaadf0&mode=view&pager.offset=144&pagerLimit=12",
@@ -292,6 +326,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2018,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
+    research_description: "Which federal agencies do presidents choose to staff with political appointees?",
+    dissertation_or_thesis_title: "The Impact of Contextual Political Factors on Personnel, Rulemaking, and Partisanship",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/1563/",
     current_position: "Statistician/Data Scientist, St. Louis County Assessor's Office",
     profile_url: "https://www.linkedin.com/in/emily-h-moore-phd-81536710a/",
     image_url: "/images/students/emily-moore-linkedin.png",
@@ -312,7 +349,9 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2017,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    research_description: "Research on local economic context, voting, and quantitative methods.",
+    research_description: "How quickly does a change in income show up in presidential approval?",
+    dissertation_or_thesis_title: "Temporal and Causal Dynamics between the Economy and Presidents",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/1260/",
     current_position: "Assistant Teaching Professor, Statistics, Carnegie Mellon University Qatar",
     profile_url: "https://scholars.cmu.edu/7506-taeyong-park",
     image_url: "/images/students/taeyong-park-site.png",
@@ -333,13 +372,16 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2017,
     degree: "PhD, Political Science",
     institution: "Washington University in St. Louis",
-    current_position: "Senior Statistician, Edison Research",
-    homepage_url: "http://www.patricktucker.org/",
+    research_description: "How does partisanship shape the way voters judge their representatives?",
+    dissertation_or_thesis_title: "The Determinants of Americans' Attitudes of Representation",
+    dissertation_url: "https://repository.library.washu.edu/art_sci_etds/1149/",
+    current_position: "Director of Elections, ABC News",
+    homepage_url: "https://www.patricktucker.org/",
     image_url: "/images/students/patrick-tucker-site.png",
     image_alt: "Screenshot of Patrick Tucker's professional website.",
     image_source: "http://www.patricktucker.org/",
     image_kind: "site_screenshot",
-    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture."
+    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture. Position from https://polisci.washu.edu/100-years-political-science-phds."
   },
   {
     name: "Alexander Oliver",
@@ -352,15 +394,16 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2016,
     degree: "PhD, Political Science",
     institution: "Boston University",
-    research_description: "Research connected to disaster politics, public opinion, and political behavior.",
-    current_position: "Chief Data Scientist, Evolving Strategies",
+    research_description: "How do casualties and the odds of success affect public support for war?",
+    dissertation_or_thesis_title: "Three Essays on the American Public’s War Support Calculus: Evidence from Experiments",
+    current_position: "Chief Experimental Scientist, Evolving Strategies",
     homepage_url: "https://www.alexoliver.io/",
     image_url: "/images/students/alexander-oliver-site.png",
     image_alt: "Screenshot of Alexander Oliver's professional website.",
     image_source: "https://www.alexoliver.io/",
     image_kind: "site_screenshot",
     related_publications: ["disaster-relief"],
-    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture."
+    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture. Dissertation title from OpenBU (2017), https://open.bu.edu/server/api/core/bitstreams/6876545a-515c-41e0-a6aa-20ea0c03ece2/content. Position from alexoliver.io."
   },
   {
     name: "Laura Lucas",
@@ -373,13 +416,15 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2014,
     degree: "PhD, Political Science",
     institution: "Boston University",
+    research_description: "Who gets to shape the text of a law in a new democracy?",
+    dissertation_or_thesis_title: "The Voice of the People? Legislative Drafting Processes in Transitional and Developing Democracies",
     current_position: "Director, Knowledge Strategy and Operations, Tufts University",
     profile_url: "https://www.linkedin.com/in/lauraclucas/",
     image_url: "/images/students/laura-lucas-linkedin.png",
     image_alt: "Screenshot of Laura Lucas's LinkedIn profile.",
     image_source: "https://www.linkedin.com/in/lauraclucas/",
     image_kind: "site_screenshot",
-    notes: "LinkedIn profile supplied by Andrew Reeves and verified by authenticated profile capture; current Tufts role confirmed at https://ouri.tufts.edu/university-wide-research-council on November 15, 2026."
+    notes: "LinkedIn profile supplied by Andrew Reeves and verified by authenticated profile capture; current Tufts role confirmed at https://ouri.tufts.edu/university-wide-research-council on November 15, 2026. Dissertation title from OpenBU (2015), https://open.bu.edu/server/api/core/bitstreams/0e364909-a39b-4917-b22c-0dd4296d2912/content."
   },
   {
     name: "Alex Whalen",
@@ -392,12 +437,14 @@ export const doctoralStudents: StudentRecord[] = [
     year: 2014,
     degree: "PhD, Political Science",
     institution: "Boston University",
+    research_description: "How do new ways of communicating change the way activists organize within parties?",
+    dissertation_or_thesis_title: "Information, Communication, and Infrastructure: How Citizen Activists Use Information Technology to Transform American Party Politics",
     homepage_url: "https://alexwhalen.com/political-science",
     image_url: "/images/students/alex-whalen-site.png",
     image_alt: "Screenshot of Alex Whalen's political science page.",
     image_source: "https://alexwhalen.com/political-science",
     image_kind: "site_screenshot",
-    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture."
+    notes: "Homepage supplied by Andrew Reeves and verified by screenshot capture. Dissertation title from the author’s political science page (2013)."
   }
 ];
 
@@ -497,6 +544,3 @@ export const undergraduateHonorsTheses: StudentRecord[] = [
     image_kind: "site_screenshot"
   }
 ];
-
-export const undergraduateHonorsNote =
-  "Undergraduate honors thesis advising records are shown when public-facing details are available.";
