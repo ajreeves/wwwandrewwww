@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { byYear, commentary, coverage, mediaDate } from "../src/data/media.ts";
 import { publicationTopicAssignments } from "../src/data/research-topics.ts";
+import { leadershipRoles } from "../src/data/leadership.ts";
 import { publicationSearchText } from "../src/utils/publication-records.ts";
 import { queryWords, rankedMatches, sectionOf, suggestedQuery } from "../src/utils/search-ranking.ts";
 import { mediaSearchEntries, researchSearchEntries, supplementalSearchEntries } from "../src/utils/site-search.ts";
@@ -81,6 +82,26 @@ test("common visitor requests and section headings lead to the right resources",
   }
   assert.equal(find("cv pdf")[0].resources[0].url, "/reevescv.pdf");
   assert.equal(find("federal resource allocation")[0].title, "Federal spending");
+});
+
+test("leadership searches use the homepage wording and link to the matching role", () => {
+  const find = phrase => rankedMatches(supplementalSearchEntries, queryWords(phrase))[0];
+  assert.equal(find("University leadership").url, "/#leadership");
+  for (const role of leadershipRoles) {
+    const match = find(role.title);
+    assert.equal(match.url, `/#${role.id}`);
+    assert.equal(match.title, role.title);
+    assert.equal(match.summary, role.description);
+    assert.equal(sectionOf(match), "people");
+    if (role.alias) assert.equal(find(role.alias), match);
+  }
+  for (const [id, terms] of [
+    ["weidenbaum-center", ["Weidenbaum Center", "social science research", "public forums"]],
+    ["frick-initiatives", ["Frick Initiatives", "$22 million", "translational research", "civil society"]],
+    ["chancellor-advisor", ["Ordered Liberty Project", "OLP", "free inquiry", "open debate"]]
+  ]) {
+    for (const term of terms) assert.equal(find(term)?.url, `/#${id}`, term);
+  }
 });
 
 test("media coverage and commentary include outlets and avoid duplicate syndicated essays", () => {

@@ -64,7 +64,7 @@ export function researchSearchEntries(publications: Publication[], books: Collec
 
 const pages = [
   { title: "About Andrew Reeves", alias: "Hoover Institution", url: "/about/", summary: "Biography, research interests, university leadership and Reeves’s visiting fellowship at the Hoover Institution.", keywords: `${academicAppointment.title} Harvard PhD photographs visiting fellow professor of law by courtesy` },
-  { title: "University leadership", url: "/#leadership", summary: "The Weidenbaum Center, Frick Initiatives, and Office of the Chancellor.", keywords: "administration administrative portfolio Ordered Liberty" },
+  { title: "University leadership", url: "/#leadership", summary: "Reeves directs the Weidenbaum Center and the Frick Initiatives and serves as senior advisor to the chancellor.", keywords: "administration administrative portfolio Office of the Chancellor Ordered Liberty Project" },
   { title: "Research", url: "/research/", summary: "Publications, abstracts, PDFs and replication materials.", keywords: "presidency federal spending political geography public opinion" },
   { title: "Books", url: "/books/", summary: "No Blank Check and The Particularistic President, with reviews and publication information.", keywords: "Cambridge presidential power" },
   { title: "Teaching", url: "/teaching/", summary: "Courses, syllabi and teaching awards in American politics.", keywords: "David Hadas Delores K. Kennedy undergraduate graduate classes" },
@@ -113,11 +113,12 @@ export const supplementalSearchEntries: SiteSearchEntry[] = [
     url: researchTopicPath(topic.slug)
   }, topic.question)),
   ...leadershipRoles.map((role) => entry({
-    title: role.name,
-    summary: `${role.role}. ${role.description}`,
+    title: role.title,
+    alias: role.alias,
+    summary: role.description,
     type: "Leadership",
     url: `/#${role.id}`
-  })),
+  }, role.keywords)),
   ...[...doctoralStudents, ...undergraduateHonorsTheses].map((student) => entry({
     title: student.name,
     summary: [student.degree, student.current_position, student.dissertation_or_thesis_title || student.research_description].filter(Boolean).join(". ").replaceAll(".. ", ". "),
