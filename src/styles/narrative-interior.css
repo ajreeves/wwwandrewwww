@@ -51,7 +51,7 @@ body.editorial-site.narrative-interior {
   line-height: 1.55;
   color: var(--ink);
 }
-.editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2, .media-panel h2, .contact-details h2) {
+.editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2, .contact-details h2) {
   font-family: var(--font-display);
   font-size: clamp(1.8rem, 2.7vw, 2.4rem);
   font-weight: 400;
@@ -59,7 +59,7 @@ body.editorial-site.narrative-interior {
   letter-spacing: -.012em;
   text-wrap: pretty;
 }
-.editorial-site.narrative-interior :is(.card-title, .list-title, .archive-record-title, .media-list h3, .contact-biography h3) {
+.editorial-site.narrative-interior :is(.card-title, .list-title, .archive-record-title, .contact-biography h3) {
   font-size: clamp(1.4rem, 2vw, 1.65rem);
   line-height: 1.25;
   letter-spacing: 0;
@@ -77,7 +77,7 @@ body.editorial-site.narrative-interior {
   .feature-band-copy p:not(.kicker), .book-prose,
   .book-description, .book-subtitle, .archive-record-summary, .archive-record-details > p,
   .publication-contribution, .publication-profile-abstract > p, .publication-essay,
-  .publication-finding-list, .media-panel p, .contact-biography > p,
+  .publication-finding-list, .contact-biography > p,
   .student-card-description, .recording-card > p:not(.small-caps)) {
   font-family: var(--font-serif);
 }
@@ -143,7 +143,7 @@ body.editorial-site.narrative-interior {
   .editorial-site.narrative-interior .page-opening-mobile-compact { padding-bottom: 12px; }
   .editorial-site.narrative-interior :is(.page-title, .publication-profile-main h1) { font-size: clamp(2rem, 7.5vw, 2.6rem); line-height: 1.15; }
   .editorial-site.narrative-interior :is(.page-intro, .students-opening .page-intro) { font-size: 1.125rem; line-height: 1.5; }
-  .editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2, .media-panel h2, .contact-details h2) { font-size: clamp(1.65rem, 6.3vw, 1.9rem); line-height: 1.2; }
+  .editorial-site.narrative-interior :is(.page-section-heading h2, .feature-band-copy h2, .about-biography h2, .contact-details h2) { font-size: clamp(1.65rem, 6.3vw, 1.9rem); line-height: 1.2; }
   .editorial-site.narrative-interior .page-section { padding-block: 24px; }
   .editorial-site.narrative-interior :is(.contact-information, .page-opening-mobile-compact + .page-section) { padding-top: 0; }
   .editorial-site.narrative-interior .about-lead-prose p { font-size: 1.125rem; }

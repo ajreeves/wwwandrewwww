@@ -1,16 +1,72 @@
 ---
+import { byYear, mediaDate, type MediaStory } from "@data/media";
+
 interface Props {
-  items: readonly { title: string; outlet: string; date: string; url: string }[];
-  featured?: boolean;
+  items: readonly MediaStory[];
 }
-const { items, featured = false } = Astro.props;
+const { items } = Astro.props;
 ---
 
-<ul class:list={["media-list", featured && "media-list-featured"]}>
-  {items.map((item) => (
-    <li>
-      <p class="media-item-source">{item.outlet}{item.date ? ` · ${item.date}` : ""}</p>
-      <h3><a href={item.url}>{item.title}</a></h3>
-    </li>
+<div class="archive">
+  {byYear(items).map(([year, stories]) => (
+    <div class="year">
+      <h3>{year}</h3>
+      <ul>
+        {stories.map(({ title, outlet, date, url, audio }) => (
+          <li>
+            <a href={url}>
+              <span class="outlet">{outlet}</span>
+              <time datetime={date}>{mediaDate(date, false)}</time>
+              <span class="headline">{title}</span>
+              <span class="format">
+                {audio && <span>Audio · {audio}</span>}
+                {url.startsWith("https://web.archive.org/") && <span>Archived</span>}
+                {url.endsWith(".pdf") ? <span>PDF <span aria-hidden="true">↓</span></span> : <span aria-hidden="true">↗</span>}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
   ))}
-</ul>
+</div>
+
+<style>
+  .archive { font: 1rem/1.3 var(--font-sans); }
+  .year { display: grid; grid-template-columns: 7.5% 1fr; border-top: 1px solid var(--rule); }
+  .year:last-child { border-bottom: 1px solid var(--rule); }
+  h3 { margin: 0; padding: 16px 0; color: var(--rust); font: 400 1.45rem/1.1 var(--font-display); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li + li { border-top: 1px solid #d9d0c0; }
+  a {
+    display: grid;
+    grid-template-columns: minmax(145px, 17%) 3.75rem 1fr auto;
+    column-gap: clamp(14px, 1.65vw, 24px);
+    align-items: baseline;
+    min-height: 50px;
+    padding-block: 15px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .outlet { font-weight: 600; }
+  time { color: var(--muted); font-size: .94rem; font-variant-numeric: tabular-nums; }
+  .headline { font: 1.23rem/1.33 var(--font-serif); text-wrap: pretty; }
+  .format { display: flex; align-items: baseline; gap: 8px; font-size: .91rem; color: var(--olive); }
+  .format > span[aria-hidden] { font-size: 1.12rem; }
+  a:hover .headline { color: var(--olive); text-decoration: underline 1px; text-underline-offset: .18em; }
+  @media (max-width: 960px) {
+    .year { grid-template-columns: 10% 1fr; }
+    h3 { padding-top: 12px; font-size: 1.3rem; }
+    a { grid-template-columns: auto 1fr auto; gap: 4px 12px; padding-block: 12px; }
+    .headline { grid-area: 2 / 1 / 3 / -1; font-size: 1.17rem; }
+    .format { grid-area: 1 / 3; }
+  }
+  @media (max-width: 600px) {
+    .year { grid-template-columns: 1fr; }
+    h3 { padding: 14px 0 0; font-size: 1.3rem; }
+    a { padding-block: 10px 14px; gap: 4px 10px; }
+    .outlet { font-size: .96rem; }
+    time, .format { font-size: .89rem; }
+    .headline { font-size: 1.13rem; }
+  }
+</style>

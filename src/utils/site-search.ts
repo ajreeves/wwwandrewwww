@@ -1,7 +1,7 @@
 import { doctoralStudents, undergraduateHonorsTheses } from "../data/doctoralStudents.ts";
 import { courses, courseArchive } from "../data/teaching.ts";
 import { academicAppointment } from "../data/academic-appointment.ts";
-import { commentary, coverage } from "../data/media.ts";
+import { commentary, coverage, mediaDate } from "../data/media.ts";
 import { researchTopics, researchTopicPath } from "../data/research-topics.ts";
 import { normalizeTitle } from "./publications.ts";
 import { events } from "../data/talks.ts";
@@ -30,7 +30,7 @@ const pages = [
   { title: "Books", url: "/books/", summary: "No Blank Check and The Particularistic President, with reviews and publication information.", keywords: "Cambridge presidential power" },
   { title: "Teaching", url: "/teaching/", summary: "Courses, syllabi and teaching awards in American politics.", keywords: "David Hadas Delores K. Kennedy undergraduate graduate" },
   { title: "Students and advising", url: "/students/", summary: "Doctoral dissertations, undergraduate honors theses and research with students.", keywords: "mentorship mentoring alumni" },
-  { title: "News and media", url: "/news/", summary: "Essays, commentary and news coverage of Reeves’s research.", keywords: "press op-eds journalism" },
+  { title: "Media and commentary", url: "/news/", summary: "Essays, news coverage, public conversations and interview requests.", keywords: "press op-eds journalism reporters biography photo" },
   { title: "Talks and events", url: "/talks/", summary: "Recordings of public talks, panels and Weidenbaum Center conversations.", keywords: "video YouTube speakers" },
   { title: "Contact", url: "/contact/", summary: "Email, office hours, telephone and mailing address.", keywords: "reeves@wustl.edu Seigle Hall office appointment" },
   { title: "Biography and photo", url: "/contact/#press-resources", summary: "A short biography to copy and a downloadable portrait of Andrew Reeves.", keywords: "headshot press kit speaker bio photograph journalist organizer" },
@@ -44,12 +44,14 @@ export function mediaSearchEntries(writing: SiteSearchEntry[]) {
     for (const story of stories) {
       const index = items.findIndex((item) =>
         item.url === story.url || normalizeTitle(item.title) === normalizeTitle(story.title));
-      const source = [story.outlet, story.date].filter(Boolean).join(" · ");
+      const source = [story.outlet, mediaDate(story.date)].join(" · ");
+      const keywords = [story.feature?.question, story.feature?.summary, story.feature?.related,
+        story.audio && "audio", story.url.endsWith(".pdf") && "pdf"].filter(Boolean).join(" ");
       if (index !== -1) {
         const existing = items[index];
-        items[index] = { ...existing, searchText: existing.searchText + " " + source.toLowerCase() };
+        items[index] = { ...existing, searchText: [existing.searchText, source, keywords].join(" ").toLowerCase() };
       } else {
-        items.push(entry({ title: story.title, summary: source, type, url: story.url }));
+        items.push(entry({ title: story.title, summary: source, type, url: story.url }, keywords));
       }
     }
   }

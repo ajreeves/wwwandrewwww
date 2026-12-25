@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { commentary, coverage } from "../src/data/media.ts";
+import { byYear, commentary, coverage, mediaDate } from "../src/data/media.ts";
 import { publicationTopicAssignments } from "../src/data/research-topics.ts";
 import { publicationSearchText } from "../src/utils/publication-records.ts";
 import { rankedMatches } from "../src/utils/search-ranking.ts";
@@ -50,4 +50,28 @@ test("media coverage and commentary include outlets and avoid duplicate syndicat
   assert.equal(rankedMatches(entries, ["food", "bank", "news"])[0].summary.startsWith("Food Bank News"), true);
   assert.equal(rankedMatches(entries, ["washington", "post", "maria"])[0].url, writing.url);
   assert.equal(rankedMatches(entries, ["how", "disasters", "change", "elections"])[0].url, "/papers/disasters-reuters.pdf");
+});
+
+test("media archives retain all stories in descending date order without inventing days", () => {
+  for (const stories of [commentary, coverage]) {
+    const groups = byYear([...stories].reverse());
+    const archive = groups.flatMap(([, items]) => items);
+    assert.equal(new Set(archive.map(({ url }) => url)).size, stories.length);
+    assert.deepEqual(archive.map(({ date }) => date), stories.map(({ date }) => date).sort().reverse());
+    for (const [year, items] of groups) {
+      assert(items.every(({ date }) => date.startsWith(year) && mediaDate(date).endsWith(year)));
+    }
+  }
+  assert.equal(mediaDate("2024-10", false), "Oct");
+  assert.equal(mediaDate("2024-08-13"), "Aug 13, 2024");
+});
+
+test("featured media can be found by subject, including essays also indexed as writing", () => {
+  const essay = commentary.find(({ feature }) => feature?.id === "presidency");
+  const entries = mediaSearchEntries([{ title: essay.title, url: essay.url, searchText: "presidency" }]);
+  for (const story of [...commentary, ...coverage].filter(({ feature }) => feature)) {
+    assert.equal(entries.filter(({ url }) => url === story.url).length, 1);
+    assert(entries.find(({ url }) => url === story.url).searchText.includes(story.feature.question.toLowerCase()));
+  }
+  assert.equal(rankedMatches(entries, ["hurricane", "ian", "audio"])[0].summary, "NPR · Oct 1, 2022");
 });
