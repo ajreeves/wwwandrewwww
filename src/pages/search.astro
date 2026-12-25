@@ -1,150 +1,80 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
-import { publicationSearchEntry, publicationSearchText } from "../utils/publication-records";
-import { yearRank } from "../utils/publications";
-import { mediaSearchEntries, supplementalSearchEntries } from "../utils/site-search";
+import { mediaSearchEntries, researchSearchEntries, supplementalSearchEntries } from "../utils/site-search";
+import { sections } from "../utils/search-ranking";
+import "../styles/search.css";
 
-const collections = await Promise.all([
-  getCollection("publications"),
-  getCollection("books"),
-  getCollection("writing")
+const [publications, books, writing] = await Promise.all([
+  getCollection("publications"), getCollection("books"), getCollection("writing")
 ]);
+const searchIndex = [
+  ...supplementalSearchEntries,
+  ...researchSearchEntries(publications, books),
+  ...mediaSearchEntries(writing.map(({ data, body }) => ({
+    title: data.title, summary: data.summary, type: "Writing", year: data.year, source: data.outlet,
+    searchText: [data.title, data.summary, data.dek, data.outlet, "Andrew Reeves", data.year, ...data.themes, body].join(" ").toLowerCase(),
+    url: data.url ?? "/news/"
+  })))
+];
 
-const [publications, books, writing] = collections;
-const bookSearch = new Map(publications.filter(({ data }) => data.type === "Book")
-  .map((book) => [book.id, publicationSearchText(book)]));
-const publicationIndex = [
-  ...publications.filter((entry) => entry.data.type !== "Book").map(publicationSearchEntry),
-  ...books.map((entry) => ({
-    title: entry.data.title,
-    summary: entry.data.summary,
-    type: "Book",
-    year: entry.data.year,
-    searchText: [bookSearch.get(entry.id), entry.data.title, entry.data.subtitle, entry.data.summary, "Andrew Reeves", ...entry.data.coauthors, entry.data.publisher, entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
-    url: `/books/#${entry.id}`
-  })),
-].sort((a, b) => yearRank(b.year) - yearRank(a.year));
-const mediaIndex = mediaSearchEntries(writing.map((entry) => ({
-  title: entry.data.title,
-  summary: entry.data.summary,
-  type: "Writing",
-  year: entry.data.year,
-  searchText: [entry.data.title, entry.data.summary, entry.data.dek, entry.data.outlet, "Andrew Reeves", entry.data.year, ...entry.data.themes, entry.body].join(" ").toLowerCase(),
-  url: entry.data.url ?? "/news/"
-})));
-const searchIndex = [...supplementalSearchEntries, ...publicationIndex, ...mediaIndex];
+const examples = ["Presidential power", "No Blank Check", "Citizenship"];
+const browse = [
+  ["Research", "/research/"], ["Books", "/books/"], ["Teaching", "/teaching/"],
+  ["Students and advising", "/students/"], ["Media and commentary", "/news/"], ["Talks and events", "/talks/"]
+];
 ---
 
-<BaseLayout title="Search" active="Search" noIndex description="Search Andrew Reeves’s research, students, courses, leadership, talks, media coverage, and public writing.">
-  <PageHeader
-    title="Search"
-    intro="Find research, students, courses, university leadership, talks, media coverage, and public writing."
-    compactMobile
-  />
-  <section class="container-narrow page-section" data-search-page>
-    <label class="small-caps mb-3 block" for="site-search">Search terms</label>
-    <input
-      id="site-search"
-      type="search"
-      class="w-full border border-rule bg-ivory px-5 py-4 font-serif text-xl text-ink outline-none transition focus:border-olive-dark"
-      placeholder="Name, title, course or topic…"
-      autocomplete="off"
-      data-search-input
-    />
-    <p class="mt-4 text-base text-muted" aria-live="polite" data-search-count>Enter a search term to see results.</p>
-    <nav class="search-browse" aria-label="Browse the site" data-search-start>
-      <p>Or browse:</p>
-      <div>
-        <a href="/research/">Research</a>
-        <a href="/students/">Students</a>
-        <a href="/teaching/">Teaching</a>
-        <a href="/talks/">Talks and events</a>
+<BaseLayout title="Search" active="Search" noIndex description="Search Andrew Reeves’s research, students, courses, university leadership, talks, media coverage, and public writing.">
+  <div class="container-wide search-page" data-search-page>
+    <header>
+      <h1>Search</h1>
+      <form role="search" action="/search/" method="get">
+        <label class="sr-only" for="site-search">Search by name, title, or topic</label>
+        <input id="site-search" type="search" name="q" placeholder="Search by name, title, or topic…" autocomplete="off" enterkeyhint="search" data-search-input />
+        <button type="submit" aria-label="Search" class="submit">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+          </svg>
+        </button>
+        <button type="button" class="clear" hidden>Clear</button>
+      </form>
+      <div data-search-start hidden>
+        <h2>Try a search</h2>
+        <div class="examples">
+          {examples.map(term => <a href={`?q=${encodeURIComponent(term)}`} data-query={term}>{term}</a>)}
+        </div>
       </div>
+      <noscript><p>Search requires JavaScript. You can also browse the site using the section links.</p></noscript>
+    </header>
+
+    <div class="filters" role="group" aria-labelledby="filter-heading" hidden>
+      <h2 id="filter-heading">Filter by section</h2>
+      {Object.entries(sections).map(([key, label]) => (
+        <button type="button" data-section={key} aria-pressed="false"><span>{label}</span><b></b></button>
+      ))}
+    </div>
+
+    <section class="matches" aria-labelledby="results-title" hidden>
+      <div class="results-head">
+        <h2 id="results-title" tabindex="-1" data-search-count></h2>
+        <select aria-label="Filter by section" hidden></select>
+      </div>
+      <div data-search-results></div>
+      <div class="result-controls">
+        <button type="button" class="more" hidden></button>
+        <button type="button" class="back" hidden>Back to search <span aria-hidden="true">↑</span></button>
+      </div>
+    </section>
+    <nav class="browse" aria-label="Browse the site">
+      {browse.map(([label, url]) => <a href={url}><span>{label}</span><span aria-hidden="true">→</span></a>)}
     </nav>
-    <noscript><p>JavaScript is needed for search. Use the links above to browse the site.</p></noscript>
-    <div class="mt-8 grid gap-4" data-search-results hidden></div>
-  </section>
-  <script is:inline type="application/json" id="search-data" set:html={JSON.stringify(searchIndex)} />
+    <p class="sr-only" role="status" aria-live="polite" aria-atomic="true"></p>
+  </div>
+  <script is:inline type="application/json" id="search-data" set:html={JSON.stringify(searchIndex).replaceAll("<", "\\u003c")} />
   <script>
-    import type { SiteSearchEntry } from "../utils/site-search";
-    import { rankedMatches } from "../utils/search-ranking";
-
-    const dataEl = document.getElementById("search-data");
-    const items: SiteSearchEntry[] = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
-    const input = document.querySelector<HTMLInputElement>("[data-search-input]");
-    const results = document.querySelector<HTMLElement>("[data-search-results]");
-    const count = document.querySelector<HTMLElement>("[data-search-count]");
-    const start = document.querySelector<HTMLElement>("[data-search-start]");
-
-    function escapeHtml(value: string | number) {
-      return String(value)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
-    }
-
-    function queryTerms() {
-      return String(input?.value || "")
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean);
-    }
-
-    function updateUrl() {
-      if (!input) return;
-      const params = new URLSearchParams(window.location.search);
-      const q = input.value.trim();
-      if (q) params.set("q", q);
-      else params.delete("q");
-      const query = params.toString();
-      window.history.replaceState({}, "", `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`);
-    }
-
-    function render(shouldUpdateUrl = true) {
-      if (!results) return;
-      const terms = queryTerms();
-      const isEmpty = terms.length === 0;
-      results.hidden = isEmpty;
-      if (start) start.hidden = !isEmpty;
-      if (isEmpty) {
-        results.innerHTML = "";
-        if (count) count.textContent = "Enter a search term to see results.";
-        if (shouldUpdateUrl) updateUrl();
-        return;
-      }
-      const matches = rankedMatches(items, terms);
-      results.innerHTML = matches
-        .map(
-          (item) => `
-            <article class="border-b border-rule py-5" data-search-result>
-              <p class="small-caps mb-2">${escapeHtml(item.type)}${item.year ? ` · ${escapeHtml(item.year)}` : ""}</p>
-              <h2 class="list-title"><a class="text-ink no-underline hover:text-olive-dark" href="${escapeHtml(item.url)}">${escapeHtml(item.title)}</a></h2>
-              <p class="mt-3 text-lg leading-[1.55] text-muted">${escapeHtml(item.summary)}</p>
-            </article>
-          `
-        )
-        .join("") || '<p class="text-lg">No matches. Try a name or a shorter search, or browse <a href="/research/">Research</a>, <a href="/students/">Students</a> or <a href="/teaching/">Teaching</a>.</p>';
-      if (count) count.textContent = `${matches.length} result${matches.length === 1 ? "" : "s"}.`;
-      if (shouldUpdateUrl) updateUrl();
-    }
-
-    if (input) {
-      const params = new URLSearchParams(window.location.search);
-      input.value = params.get("q") || "";
-    }
-
-    input?.addEventListener("input", () => render());
-    window.addEventListener("popstate", () => {
-      if (!input) return;
-      const params = new URLSearchParams(window.location.search);
-      input.value = params.get("q") || "";
-      render(false);
-    });
-    render(false);
+    import { initSearch } from "../utils/search-page";
+    initSearch(document.querySelector<HTMLElement>("[data-search-page]")!,
+      JSON.parse(document.getElementById("search-data")!.textContent!));
   </script>
 </BaseLayout>

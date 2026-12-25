@@ -3,8 +3,8 @@ import test from "node:test";
 import { byYear, commentary, coverage, mediaDate } from "../src/data/media.ts";
 import { publicationTopicAssignments } from "../src/data/research-topics.ts";
 import { publicationSearchText } from "../src/utils/publication-records.ts";
-import { rankedMatches } from "../src/utils/search-ranking.ts";
-import { mediaSearchEntries, supplementalSearchEntries } from "../src/utils/site-search.ts";
+import { queryWords, rankedMatches, sectionOf, suggestedQuery } from "../src/utils/search-ranking.ts";
+import { mediaSearchEntries, researchSearchEntries, supplementalSearchEntries } from "../src/utils/site-search.ts";
 import { doctoralStudents, undergraduateHonorsTheses } from "../src/data/doctoralStudents.ts";
 import { contentAnchor, eventAnchor } from "../src/utils/content-anchors.ts";
 import { events } from "../src/data/talks.ts";
@@ -68,8 +68,8 @@ test("media coverage and commentary include outlets and avoid duplicate syndicat
   const writing = { title: essay.title + ".", url: "https://example.com/reprint", searchText: "puerto rico hurricane maria" };
   const entries = mediaSearchEntries([writing]);
   assert.equal(entries.length, coverage.length + commentary.length);
-  assert.equal(rankedMatches(entries, ["le", "monde"])[0].summary.startsWith("Le Monde"), true);
-  assert.equal(rankedMatches(entries, ["food", "bank", "news"])[0].summary.startsWith("Food Bank News"), true);
+  assert.equal(rankedMatches(entries, ["le", "monde"])[0].source, "Le Monde");
+  assert.equal(rankedMatches(entries, ["food", "bank", "news"])[0].source, "Food Bank News");
   assert.equal(rankedMatches(entries, ["washington", "post", "maria"])[0].url, writing.url);
   assert.equal(rankedMatches(entries, ["how", "disasters", "change", "elections"])[0].url, "/papers/disasters-reuters.pdf");
 });
@@ -95,5 +95,46 @@ test("featured media can be found by subject, including essays also indexed as w
     assert.equal(entries.filter(({ url }) => url === story.url).length, 1);
     assert(entries.find(({ url }) => url === story.url).searchText.includes(story.feature.question.toLowerCase()));
   }
-  assert.equal(rankedMatches(entries, ["hurricane", "ian", "audio"])[0].summary, "NPR · Oct 1, 2022");
+  const audio = rankedMatches(entries, ["hurricane", "ian", "audio"])[0];
+  assert.equal(audio.source, "NPR");
+  assert.equal(audio.date, "Oct 1, 2022");
+  assert.equal(audio.format, "Audio · 3:59");
+  assert.ok(audio.summary);
+});
+
+test("outlet, author, and book lookups outrank incidental mentions", () => {
+  const entries = [...supplementalSearchEntries, ...mediaSearchEntries([]),
+    { title: "Other work", searchText: "mentions rogowski" },
+    { title: "No Blank Check", authors: ["Andrew Reeves", "Jon C. Rogowski"], type: "Book", searchText: "no blank check" }];
+  const find = query => rankedMatches(entries, queryWords(query));
+  assert.deepEqual(find("Washington Post").slice(0, 2).map(item => item.source), ["Washington Post", "Washington Post"]);
+  for (const query of ['"No Blank Check"', "no blank check book", "Rogowski"]) {
+    assert.equal(find(query)[0].type, "Book");
+  }
+  assert.equal(find("résumé")[0].url, "/cv/");
+  assert.equal(find("314-935-5636")[0].url, "/contact/");
+  assert.equal(find("no blank check recording")[0].resources[0].url, "https://www.youtube.com/watch?v=9uWOQAFgWNc");
+  assert(find("citizenship syllabus")[0].resources.some(link => link.url.endsWith(".pdf")));
+  assert.equal(find("!!!").length, 0);
+});
+
+test("resource searches use the publication's own links and venue", () => {
+  const entries = researchSearchEntries([{ id: "public-cost-unilateral-action", data: {
+    title: "The Public Cost of Unilateral Action", year: 2018, type: "Article",
+    authors: ["Andrew Reeves", "Jon C. Rogowski"], venue: "American Journal of Political Science",
+    links: [{ label: "Data", url: "https://doi.org/10.7910/DVN/XRJ43D" }]
+  }}], []);
+  const paper = rankedMatches(entries, ["presidential", "power", "pdf"])[0];
+  assert.equal(sectionOf(paper), "research");
+  assert.equal(rankedMatches(entries, ["ajps", "replication"])[0], paper);
+  assert.deepEqual(paper.resources.map(link => link.label), ["PDF", "Replication data"]);
+  assert.match(paper.resources[0].url, /\.pdf$/);
+  assert.equal(paper.resources[1].url, "https://doi.org/10.7910/DVN/XRJ43D");
+});
+
+test("suggestions require one close, viable correction", () => {
+  assert.equal(suggestedQuery(supplementalSearchEntries, ["presidental", "power"]), "presidential power");
+  assert.equal(suggestedQuery(supplementalSearchEntries, ["unrelatedzzzz"]), undefined);
+  assert.equal(suggestedQuery(supplementalSearchEntries, ["presidental", "unknownzzzz"]), undefined);
+  assert.equal(suggestedQuery([{ title: "Powers", searchText: "powers" }, { title: "Towers", searchText: "towers" }], ["lowers"]), undefined);
 });
