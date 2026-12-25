@@ -53,9 +53,9 @@ const recentArticles = articles.filter((entry) => entry.id !== study.id).slice(0
   .map((entry) => ({ ...publicationSearchEntry(entry), venue: entry.data.venue, note: articleNotes[entry.id] }));
 
 const roleSummaries: Record<string, string> = {
-  "weidenbaum-center": "Reeves oversees research grants and hosts public forums with policymakers.",
-  "frick-initiatives": "He directs grants for research and community projects on civic life.",
-  "chancellor-advisor": "He co-chairs the Ordered Liberty Project to foster open debate at WashU."
+  "weidenbaum-center": "The center funds social science research and hosts public forums with scholars and policymakers.",
+  "frick-initiatives": "A $22 million commitment from Robert and Barbara Frick supports translational research to strengthen civil society.",
+  "chancellor-advisor": "Reeves co-chairs the Ordered Liberty Project, which promotes free inquiry and open debate across WashU."
 };
 const conversation = featuredTalks.find((event) => event.id === "qpFScg4RRyY");
 if (!conversation) throw new Error("Missing featured conversation");
