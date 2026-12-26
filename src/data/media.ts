@@ -22,7 +22,7 @@ export interface MediaStory {
   audio?: string;
   format?: "Book review" | "Interview" | "Podcast";
   work?: typeof works[keyof typeof works];
-  // Further matches for publication pages. Only the featured work is linked in the media archive.
+  // The essays archive links every match. Outside coverage highlights only the featured work.
   relatedIds?: readonly string[];
   feature?: {
     id: "presidency" | "hurricane" | "pantries";
@@ -31,6 +31,22 @@ export interface MediaStory {
     related: string;
     href: string;
   };
+}
+
+// Reuse the publication matches in both directions. Keep the archive's short
+// labels where available and use the publication heading for other papers.
+const worksById = new Map(Object.values(works).map(work => [work.id, work]));
+
+export function essayWorks(story: MediaStory, publications: ReadonlyMap<string, { title: string; type: string }>) {
+  const links = (story.relatedIds ?? []).map(id => {
+    const publication = publications.get(id);
+    if (!publication) throw new Error(`Unknown publication ${id} for ${story.title}`);
+    const label = publication.title.split(/: |(?<=\?) /)[0];
+    if (publication.type === "Book") return book(id, label);
+    if (publication.type === "Chapter") return { ...study(id, label), kind: "Chapter" } as const;
+    return worksById.get(id) ?? study(id, label);
+  });
+  return story.work ? [story.work, ...links] : links;
 }
 
 export function mediaFormat({ audio, url, format }: MediaStory) {

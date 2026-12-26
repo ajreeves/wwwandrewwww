@@ -1,5 +1,7 @@
 ---
-import { byYear, mediaDate, mediaFormat, type MediaStory } from "@data/media";
+import { getCollection } from "astro:content";
+import { byYear, essayWorks, mediaDate, mediaFormat, type MediaStory } from "@data/media";
+import MediaWork from "./MediaWork.astro";
 
 interface Props {
   items: readonly MediaStory[];
@@ -7,6 +9,9 @@ interface Props {
   description: string;
 }
 const { items, category, description } = Astro.props;
+const publications = new Map(
+  (category === "essays" ? await getCollection("publications") : []).map(({ id, data }) => [id, data])
+);
 const years = byYear(items);
 const yearId = (year: string) => `${category}-${year}`;
 ---
@@ -27,6 +32,8 @@ const yearId = (year: string) => `${category}-${year}`;
       <ul>
         {stories.map((story) => {
           const { title, outlet, date, url, work } = story;
+          const links = category === "essays" ? essayWorks(story, publications) : work ? [work] : [];
+          const visible = links.length > 2 ? 1 : links.length;
           const format = mediaFormat(story);
           const archived = url.startsWith("https://web.archive.org/");
           return (
@@ -41,11 +48,18 @@ const yearId = (year: string) => `${category}-${year}`;
                   <span aria-hidden="true">{format === "PDF" ? "↓" : "↗"}</span>
                 </span>
               </a>
-              {work && (
-                <a class="work" href={work.href}>
-                  <span class="kind">{work.kind}</span>
-                  <span class="label">{work.label} <span aria-hidden="true">→</span></span>
-                </a>
+              {links.length > 0 && (
+                <div class:list={["works", { expandable: links.length > visible }]}>
+                  {links.slice(0, visible).map(link => <MediaWork work={link} />)}
+                  {links.length > visible && (
+                    <details class="more">
+                      <summary class="disclosure">
+                        {links.length - visible} more<span class="sr-only"> related publications for {title}</span>
+                      </summary>
+                      {links.slice(visible).map(link => <MediaWork work={link} />)}
+                    </details>
+                  )}
+                </div>
               )}
             </li>
           );
@@ -62,13 +76,13 @@ const yearId = (year: string) => `${category}-${year}`;
   summary, a { color: var(--olive-dark); text-underline-offset: .2em; }
   summary { display: flex; align-items: center; width: fit-content; min-height: 44px; cursor: pointer; font-weight: 500; }
   summary::-webkit-details-marker { display: none; }
-  summary:hover, a:hover .label { text-decoration: underline; }
+  summary:hover { text-decoration: underline; }
   summary:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
   nav { display: flex; flex-wrap: wrap; gap: 0 8px; padding-top: 4px; border-top: 1px solid var(--rule); }
   nav a { display: grid; place-items: center; min-width: 54px; min-height: 44px; font-variant-numeric: tabular-nums; }
   @media (min-width: 701px) {
     .guide p { float: left; max-width: calc(100% - 10rem); padding-block: 10px; }
-    summary { margin-left: auto; }
+    .guide summary { margin-left: auto; }
     nav { clear: both; }
     .guide { display: flow-root; }
   }
@@ -90,7 +104,7 @@ const yearId = (year: string) => `${category}-${year}`;
     color: var(--ink);
     text-decoration: none;
   }
-  .story:has(+ .work) { padding-bottom: 2px; }
+  .story:has(+ .works) { padding-bottom: 2px; }
   .outlet { font-weight: 600; }
   time { color: var(--muted); font-size: .94rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .headline { font: 1.23rem/1.33 var(--font-serif); text-wrap: pretty; }
@@ -98,19 +112,23 @@ const yearId = (year: string) => `${category}-${year}`;
   .format > span[aria-hidden] { font-size: 1.12rem; }
   .format span + span:not([aria-hidden])::before { content: "·"; margin-right: 8px; }
   .story:hover .headline { color: var(--olive); text-decoration: underline 1px; text-underline-offset: .18em; }
-  .work {
+  .works {
     grid-column: 3 / -1;
-    justify-self: start;
+    position: relative;
     display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+  }
+  .expandable > :global(.work) { max-width: calc(100% - 6rem); }
+  .more { width: 100%; }
+  .more summary {
+    position: absolute;
+    top: 0;
+    right: 0;
     align-items: baseline;
-    gap: 10px;
-    min-height: 44px;
     padding-block: 5px 12px;
     font-size: .96rem;
-    text-decoration: none;
   }
-  .kind { color: var(--muted); }
-  .label { border-left: 1px solid var(--rule); padding-left: 10px; text-decoration: underline 1px var(--rule); }
   @media (max-width: 960px) {
     .year { grid-template-columns: 10% minmax(0, 1fr); }
     h3 { padding-top: 12px; font-size: 1.3rem; }
@@ -118,7 +136,7 @@ const yearId = (year: string) => `${category}-${year}`;
     .story { row-gap: 4px; padding-block: 12px; }
     .headline { grid-area: 2 / 1 / 3 / -1; font-size: 1.17rem; }
     .format { grid-area: 1 / 3; }
-    .work { grid-column: 1 / -1; }
+    .works { grid-column: 1 / -1; }
   }
   @media (max-width: 700px) {
     .guide { margin-block: 8px 3px; }
@@ -134,7 +152,7 @@ const yearId = (year: string) => `${category}-${year}`;
     .outlet { font-size: .96rem; }
     time, .format { font-size: .89rem; }
     .headline { font-size: 1.13rem; }
-    .work { font-size: .92rem; }
+    .more summary { font-size: .92rem; }
   }
   @media (max-width: 450px) {
     .two-labels { grid-template-columns: 1fr auto; }
