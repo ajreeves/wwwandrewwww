@@ -17,9 +17,7 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
       <div>
         <h1>Contact</h1>
         <div class="actions">
-          <a class="email" href="mailto:reeves@wustl.edu">
-            <span>Email</span> <span id="email-address">reeves@wustl.edu</span>
-          </a>
+          <a id="email-address" class="email" href="mailto:reeves@wustl.edu">reeves@wustl.edu</a>
           <ContactCopy target="email-address" label="Copy email" />
         </div>
         <p class="phone">Office phone <a href="tel:+13149355636">314-935-5636</a></p>
@@ -118,7 +116,6 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
   .actions { display: flex; align-items: center; flex-wrap: wrap; column-gap: 24px; }
   header .actions { margin-top: 20px; }
   .email { background: var(--olive-dark); color: var(--paper); padding: 8px 16px; border-radius: 2px; text-decoration: none; }
-  .email span:first-child { padding-right: 10px; border-right: 1px solid #9a9b89; }
   .email:hover { background: var(--olive); }
   .phone { display: flex; align-items: center; gap: 10px; margin-top: 4px; color: var(--muted); font: 1.06rem/1.3 var(--font-sans); }
   .phone a { font-size: 1.14rem; }
@@ -160,6 +157,7 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
   }
   @media (max-width: 960px) {
     header { grid-template-columns: 1.3fr 1fr; gap: 24px; }
+    .email { padding: 5px 12px; }
     h1 { font-size: clamp(2.25rem, 4.85vw, 2.6rem); }
     nav a { gap: 10px; font-size: 1rem; }
     address, .hours { font-size: 1.16rem; }
@@ -173,7 +171,7 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
     h1 { font-size: clamp(1.95rem, 9.4vw, 2.6rem); }
     h2 { font-size: 1.75rem; gap: 14px; margin-bottom: 12px; }
     header .actions { margin-top: 14px; }
-    .email { padding-inline: 12px; }
+    .email { font-size: .95rem; }
     a { font-size: .96rem; }
     .phone { margin: 0; font-size: 1rem; }
     .phone a { font-size: 1.06rem; }
@@ -191,9 +189,10 @@ const portraitDownload = "/downloads/andrew-reeves-portrait-full-resolution.jpg"
     .download a { justify-content: start; text-decoration: underline 1px var(--rule); }
     #portrait-details { font-size: .9rem; text-wrap: balance; }
   }
+  @media (max-width: 379px) {
+    .email { padding-inline: 8px; font-size: .875rem; }
+  }
   @media (max-width: 374px) {
-    .email { padding-inline: 10px; }
-    .email span:first-child { display: none; }
     .resources { grid-template-columns: 33% 1fr; column-gap: 12px; }
     #portrait-details { font-size: .85rem; }
   }
