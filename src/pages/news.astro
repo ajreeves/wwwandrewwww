@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
+import ContactCopy from "@components/ContactCopy.astro";
 import ResponsiveImage from "@components/ResponsiveImage.astro";
 import MediaList from "@components/MediaList.astro";
 import MediaFeatures from "@components/MediaFeatures.astro";
@@ -25,7 +26,8 @@ const sections = [
         <h1>Media and commentary</h1>
         <p>Andrew Reeves writes and speaks about presidential power, elections and disaster response.</p>
         <div class="press">
-          <a href="mailto:reeves@wustl.edu" class="email">reeves@wustl.edu</a>
+          <a id="email-address" class="email" href="mailto:reeves@wustl.edu">reeves@wustl.edu</a>
+          <ContactCopy target="email-address" label="Copy email" />
           <a href="/contact/#press-resources">Biography and photo <span aria-hidden="true">→</span></a>
         </div>
       </div>
