@@ -1,84 +1,60 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import BookFeature from "@components/BookFeature.astro";
+import ResponsiveImage from "@components/ResponsiveImage.astro";
+import RecordingPreview from "@components/RecordingPreview.astro";
+import RecordingPlayer from "@components/RecordingPlayer.astro";
+import responsiveImages from "@data/responsive-images.json";
 import { yearRank } from "../utils/publications";
+import { academicAppointment } from "@data/academic-appointment";
+import { leadershipRoles } from "@data/leadership";
+import { researchTopics, researchTopicPath } from "@data/research-topics";
+import { publicationVisuals } from "@data/publication-visuals";
+import { eventPhotos, featuredTalks } from "@data/talks";
+import { publicationSearchEntry } from "../utils/publication-records";
+
+import "../styles/home.css";
 
 const books = (await getCollection("books")).sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year));
-const questions = [
-  {
-    question: "What can presidents actually do?",
-    title: "Presidential Power",
-    text: "How presidents lead, especially when acting without Congress, and how public opinion and institutional checks constrain executive discretion.",
-    href: "/research/?theme=presidential-power"
-  },
-  {
-    question: "When do citizens assign responsibility?",
-    title: "Democratic Accountability",
-    text: "When citizens reward or punish leaders, and how visibility, timing, and policy design shape democratic accountability.",
-    href: "/research/?theme=democratic-accountability"
-  },
-  {
-    question: "How does place enter national politics?",
-    title: "Political Geography",
-    text: "How political behavior and government experience differ across urban, suburban, and rural communities, and why those divides shape polarization and representation.",
-    href: "/research/?theme=political-geography"
-  },
-  {
-    question: "Where does federal attention go?",
-    title: "Federal Resource Allocation",
-    text: "How presidents allocate resources across states and communities, with attention to strategic targeting, inequality, and institutional bias.",
-    href: "/research/?theme=federal-resource-allocation"
-  }
-] as const;
+const bookNotes: Record<string, string> = {
+  "no-blank-check": "Voters can support a policy and still object when a president bypasses Congress to enact it.",
+  "particularistic-president": "Presidents steer federal resources toward swing states and their party’s strongholds."
+};
 
-interface FeatureTile {
-  label: string;
-  title: string;
-  text: string;
-  href: string;
-  image: string;
-  alt: string;
-  width: number;
-  height: number;
-  srcset?: string;
-  sizes?: string;
-}
+const articles = (await getCollection("publications"))
+  .filter((entry) => entry.data.type === "Article" && /^\d{4}$/.test(String(entry.data.year)))
+  .sort((a, b) => yearRank(b.data.year) - yearRank(a.data.year) || a.data.title.localeCompare(b.data.title));
 
-const featureTiles: FeatureTile[] = [
+// Select from this deployment’s collection so preview-only work stays off the public site.
+const features = [
   {
-    label: "Research",
-    title: "Where resources land",
-    text: "How public resources and presidential incentives move across communities.",
-    href: "/research/?theme=federal-resource-allocation",
-    image: "/images/federal-resource-allocation-map-1200.jpg",
-    alt: "Map showing federal resource allocation patterns",
-    width: 1200,
-    height: 800,
-    srcset: "/images/federal-resource-allocation-map-800.jpg 800w, /images/federal-resource-allocation-map-1200.jpg 1200w",
-    sizes: "(max-width: 800px) 800px, 1200px"
+    id: "suspicion-to-sacrifice",
+    title: "From Suspicion to Sacrifice",
+    finding: "About three in ten would accept shorter pool hours. Fewer than one in ten would delay road repairs.",
+    measure: "Weighted share willing to accept each tradeoff"
   },
   {
-    label: "Books",
-    title: "Limits on power",
-    text: "How citizens place limits on unilateral presidential power.",
-    href: "/books/#no-blank-check",
-    image: "/images/andrew-fed-page.jpg",
-    alt: "Andrew Reeves speaking in a public policy setting",
-    width: 1800,
-    height: 1200
-  },
-  {
-    label: "Teaching",
-    title: "Governing and being governed",
-    text: "Courses on citizenship, elections, institutions, and political accountability.",
-    href: "/teaching/",
-    image: "/images/andrew-teaching-page.jpg",
-    alt: "Classroom teaching scene",
-    width: 1600,
-    height: 1067
+    id: "private-funding",
+    finding: "In two surveys, fewer than half of respondents in each group favored a ban on private funding for elections."
   }
 ];
+const feature = features.find(({ id }) => articles.some((entry) => entry.id === id));
+const study = articles.find((entry) => entry.id === feature?.id);
+const visual = study && publicationVisuals[study.id];
+if (!feature || !study || !visual || !("rows" in visual)) throw new Error("Missing homepage study or comparison table");
+const maximum = visual.max ?? Math.max(...visual.rows.flatMap(([, ...values]) => values));
+
+const articleNotes: Record<string, { title?: string; finding: string }> = {
+  "municipal-administration": { finding: "In five New England states, elected clerks said they gave residents’ concerns more weight than appointed clerks did." },
+  "private-funding": { finding: "Arguments for and against a ban on private election funding shifted public opinion only slightly." },
+  "rising-seas": { title: "Rising Seas, Rising Concerns", finding: "People at risk from rising seas were more likely to support climate action, especially if they felt close ties to their community." }
+};
+const recentArticles = articles.filter((entry) => entry.id !== study.id).slice(0, 2)
+  .map((entry) => ({ ...publicationSearchEntry(entry), venue: entry.data.venue, note: articleNotes[entry.id] }));
+
+const conversation = featuredTalks.find((event) => event.id === "qpFScg4RRyY");
+if (!conversation) throw new Error("Missing featured conversation");
+const sceneSizes = "(max-width: 760px) calc(100vw - 40px), (max-width: 1280px) 46vw, 560px";
 
 const personStructuredData = {
   "@context": "https://schema.org",
@@ -86,13 +62,14 @@ const personStructuredData = {
   "@id": "https://andrewreeves.org/#andrew-reeves",
   name: "Andrew Reeves",
   url: "https://andrewreeves.org/",
-  image: "https://andrewreeves.org/images/andrew-reeves-portrait-editorial.jpg",
+  image: "https://andrewreeves.org/images/editorial/andrew-reeves-portrait.jpg",
   jobTitle: [
-    "Professor of Political Science",
+    academicAppointment.title,
     "Professor of Law by courtesy",
     "Director, Weidenbaum Center on the Economy, Government, and Public Policy",
     "Director, Frick Initiatives",
     "Senior Advisor to the Chancellor",
+    "Co-Chair, Ordered Liberty Project",
     "Visiting Fellow"
   ],
   worksFor: [
@@ -111,7 +88,7 @@ const personStructuredData = {
     {
       "@type": "Organization",
       name: "Weidenbaum Center on the Economy, Government, and Public Policy",
-      url: "https://wc.wustl.edu/"
+      url: "https://wc.washu.edu/"
     },
     {
       "@type": "Organization",
@@ -122,111 +99,186 @@ const personStructuredData = {
   sameAs: [
     "https://scholar.google.com/citations?hl=en&user=xPSRkX4AAAAJ",
     "https://polisci.wustl.edu/people/andrew-reeves/",
-    "https://wc.wustl.edu/"
+    "https://wc.washu.edu/"
   ],
   knowsAbout: [
     "American politics",
     "Presidential power",
     "Democratic accountability",
     "Political geography",
-    "Federal resource allocation",
+    "Federal spending",
     "Public opinion"
   ]
 };
+const websiteStructuredData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://andrewreeves.org/#website",
+  name: "Andrew Reeves",
+  url: "https://andrewreeves.org/",
+  publisher: { "@id": "https://andrewreeves.org/#andrew-reeves" }
+};
 ---
 
-<BaseLayout active="Home" structuredData={personStructuredData}>
+<BaseLayout active="Home" description="Andrew Reeves is a political scientist at Washington University in St. Louis studying presidential power, public accountability, and the geography of federal spending." structuredData={[personStructuredData, websiteStructuredData]}>
   <Fragment slot="head">
-    <link rel="preload" as="image" href="/images/andrew-reeves-portrait-editorial.jpg" />
+    <link rel="stylesheet" href="https://use.typekit.net/dlf3syd.css" />
+    <link rel="preload" as="image" href={responsiveImages["/images/editorial/andrew-reeves-portrait.jpg"].src} imagesrcset={responsiveImages["/images/editorial/andrew-reeves-portrait.jpg"].srcset} imagesizes="(max-width: 760px) 112px, (max-width: 1280px) 38vw, 450px" />
   </Fragment>
-  <section class="home-thesis-hero">
-    <div class="home-thesis-copy">
-      <h1>Power, place, and accountability in American political life.</h1>
-      <p class="home-thesis-lede">
-        Reeves studies how presidents act through institutions, how public resources move across communities, and how citizens judge leaders when policy meets lived experience.
-      </p>
-      <ul class="home-affiliations" aria-label="Appointments and affiliations">
-        <li class="affil-item">
-          <a class="affil-role" href="https://polisci.wustl.edu/">Professor of Political Science</a>
-          <a class="affil-inst" href="https://washu.edu/">Washington University in St. Louis</a>
-        </li>
-        <li class="affil-item">
-          <a class="affil-role" href="https://wc.wustl.edu/">Director, Weidenbaum Center on the Economy, Government, and Public Policy</a>
-          <a class="affil-inst" href="https://washu.edu/">Washington University in St. Louis</a>
-        </li>
-        <li class="affil-item">
-          <a class="affil-role" href="https://frick.washu.edu/">Director, Frick Initiatives</a>
-          <a class="affil-inst" href="https://washu.edu/">Washington University in St. Louis</a>
-        </li>
-        <li class="affil-item">
-          <a class="affil-role" href="https://andrewdmartin.washu.edu/">Senior Advisor to the Chancellor</a>
-          <a class="affil-inst" href="https://washu.edu/">Washington University in St. Louis</a>
-        </li>
-        <li class="affil-item affil-item--external">
-          <a class="affil-role" href="https://www.hoover.org/">Visiting Fellow</a>
-          <a class="affil-inst" href="https://www.hoover.org/">Hoover Institution</a>
-        </li>
-      </ul>
-      <div class="home-thesis-links" aria-label="Primary homepage links">
-        <a href="/research/">Explore research</a>
-        <a href="/books/">Browse books</a>
+  <div class="home-page">
+    <section class="narrative-opening" aria-labelledby="home-name">
+      <div class="narrative-shell narrative-intro">
+        <div class="narrative-identity">
+          <p class="narrative-label">Political Scientist</p>
+          <h1 id="home-name">Andrew Reeves studies power, place, and accountability in <span>American politics.</span></h1>
+        </div>
+        <figure class="narrative-portrait">
+          <ResponsiveImage src="/images/editorial/andrew-reeves-portrait.jpg" alt="Portrait of Andrew Reeves" sizes="(max-width: 760px) 112px, (max-width: 1280px) 38vw, 450px" loading="eager" fetchpriority="high" />
+        </figure>
+        <div class="narrative-credentials">
+          <p>He is {academicAppointment.biographyRole} at Washington University in St. Louis.</p>
+          <ul class="narrative-appointments" aria-label="Leadership and fellowship">
+            {leadershipRoles.map((item) => (
+              <li>
+                <a href={`#${item.id}`}>{item.title}</a>
+              </li>
+            ))}
+            <li class="narrative-fellowship"><a href="https://www.hoover.org/">Visiting Fellow, Hoover Institution</a></li>
+          </ul>
+          <nav class="narrative-actions" aria-label="Quick links">
+            <a class="narrative-primary-action" href="/cv/">CV</a>
+            <a href="/research/">Research</a>
+            <a href="/about/">Biography</a>
+            <a href="/contact/">Contact</a>
+          </nav>
+        </div>
       </div>
-    </div>
-    <figure class="home-thesis-portrait">
-      <img
-        src="/images/andrew-reeves-portrait-editorial.jpg"
-        alt="Portrait of Andrew Reeves"
-        loading="eager"
-        fetchpriority="high"
-        width="1200"
-        height="1440"
-      />
-    </figure>
-  </section>
+    </section>
 
-  <section class="home-feature-band" aria-label="Featured site pathways">
-    {
-      featureTiles.map((item) => (
-        <a class="home-feature-tile" href={item.href} aria-label={item.title}>
-          <img src={item.image} alt={item.alt} loading="lazy" width={item.width} height={item.height} srcset={item.srcset} sizes={item.sizes} />
-          <span class="feature-label">{item.label}</span>
-          <strong class="feature-title-v2">{item.title}</strong>
-          <span class="feature-text">{item.text}</span>
-        </a>
-      ))
-    }
-  </section>
+    <div class="narrative-shell narrative-research">
+      <section id="research" aria-labelledby="research-heading">
+        <div class="section-head">
+          <h2 id="research-heading">Research and books</h2>
+          <a class="text-link" href="/books/"><span>All books</span> <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="narrative-books">
+          {books.map((book) => (
+            <a href={`/books/#${book.id}`} class="narrative-book entry" aria-labelledby={`book-${book.id}`}>
+              <img src={book.data.cover} alt="" width={book.id === "particularistic-president" ? 427 : 415} height="648" loading="lazy" />
+              <div>
+                <h3 id={`book-${book.id}`}><span>{book.data.title}</span> <span aria-hidden="true">→</span></h3>
+                <p class="narrative-meta">With {book.data.coauthors.join(" and ")} · {book.data.year}</p>
+                <p>{bookNotes[book.id] ?? book.data.summary}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
 
-  <section class="home-question-map" aria-labelledby="questions-heading">
-    <div class="home-question-heading">
-      <p>Questions</p>
-      <h2 id="questions-heading">Four questions run through the work.</h2>
+      <section class="narrative-recent" aria-labelledby="recent-articles-heading">
+        <div class="section-head">
+          <h2 id="recent-articles-heading">Recent research</h2>
+          <a class="text-link" href="/research/#publications"><span>All publications</span> <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="recent-studies">
+          <a href={`/research/${study.id}/`} class="study-feature entry" aria-labelledby="study-question study-name">
+            <h3 id="study-question"><span>{visual.heading}</span> <span aria-hidden="true">→</span></h3>
+            <p>{feature.finding}</p>
+            <table>
+              <caption>{feature.measure ?? visual.measure}</caption>
+              <thead>
+                <tr>{visual.columns.map((title) => <th scope="col"><span>{title}</span></th>)}</tr>
+              </thead>
+              <tbody>
+                {visual.rows.map(([label, ...values]) => (
+                  <tr>
+                    <th scope="row">{label}</th>
+                    {values.map((value) => (
+                      <td>
+                        <div class="estimate">
+                          <span aria-hidden="true" style={{ width: `${value / maximum * 100}%` }}></span>
+                          {value.toFixed(visual.precision ?? 0)}{visual.unit}
+                        </div>
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p class="narrative-meta"><span id="study-name">{feature.title ?? study.data.title}</span> <span>{study.data.venue}&nbsp;·&nbsp;{study.data.year}</span></p>
+          </a>
+          <div class="article-list">
+            {recentArticles.map((article) => (
+              <a class="entry" href={article.url} aria-label={article.title}>
+                <h3><span>{article.note?.title ?? article.title}</span> <span aria-hidden="true">→</span></h3>
+                <p class="narrative-meta">{article.venue} · {article.year}</p>
+                <p>{article.note?.finding ?? article.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+        <nav class="narrative-topics" aria-label="Browse research by topic">
+          <span>Browse by topic</span>
+          {researchTopics.map((topic) => <a href={researchTopicPath(topic.slug)}>{topic.label}</a>)}
+        </nav>
+      </section>
     </div>
-    <div class="home-question-grid">
-      {
-        questions.map((item) => (
-          <article class="home-question-card">
-            <h3>{item.question}</h3>
-            <p class="home-question-title">{item.title}</p>
-            <p>{item.text}</p>
-            <a class="home-question-link" href={item.href}>Related work</a>
-          </article>
-        ))
-      }
-    </div>
-    <p class="home-research-summary">
-      Reeves's research explains how power is exercised, how policy is delivered, and when democratic accountability succeeds or fails.
-    </p>
-  </section>
 
-  <section class="home-book-spread" aria-labelledby="major-works-heading">
-    <div class="home-spread-heading">
-      <p>Books</p>
-      <h2 id="major-works-heading">These questions are explored most fully in two books.</h2>
-    </div>
-    <div class="home-book-objects">
-      {books.map((book, index) => <BookFeature book={book} reversed={index % 2 === 1} />)}
-    </div>
-    <a class="home-archive-cta" href="/research/">Explore all publications</a>
-  </section>
+    <section id="leadership" class="narrative-leadership" aria-labelledby="leadership-heading">
+      <div class="narrative-shell narrative-feature">
+        <div>
+          <div class="section-head">
+            <h2 id="leadership-heading">University leadership</h2>
+            <a class="text-link" href="/about/#leadership"><span>About</span> <span aria-hidden="true">→</span></a>
+          </div>
+          {leadershipRoles.map((item) => (
+            <article id={item.id} class="leadership-role" aria-labelledby={`${item.id}-heading`}>
+              <h3 id={`${item.id}-heading`}>
+                <a href={item.url}>{item.title} <span aria-hidden="true">↗</span></a>
+              </h3>
+              <p>{item.description}</p>
+            </article>
+          ))}
+        </div>
+        <figure class="narrative-scene">
+          <ResponsiveImage src="/images/andrew-reeves-frick-candid.jpg" alt="Andrew Reeves laughing during a conversation with Bob Frick" sizes={sceneSizes} loading="lazy" />
+          <figcaption>With Bob Frick. Photo by Suzy Gorman.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="teaching" class="narrative-shell narrative-teaching narrative-feature" aria-labelledby="teaching-heading">
+      <div class="feature-copy">
+        <h2 id="teaching-heading">Teaching</h2>
+        <h3>What do citizens owe one another?</h3>
+        <p>In <em>The Practice of Citizenship</em>, students write a policy paper advising WashU leaders on how to prepare students for civic life.</p>
+        <nav class="feature-links" aria-label="Teaching and students">
+          <a class="text-link" href="/teaching/#featured-courses"><span>Courses and syllabi</span> <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/students/"><span>Students and advising</span> <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
+      <figure class="narrative-scene">
+        <ResponsiveImage src="/images/andrew-teaching-page.jpg" alt="Andrew Reeves teaching in a classroom at Washington University" sizes={sceneSizes} loading="lazy" />
+      </figure>
+    </section>
+
+    <section id="public-life" class="narrative-shell narrative-public narrative-feature" aria-labelledby="public-heading">
+      <div class="feature-copy">
+        <h2 id="public-heading">Public conversations</h2>
+        <h3>{conversation.question}</h3>
+        <p class="narrative-meta">Weidenbaum Center · <time datetime={conversation.date}>{conversation.dateLabel}</time></p>
+        <p>Reeves and {conversation.label}, then a Federal Reserve governor, discuss how inflation and the job market shape rate decisions.</p>
+        <nav class="feature-links" aria-label="Public conversations and press">
+          <a class="text-link" href="/talks/"><span>Talks and events</span> <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/news/"><span>Media</span> <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/contact/#press-resources"><span>Bio and photo</span> <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
+      <figure>
+        <RecordingPreview event={conversation} size="feature" sizes={sceneSizes} loading="lazy" />
+        <figcaption>Photo by {eventPhotos[conversation.id].credit}.</figcaption>
+      </figure>
+    </section>
+  </div>
+  <RecordingPlayer />
 </BaseLayout>

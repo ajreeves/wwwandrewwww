@@ -1,0 +1,32 @@
+---
+interface Props {
+  work: { href: string; kind: string; label: string };
+}
+const { work } = Astro.props;
+---
+
+<a class="work" href={work.href}>
+  <span class="kind">{work.kind}</span>
+  <span class="label">{work.label}&nbsp;<span aria-hidden="true">→</span></span>
+</a>
+
+<style>
+  .work {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    padding-block: 5px 12px;
+    color: var(--olive-dark);
+    font-size: .96rem;
+    text-decoration: none;
+    text-underline-offset: .2em;
+  }
+  .kind { flex: none; min-width: 2.6em; color: var(--muted); white-space: nowrap; }
+  .label { border-left: 1px solid var(--rule); padding-left: 10px; text-decoration: underline 1px var(--rule); text-wrap: pretty; }
+  .work:is(:hover, :focus-visible) .label { text-decoration-color: currentColor; }
+  @media (max-width: 600px) {
+    .work { font-size: .92rem; }
+  }
+</style>

@@ -1,0 +1,163 @@
+---
+import { getCollection } from "astro:content";
+import { byYear, essayWorks, mediaDate, mediaFormat, type MediaStory } from "@data/media";
+import MediaWork from "./MediaWork.astro";
+
+interface Props {
+  items: readonly MediaStory[];
+  category: "essays" | "coverage";
+  description: string;
+}
+const { items, category, description } = Astro.props;
+const publications = new Map(
+  (category === "essays" ? await getCollection("publications") : []).map(({ id, data }) => [id, data])
+);
+const years = byYear(items);
+const yearId = (year: string) => `${category}-${year}`;
+---
+
+<div class="archive">
+  <div class="guide">
+    <p>{description}</p>
+    <details>
+      <summary class="disclosure">Jump to year<span class="sr-only"> in {category}</span></summary>
+      <nav aria-label={`Years in ${category}`}>
+        {years.map(([year]) => <a href={`#${yearId(year)}`}>{year}</a>)}
+      </nav>
+    </details>
+  </div>
+  {years.map(([year, stories]) => (
+    <div class="year">
+      <h3 id={yearId(year)} tabindex="-1">{year}<span class="sr-only"> {category}</span></h3>
+      <ul>
+        {stories.map((story) => {
+          const { title, outlet, date, url, work } = story;
+          const links = category === "essays" ? essayWorks(story, publications) : work ? [work] : [];
+          const visible = links.length > 2 ? 1 : links.length;
+          const format = mediaFormat(story);
+          const archived = url.startsWith("https://web.archive.org/");
+          return (
+            <li class:list={{ "two-labels": archived && format }}>
+              <a class="story" href={url}>
+                <span class="outlet">{outlet}</span>
+                <time datetime={date}>{mediaDate(date, false)}<span class="sr-only">, {year}</span></time>
+                <span class="headline">{title}</span>
+                <span class="format">
+                  {format && <span>{format}</span>}
+                  {archived && <span>Archived</span>}
+                  <span aria-hidden="true">{format === "PDF" ? "↓" : "↗"}</span>
+                </span>
+              </a>
+              {links.length > 0 && (
+                <div class:list={["works", { expandable: links.length > visible }]}>
+                  {links.slice(0, visible).map(link => <MediaWork work={link} />)}
+                  {links.length > visible && (
+                    <details class="more">
+                      <summary class="disclosure">
+                        {links.length - visible} more<span class="sr-only"> related publications for {title}</span>
+                      </summary>
+                      {links.slice(visible).map(link => <MediaWork work={link} />)}
+                    </details>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  ))}
+</div>
+
+<style>
+  .archive { font: 1rem/1.3 var(--font-sans); }
+  .guide { margin-bottom: 10px; }
+  .guide p { margin: 0; color: var(--muted); font: 1.12rem/1.35 var(--font-serif); text-wrap: balance; }
+  summary, a { color: var(--olive-dark); text-underline-offset: .2em; }
+  summary { display: flex; align-items: center; width: fit-content; min-height: 44px; cursor: pointer; font-weight: 500; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover { text-decoration: underline; }
+  summary:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 8px; padding-top: 4px; border-top: 1px solid var(--rule); }
+  nav a { display: grid; place-items: center; min-width: 54px; min-height: 44px; font-variant-numeric: tabular-nums; }
+  @media (min-width: 701px) {
+    .guide p { float: left; max-width: calc(100% - 10rem); padding-block: 10px; }
+    .guide summary { margin-left: auto; }
+    nav { clear: both; }
+    .guide { display: flow-root; }
+  }
+  .year { display: grid; grid-template-columns: 7.5% minmax(0, 1fr); border-top: 1px solid #ab9e89; }
+  .year + .year { margin-top: 5px; }
+  .year:last-child { border-bottom: 1px solid var(--rule); }
+  h3 { margin: 0; align-self: start; padding: 16px 0; color: var(--rust); font: 400 1.45rem/1.1 var(--font-display); }
+  h3:target { text-decoration: underline 2px; text-underline-offset: .24em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: grid; grid-template-columns: minmax(156px, 18.5%) 3.75rem minmax(0, 1fr) auto; column-gap: clamp(14px, 1.65vw, 24px); }
+  li + li { border-top: 1px solid #d9d0c0; }
+  .story {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: baseline;
+    min-height: 50px;
+    padding-block: 15px;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .story:has(+ .works) { padding-bottom: 2px; }
+  .outlet { font-weight: 600; }
+  time { color: var(--muted); font-size: .94rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .headline { font: 1.23rem/1.33 var(--font-serif); text-wrap: pretty; }
+  .format { display: flex; align-items: baseline; gap: 8px; font-size: .91rem; color: var(--olive); white-space: nowrap; }
+  .format > span[aria-hidden] { font-size: 1.12rem; }
+  .format span + span:not([aria-hidden])::before { content: "·"; margin-right: 8px; }
+  .story:hover .headline { color: var(--olive); text-decoration: underline 1px; text-underline-offset: .18em; }
+  .works {
+    grid-column: 3 / -1;
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 24px;
+  }
+  .expandable > :global(.work) { max-width: calc(100% - 6rem); }
+  .more { width: 100%; }
+  .more summary {
+    position: absolute;
+    top: 0;
+    right: 0;
+    align-items: baseline;
+    padding-block: 5px 12px;
+    font-size: .96rem;
+  }
+  @media (max-width: 960px) {
+    .year { grid-template-columns: 10% minmax(0, 1fr); }
+    h3 { padding-top: 12px; font-size: 1.3rem; }
+    li { grid-template-columns: auto 1fr auto; column-gap: 12px; }
+    .story { row-gap: 4px; padding-block: 12px; }
+    .headline { grid-area: 2 / 1 / 3 / -1; font-size: 1.17rem; }
+    .format { grid-area: 1 / 3; }
+    .works { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .guide { margin-block: 8px 3px; }
+    .guide p { font-size: 1.06rem; }
+    nav { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; padding-bottom: 6px; }
+    nav a { min-width: 0; }
+  }
+  @media (max-width: 600px) {
+    .year { grid-template-columns: minmax(0, 1fr); }
+    h3 { padding: 14px 0 0; font-size: 1.3rem; }
+    li { column-gap: 10px; }
+    .story { padding-block: 10px 14px; }
+    .outlet { font-size: .96rem; }
+    time, .format { font-size: .89rem; }
+    .headline { font-size: 1.13rem; }
+    .more summary { font-size: .92rem; }
+  }
+  @media (max-width: 450px) {
+    .two-labels { grid-template-columns: 1fr auto; }
+    .two-labels .outlet { grid-column: 1 / -1; }
+    .two-labels .format { grid-area: 2 / 2; }
+    .two-labels .headline { grid-row: 3; }
+  }
+</style>

@@ -1,0 +1,85 @@
+---
+import type { Publication } from "../utils/publication-records";
+import { compactPublicationAuthors } from "../utils/publication-citations";
+
+interface Props {
+  publication: Publication;
+  displaySummary: string;
+  venue: string;
+  abstract: string;
+  resourceLinks: { label: string; url: string }[];
+}
+const { publication, displaySummary, venue, abstract, resourceLinks } = Astro.props;
+const { title, authors, type } = publication.data;
+const [headline, ...rest] = title.split(": ");
+const subtitle = rest.join(": ");
+const record = `/research/${publication.id}/`;
+const href = type === "Book" ? `/books/#${publication.id}` : record;
+const readLabel = type === "Book" ? "View book" : type === "Review" ? "Read review" : type === "Chapter" ? "Read chapter" : "Read study";
+---
+
+<h4 id={`publication-${publication.id}`}>
+  <a href={href}>{headline}{subtitle && <><span class="sr-only">: </span><em>{subtitle}</em></>}</a>
+</h4>
+<div class="credits">
+  {authors.length > 3 ? (
+    <details>
+      <summary>{compactPublicationAuthors(authors)} <span>All {authors.length} authors<span class="sr-only"> for {title}</span></span></summary>
+      <p>{authors.join(", ")}</p>
+    </details>
+  ) : <p>{authors.join(", ")}</p>}
+  <p class="venue"><i>{venue}</i> · {type}</p>
+</div>
+<p class="finding">{displaySummary}</p>
+<nav aria-label={`Resources for ${title}`}>
+  <a href={href} aria-label={`${readLabel} for ${title}`}>{readLabel}<span aria-hidden="true"> →</span></a>
+  {type === "Book" && <a href={record}>Publication record<span class="sr-only"> for {title}</span></a>}
+  {resourceLinks.filter((link) => link.label === "PDF").map((link) => (
+    <a href={link.url} aria-label={`PDF for ${title}`}>PDF</a>
+  ))}
+  {abstract && (
+    <details>
+      <summary class="disclosure">Abstract<span class="sr-only"> for {title}</span></summary>
+      <p>{abstract}</p>
+    </details>
+  )}
+  {resourceLinks.filter((link) => link.label !== "PDF").map(({label, url}) => (
+    <a href={url}>{label === "Replication" ? "Replication data" : label}<span class="sr-only"> for {title}</span></a>
+  ))}
+</nav>
+
+<style>
+  p { margin: 0; }
+  h4 { font: 400 clamp(1.45rem, 2.15vw, 1.8rem)/1.16 var(--font-display); letter-spacing: -.01em; text-wrap: pretty; }
+  h4 a { color: var(--ink); text-decoration: none; }
+  h4 a:hover { text-decoration: underline; text-underline-offset: .15em; text-decoration-thickness: 1px; }
+  em { display: block; margin-top: 5px; font: italic 1.25rem/1.3 var(--font-serif); color: var(--muted); }
+  .credits { margin-top: 10px; color: var(--muted); font: .96rem/1.45 var(--font-sans); }
+  .venue { margin-top: 2px; }
+  .finding, nav p { margin-top: 10px; font: 1.15rem/1.45 var(--font-serif); }
+  .credits summary { width: fit-content; }
+  .credits summary > span { margin-left: 7px; }
+  .credits details p { margin-top: 5px; }
+  summary { cursor: pointer; }
+  nav { display: flex; flex-wrap: wrap; gap: 0 20px; align-items: center; margin-top: 5px; font: 1rem/1.25 var(--font-sans); }
+  nav a, nav summary, .credits summary > span {
+    color: var(--olive-dark);
+    text-decoration: underline;
+    text-underline-offset: .23em;
+    text-decoration-color: var(--rule);
+  }
+  nav a, nav summary { display: inline-flex; min-height: 44px; align-items: center; }
+  nav a:first-child { font-weight: 600; gap: 5px; }
+  nav a:hover, nav summary:hover, nav details[open] summary { text-decoration-color: currentColor; }
+  nav details, nav details::details-content { display: contents; }
+  nav details:not([open]) p { display: none; }
+  nav summary::-webkit-details-marker { display: none; }
+  nav p { flex: 0 0 100%; order: 1; margin-bottom: 10px; }
+  @media (max-width: 650px) {
+    nav { gap: 0 15px; font-size: .96rem; }
+    nav a, nav summary { min-width: 40px; }
+    .credits { font-size: .92rem; }
+    .finding, nav p { font-size: 1.1rem; }
+    em { font-size: 1.15rem; }
+  }
+</style>

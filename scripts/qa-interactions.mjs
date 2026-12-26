@@ -17,6 +17,7 @@ const searchCount = await page.$eval("[data-search-count]", (el) => el.textConte
 const searchResults = await page.$$eval("[data-search-result]", (rows) => rows.length);
 
 await page.goto(`${baseUrl}/research/`, { waitUntil: "networkidle0" });
+await page.click("[data-toggle-filters]");
 await page.click('[data-filter-type="book"]');
 const researchCount = await page.$eval("[data-publication-count]", (el) => el.textContent);
 const visibleBooks = await page.$$eval("[data-publication-record]:not([hidden])", (rows) => rows.length);

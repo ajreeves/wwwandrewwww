@@ -1,0 +1,27 @@
+---
+import type { Publication } from "../utils/publication-records";
+
+interface Props {
+  papers: Publication[];
+}
+const { papers } = Astro.props;
+---
+
+<ul>
+  {papers.map((paper) => (
+    <li>
+      <a href={`/research/${paper.id}/`}>
+        <span>{paper.data.title}</span>
+        <small>{paper.data.venue}&nbsp;·&nbsp;{paper.data.year}</small>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  ul { margin: 0; list-style: none; padding: 0; }
+  li a { display: block; padding-block: 13px; font: 1.22rem/1.28 var(--font-serif); text-decoration: none; color: var(--ink); }
+  li a:hover span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+  li + li { border-top: 1px solid var(--rule); }
+  small { display: block; margin-top: 5px; font: .94rem/1.4 var(--font-sans); color: var(--muted); }
+</style>

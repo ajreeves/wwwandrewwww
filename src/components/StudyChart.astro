@@ -1,0 +1,81 @@
+---
+import type { previewChart } from "@data/selected-research";
+
+interface Props {
+  chart: NonNullable<ReturnType<typeof previewChart>>;
+}
+
+const { chart } = Astro.props;
+---
+
+<div class:list={["chart", chart.layout]} role="img" aria-label={chart.description}>
+  <div class="heading"><span class="label">{chart.heading}</span><span class="short">{chart.shortHeading}</span></div>
+  <div class="plot">
+    {chart.rows.map(({ label, short, value, text }) => (
+      <div class="entry" style={`--length: ${value / chart.maximum * 100}%`}>
+        <span class="label">{label}</span>
+        <span class="short">{short}</span>
+        <strong>{text}</strong>
+        <i></i>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .chart {
+    width: 100%;
+    max-width: 20rem;
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+    color: var(--muted);
+    font: .9rem/1.2 var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .heading, strong { color: var(--ink); font-size: .96rem; font-weight: 600; }
+  .heading { text-align: center; text-wrap: balance; }
+  .short { display: none; }
+  .plot { display: grid; }
+  .entry { position: relative; }
+  i { display: block; background: var(--olive); }
+  .entry:nth-child(2) i { background: #a67244; }
+  .entry:nth-child(3) i { background: #497781; }
+  .columns .plot {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    text-align: center;
+    padding-top: 20px;
+    padding-bottom: 40px;
+  }
+  .columns .entry .label {
+    position: absolute;
+    inset: calc(100% + 5px) 3px auto;
+    text-wrap: balance;
+  }
+  .columns strong { position: absolute; inset: auto 0 calc(var(--length) + 2px); }
+  .columns i { position: absolute; bottom: 0; left: 26%; width: 48%; height: var(--length); }
+  .columns .entry { border-bottom: 1px solid var(--rule); }
+  .bars .plot { align-content: space-evenly; gap: 6px; }
+  .bars .entry { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px; }
+  .bars i { width: var(--length); height: 10px; grid-column: 1 / -1; }
+  @container (min-width: 276px) and (max-width: 309px) {
+    .columns .entry .label { font-size: .83rem; }
+  }
+  @container (max-width: 275px) {
+    .label { display: none; }
+    .short { display: inline; }
+    .chart { height: auto; gap: 8px; }
+    .heading { text-align: left; font-size: inherit; }
+    .chart, strong { font-size: clamp(.71rem, 10.8cqi, .9rem); }
+    .chart .plot { grid-auto-flow: row; grid-auto-columns: auto; padding: 0; text-align: left; gap: 9px; }
+    .chart .entry { display: grid; grid-template-columns: 1fr auto; align-items: baseline; border: 0; gap: 3px; }
+    .columns strong { position: static; }
+    .chart i { position: static; width: var(--length); height: 7px; grid-column: 1 / -1; }
+  }
+  @container (max-width: 99px) {
+    .chart, strong { font-size: .65rem; }
+    .chart .entry { column-gap: 0; }
+  }
+</style>

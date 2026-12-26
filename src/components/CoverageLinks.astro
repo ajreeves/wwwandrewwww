@@ -1,0 +1,67 @@
+---
+import { mediaDate, mediaFormat, type MediaStory } from "@data/media";
+
+interface Props {
+  stories: readonly MediaStory[];
+}
+const { stories } = Astro.props;
+---
+
+<ul class="coverage-links">
+  {stories.map((story) => {
+    const format = mediaFormat(story);
+    return (
+      <li>
+        <a href={story.url}>
+          <span class="metadata">
+            <strong>{story.outlet}</strong>
+            <time datetime={story.date}>{mediaDate(story.date)}</time>
+            {format && <span>{format}</span>}
+            {story.url.startsWith("https://web.archive.org/") && <span>Archived</span>}
+          </span>
+          <span class="headline">{story.title}</span>
+          <span class="arrow" aria-hidden="true">{format === "PDF" ? "↓" : "↗"}</span>
+        </a>
+      </li>
+    );
+  })}
+</ul>
+
+<style>
+  .coverage-links { list-style: none; margin: 0; padding: 0; }
+  li + li { border-top: 1px solid var(--rule); }
+  a {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 16px;
+    padding-block: 14px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+  .metadata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 3px 14px;
+    font: .92rem/1.35 var(--font-sans);
+    color: var(--muted);
+  }
+  strong { color: var(--rust); font-size: 1rem; font-weight: 600; }
+  time { font-variant-numeric: tabular-nums; }
+  .metadata span { color: var(--olive); }
+  .headline { font: 1.23rem/1.3 var(--font-serif); text-wrap: pretty; }
+  .arrow { grid-area: 1 / 2 / 3; align-self: center; font: 1.15rem/1 var(--font-sans); color: var(--olive); }
+  a:is(:hover, :focus-visible) .headline {
+    color: var(--olive-dark);
+    text-decoration: underline 1px;
+    text-underline-offset: .18em;
+  }
+  a:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  @media (max-width: 600px) {
+    a { padding-block: 12px; column-gap: 10px; }
+    .metadata { column-gap: 10px; font-size: .89rem; }
+    strong { font-size: .96rem; }
+    .headline { font-size: 1.13rem; }
+    .arrow { align-self: start; }
+  }
+</style>

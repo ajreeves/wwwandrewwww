@@ -1,0 +1,94 @@
+---
+import "pdfjs-dist/web/pdf_viewer.css";
+import { cv } from "@data/cv";
+---
+
+<section class="cv-preview" data-cv-preview data-src={cv.path} aria-label="CV reader" hidden>
+  <p class="status" role="status">Loading CV preview…</p>
+  <div class="reader" hidden>
+    <div class="controls">
+      <div role="group" aria-label="CV page controls">
+        <button type="button" data-previous aria-disabled="true" aria-label="Previous CV page">
+          <span aria-hidden="true">←</span> Previous
+        </button>
+        <label>Page
+          <select data-page-select aria-label="CV page">
+            {Array.from({ length: cv.pages }, (_, i) => <option value={i + 1}>{i + 1}</option>)}
+          </select>
+          of {cv.pages}
+        </label>
+        <button type="button" data-next aria-label="Next CV page">Next <span aria-hidden="true">→</span></button>
+      </div>
+      <div role="group" aria-label="CV zoom controls">
+        <button type="button" data-zoom-out aria-label="Zoom out CV">−</button>
+        <output data-zoom-level aria-label="CV zoom">—</output>
+        <button type="button" data-zoom-in aria-label="Zoom in CV">+</button>
+        <button type="button" data-fit-width aria-pressed="true">Fit width</button>
+      </div>
+    </div>
+    <div class="shell">
+      <div class="scroll" tabindex="0" role="region" aria-label="Curriculum vitae document preview">
+        <div class="pdfViewer"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initCvReader } from "../utils/cv-reader";
+  const root = document.querySelector<HTMLElement>("[data-cv-preview]");
+  if (root) initCvReader(root);
+</script>
+
+<style>
+  .cv-preview {
+    position: sticky;
+    top: 100px;
+    min-width: 0;
+    border: 1px solid var(--rule);
+    font: .98rem/1.35 var(--font-sans);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .status:not(.sr-only) { margin: 0; padding: 16px; color: var(--muted); }
+  .controls, .controls [role="group"], label, button { display: flex; align-items: center; }
+  .controls {
+    justify-content: space-between;
+    gap: 0 12px;
+    flex-wrap: wrap;
+    padding: 4px 12px;
+    background: #f7f4eb;
+    border-bottom: 1px solid var(--rule);
+  }
+  label { gap: 7px; margin-inline: 12px; color: var(--muted); }
+  button, select {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 6px;
+    font: inherit;
+    font-weight: 500;
+    color: var(--olive-dark);
+    cursor: pointer;
+  }
+  button { justify-content: center; gap: 6px; }
+  button span { font-size: 1.14em; }
+  button[aria-disabled="true"] { color: var(--muted); opacity: .58; cursor: default; }
+  button:not([aria-disabled="true"]):hover, button[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .22em; }
+  select { padding-inline: 8px 4px; border: 1px solid var(--control-border); background: var(--paper); border-radius: 2px; }
+  [data-zoom-in], [data-zoom-out] { font-size: 1.36rem; }
+  [data-fit-width] { margin-left: 4px; }
+  output { min-width: 5ch; text-align: center; }
+  .cv-preview :is(select, button, .scroll):focus-visible { outline: 2px solid var(--olive); outline-offset: -2px; }
+  .shell {
+    position: relative;
+    height: 68vh;
+    height: min(100dvh - 190px, clamp(630px, 100dvh - 320px, 1050px));
+  }
+  .scroll { position: absolute; inset: 0; overflow: auto; background: var(--limestone); color-scheme: light; }
+  .pdfViewer { padding: 12px 0; }
+  /* PDF.js measures the canvas and text layer without the page's transparent border. */
+  .cv-preview :global(.pdfViewer .page) { box-sizing: content-box; margin-bottom: 12px; }
+  @media (max-width: 1100px) {
+    .controls { padding-inline: 6px; gap: 0 4px; font-size: .94rem; }
+    label { margin-inline: 4px; }
+  }
+</style>
