@@ -1,13 +1,16 @@
+const study = (id: string, label: string) => ({ id, label, kind: "Study", href: `/research/${id}/` } as const);
+const book = (id: string, label: string) => ({ id, label, kind: "Book", href: `/books/#${id}` } as const);
+
 const works = {
-  noBlankCheck: { kind: "Book", label: "No Blank Check", href: "/books/#no-blank-check" },
-  particularistic: { kind: "Book", label: "The Particularistic President", href: "/books/#particularistic-president" },
-  rain: { kind: "Study", label: "Make It Rain?", href: "/research/rain/" },
-  recounts: { kind: "Study", label: "Recounts in New Hampshire", href: "/research/recounts/" },
-  crime: { kind: "Study", label: "Crime and presidential accountability", href: "/research/crime/" },
-  economy: { kind: "Study", label: "How partisans judge the economy", href: "/research/partisanship-economic-assessments/" },
-  geography: { kind: "Study", label: "The urban-rural divide", href: "/research/urban-rural-gulf/" },
-  grants: { kind: "Study", label: "How presidents distribute federal grants", href: "/research/presidential-particularism-divide-dollar/" },
-  appearances: { kind: "Study", label: "Campaign visits in 2008", href: "/research/appearances/" }
+  noBlankCheck: book("no-blank-check", "No Blank Check"),
+  particularistic: book("particularistic-president", "The Particularistic President"),
+  rain: study("rain", "Make It Rain?"),
+  recounts: study("recounts", "Recounts in New Hampshire"),
+  crime: study("crime", "Crime and presidential accountability"),
+  economy: study("partisanship-economic-assessments", "How partisans judge the economy"),
+  geography: study("urban-rural-gulf", "The urban-rural divide"),
+  grants: study("presidential-particularism-divide-dollar", "How presidents distribute federal grants"),
+  appearances: study("appearances", "Campaign visits in 2008")
 } as const;
 
 export interface MediaStory {
@@ -19,6 +22,8 @@ export interface MediaStory {
   audio?: string;
   format?: "Book review" | "Interview" | "Podcast";
   work?: typeof works[keyof typeof works];
+  // Further matches for publication pages. Only the featured work is linked in the media archive.
+  relatedIds?: readonly string[];
   feature?: {
     id: "presidency" | "hurricane" | "pantries";
     question: string;
@@ -133,6 +138,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Climate disasters do not automatically lead to greater care for the world",
     outlet: "Le Monde",
     date: "2026-08-01",
+    relatedIds: ["political-disaster"],
     url: "https://www.lemonde.fr/en/opinion/article/2026/08/01/climate-disasters-do-not-automatically-lead-to-greater-care-for-the-world_6756060_23.html"
   },
   {
@@ -152,18 +158,21 @@ export const coverage: readonly MediaStory[] = [
     title: "Swing-State Politics Is Rotting Our Brains and Harming Democracy",
     outlet: "Slate",
     date: "2024-10-14",
+    relatedIds: ["presidential-particularism-divide-dollar", "prespart", "particularistic-president"],
     url: "https://slate.com/news-and-politics/2024/10/us-presidential-election-swing-state-politics-harming-democracy.html"
   },
   {
     title: "Trump seeks to boost presidential bid in Hurricane Helene’s wake, analysts say",
     outlet: "Reuters",
     date: "2024-10-01",
+    relatedIds: ["rain"],
     url: "https://www.reuters.com/world/us/wake-hurricane-trump-seeks-boost-his-presidential-bid-2024-10-01/"
   },
   {
     title: "Good to Know: What is sociotropic voting in politics?",
     outlet: "Good Authority",
     date: "2024-08-13",
+    relatedIds: ["partisanship-economic-assessments"],
     url: "https://goodauthority.org/news/good-to-know-what-is-sociotropic-voting-politics/"
   },
   {
@@ -191,6 +200,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Was crime as bad as it was portrayed ahead of the midterm elections?",
     outlet: "ABC News",
     date: "2022-11-18",
+    relatedIds: ["crime"],
     format: "Interview",
     url: "https://abcnews.go.com/Politics/crime-bad-portrayed-ahead-midterm-elections/story?id=93283079"
   },
@@ -206,6 +216,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Biden Surveys Hurricane Damage in Florida Amid Tension With Governor",
     outlet: "Voice of America",
     date: "2022-10-05",
+    relatedIds: ["rain"],
     format: "Interview",
     url: "https://www.voanews.com/a/biden-to-survey-hurricane-ian-damage-in-florida/6776635.html"
   },
@@ -241,6 +252,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Devastating Tornadoes Give Biden One Last Chance to Bridge Red-Blue Rift",
     outlet: "The Daily Beast",
     date: "2021-12-14",
+    relatedIds: ["rain"],
     url: "https://www.thedailybeast.com/devastating-tornadoes-give-biden-one-last-chance-to-bridge-red-blue-rift"
   },
   {
@@ -281,12 +293,14 @@ export const coverage: readonly MediaStory[] = [
     title: "Republicans Are Learning to Love Unconstrained Executive Power",
     outlet: "Reason",
     date: "2019-12-05",
+    relatedIds: ["prespower"],
     url: "https://reason.com/2019/12/05/republicans-are-learning-to-love-unconstrained-executive-power-and-so-are-democrats/"
   },
   {
     title: "Trump’s Tool Kit Does Not Include the Constitution",
     outlet: "New York Times",
     date: "2018-02-08",
+    relatedIds: ["unilateral-powers-public-opinion"],
     url: "https://www.nytimes.com/2018/02/08/opinion/trump-democracy-midterm-elections.html"
   },
   {
@@ -299,6 +313,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Disaster Politics Can Get In The Way Of Disaster Preparedness",
     outlet: "FiveThirtyEight",
     date: "2017-08-31",
+    relatedIds: ["rain"],
     url: "https://web.archive.org/web/20240613024505/https://fivethirtyeight.com/features/disaster-politics-can-get-in-the-way-of-disaster-preparedness/"
   },
   {
@@ -320,12 +335,14 @@ export const coverage: readonly MediaStory[] = [
     title: "When Disease Becomes Political: The Likely Electoral Fallout From Ebola",
     outlet: "Pacific Standard",
     date: "2014-10-20",
+    relatedIds: ["rain"],
     url: "https://psmag.com/news/disease-becomes-political-likely-electoral-fallout-ebola-92681/"
   },
   {
     title: "In Emergencies, Politicians Are Expected To Master Disaster",
     outlet: "NPR",
     date: "2013-09-17",
+    relatedIds: ["rain"],
     format: "Interview",
     url: "https://www.wunc.org/2013-09-17/in-emergencies-politicians-are-expected-to-master-disaster"
   },
@@ -340,6 +357,7 @@ export const coverage: readonly MediaStory[] = [
     title: "Disastrous storms can have impact on race for president",
     outlet: "Pittsburgh Post-Gazette",
     date: "2012-10-30",
+    relatedIds: ["rain"],
     format: "Interview",
     url: "https://web.archive.org/web/20121102055032/http://www.post-gazette.com:80/stories/news/us/disastrous-storms-can-have-impact-on-race-for-president-659820/"
   },
@@ -355,6 +373,7 @@ export const coverage: readonly MediaStory[] = [
     title: "How Hurricane Sandy Could Matter on Election Day",
     outlet: "The Monkey Cage",
     date: "2012-10-28",
+    relatedIds: ["rain"],
     url: "https://goodauthority.org/news/how-hurricane-sandy-could-matter-on-election-day/"
   },
   {
@@ -369,9 +388,16 @@ export const coverage: readonly MediaStory[] = [
     title: "The Politics of Disaster",
     outlet: "Harvard Magazine",
     date: "2004-03-01",
+    relatedIds: ["political-disaster"],
     url: "https://www.harvardmagazine.com/2004/03/the-politics-of-disaster-html"
   }
 ];
+
+export function coverageForPublication(id: string) {
+  return coverage
+    .filter((story) => story.work?.id === id || story.relatedIds?.includes(id))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}
 
 export function byYear(stories: readonly MediaStory[]) {
   const years = new Map<string, MediaStory[]>();

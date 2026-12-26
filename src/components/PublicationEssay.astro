@@ -3,6 +3,8 @@ import { publicationTopics, researchTopicPath, topicForSlug } from "@data/resear
 import { publicationEssays } from "@data/publication-essays";
 import type { PublicationVisual } from "@data/publication-visuals";
 import ResearchVisual from "./PublicationVisual.astro";
+import CoverageLinks from "./CoverageLinks.astro";
+import { coverageForPublication } from "@data/media";
 import { getPublicationMetadata, type Publication, type PublicationMetadata } from "../utils/publication-records";
 import { publicationArchiveLinks, publicationLinks } from "../utils/publication-citations";
 import { publicationSummary } from "../utils/publications";
@@ -26,6 +28,8 @@ const byline = new Intl.ListFormat("en", { type: "conjunction" }).format(
   authors.map((author) => author.replaceAll(" ", "\u00a0"))
 );
 const essay = publicationEssays[publication.id];
+const coverage = coverageForPublication(publication.id);
+const visibleStories = 3;
 const lead = essay?.lead ?? metadata?.plain_english_summary ?? publicationSummary(publication.data, metadata);
 const topics = publicationTopics(publication).map((slug) => topicForSlug(slug)!);
 const sharedTopic = topics.find((topic) => related.every((entry) => publicationTopics(entry).includes(topic.slug)));
@@ -160,6 +164,22 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
     </section>
   )}
 
+  {coverage.length > 0 && (
+    <section id="in-the-media" aria-labelledby="media-heading">
+      <div class="media-heading">
+        <h2 id="media-heading">In the media</h2>
+        <a href="/news/#research-media">All coverage <span aria-hidden="true">→</span></a>
+      </div>
+      <CoverageLinks stories={coverage.slice(0, visibleStories)} />
+      {coverage.length > visibleStories && (
+        <details class="supplement more-stories">
+          <summary>{coverage.length - visibleStories} more {coverage.length === visibleStories + 1 ? "story" : "stories"}</summary>
+          <CoverageLinks stories={coverage.slice(visibleStories)} />
+        </details>
+      )}
+    </section>
+  )}
+
   <section id="citation" tabindex="-1" aria-labelledby="citation-heading">
     <h2 id="citation-heading">Cite this research</h2>
     <p>{citation}</p>
@@ -277,7 +297,12 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
   }
 
   section { margin-top: 32px; }
-  #citation, .related, .book { border-top: 1px solid var(--rule); padding-top: 28px; }
+  #citation, .related, .book, #in-the-media { border-top: 1px solid var(--rule); padding-top: 28px; }
+  .media-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 14px; }
+  .media-heading a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; font: 1rem/1.3 var(--font-sans); color: var(--olive-dark); }
+  .media-heading a:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
+  .supplement.more-stories { margin: 0; border-top: 1px solid var(--rule); }
+  #in-the-media + #citation { margin-top: 16px; }
   .book { display: grid; grid-template-columns: 30% 1fr; gap: 24px; }
   .cover img { width: 100%; height: auto; }
   .note, .version { margin-top: 12px; }
@@ -311,7 +336,7 @@ const hasMethods = (data.length > 0 || methods.length > 0 || !!editorial?.design
     .lead { margin-top: 16px; }
     .resources { margin-top: 16px; }
     section { margin-top: 26px; }
-    #citation, .related, .book { padding-top: 22px; }
+    #citation, .related, .book, #in-the-media { padding-top: 22px; }
     .related-grid { grid-template-columns: 1fr; }
     .resources, .copy-actions { font-size: .9375rem; }
     .resources .read-pdf { padding-inline: 12px; }

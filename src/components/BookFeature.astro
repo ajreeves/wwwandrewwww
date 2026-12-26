@@ -1,6 +1,8 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import type { BookDetails } from "@data/book-details";
+import { coverageForPublication } from "@data/media";
+import CoverageLinks from "./CoverageLinks.astro";
 import { publicationCitation } from "../utils/publication-citations";
 
 interface Props {
@@ -12,6 +14,7 @@ interface Props {
 
 const { book } = Astro.props;
 const { id, details, publication } = book;
+const coverage = coverageForPublication(id);
 const { cover, title, subtitle, publisher, year, url } = book.data;
 const { authors, citation } = publication.data;
 const doi = details.publicationInfo.find((field) => field.label === "DOI")?.value;
@@ -60,6 +63,12 @@ const byline = new Intl.ListFormat("en").format(authors.map((name) => name.repla
       </div>
     </details>
   </div>
+  {coverage.length > 0 && (
+    <section id={`${id}-media`} aria-labelledby={`${id}-media-title`}>
+      <h3 id={`${id}-media-title`}>In the media<span class="sr-only"> for {title}</span></h3>
+      <CoverageLinks stories={coverage} />
+    </section>
+  )}
 </article>
 
 <script>
@@ -70,12 +79,26 @@ const byline = new Intl.ListFormat("en").format(authors.map((name) => name.repla
   article {
     display: grid;
     grid-template-rows: subgrid;
-    grid-row: span 3;
+    grid-row: span 4;
     row-gap: 18px;
     min-width: 0;
   }
   article:target h2 { text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: .18em; text-decoration-thickness: 1px; }
   p { margin: 0; }
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 0;
+    font: 400 1.55rem/1.2 var(--font-display);
+    letter-spacing: -.012em;
+  }
+  h3::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  @media (min-width: 901px) {
+    /* Align the story dividers when a headline wraps in one of the two columns. */
+    section { display: grid; grid-template-rows: auto 1fr; }
+    section :global(.coverage-links) { display: flex; flex-direction: column; justify-content: space-between; }
+  }
   .identity { display: grid; grid-template-columns: 29% 1fr; align-items: center; gap: clamp(18px, 2vw, 32px); }
   img { display: block; width: 100%; height: auto; box-shadow: 3px 5px 9px #352d2229; }
   h2 {
