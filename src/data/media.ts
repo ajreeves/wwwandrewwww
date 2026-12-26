@@ -50,6 +50,7 @@ export const commentary: readonly MediaStory[] = [
     title: "Trump treats laws as obstacles, not limits − and the only real check on his rule-breaking can come from political pressure",
     outlet: "The Conversation",
     date: "2025-05-21",
+    relatedIds: ["no-blank-check", "unilateral-powers-public-opinion", "public-cost-unilateral-action"],
     feature: {
       id: "presidency",
       question: "What keeps presidential power in check?",
@@ -63,60 +64,70 @@ export const commentary: readonly MediaStory[] = [
     title: "Biden and Trump will talk big at the debate, but how much could either really do?",
     outlet: "Los Angeles Times",
     date: "2024-06-25",
+    relatedIds: ["no-blank-check", "particularistic-president", "ecologies-of-unease", "local-unemployment", "spending", "rain"],
     url: "https://www.latimes.com/opinion/story/2024-06-25/biden-trump-debate-presidential-campaign"
   },
   {
     title: "Biden’s Supreme Court commission probably won’t sway public opinion",
     outlet: "The Conversation",
     date: "2021-06-16",
+    relatedIds: ["commissions"],
     url: "https://theconversation.com/bidens-supreme-court-commission-probably-wont-sway-public-opinion-159658"
   },
   {
     title: "This pandemic is a test for leaders. Voters do the grading",
     outlet: "St. Louis Post-Dispatch",
     date: "2020-04-02",
+    relatedIds: ["crisis", "rain"],
     url: "https://www.stltoday.com/opinion/columnists/andrew-reeves-this-pandemic-is-a-test-for-leaders-voters-do-the-grading/article_80a024d0-8128-5d4a-809a-122d594e517a.html"
   },
   {
     title: "If Trump took responsibility for coronavirus missteps, it might actually help him",
     outlet: "Washington Post",
     date: "2020-03-26",
+    relatedIds: ["pass-the-buck", "crisis"],
     url: "https://www.washingtonpost.com/politics/2020/03/26/if-trump-took-responsibility-coronavirus-missteps-it-might-actually-help-him/"
   },
   {
     title: "Distance and Density, Not Just Demographics, Affect Urban-Rural Vote",
     outlet: "Daily Yonder",
     date: "2020-02-24",
+    relatedIds: ["urban-rural-gulf"],
     url: "https://www.dailyyonder.com/distance-and-density-not-just-demographics-affect-urban-rural-vote/2020/02/24/"
   },
   {
     title: "Donald Trump’s lukewarm response to Puerto Rico was pretty predictable. Here’s why",
     outlet: "Washington Post",
     date: "2017-10-02",
+    relatedIds: ["particularistic-president", "prespart", "political-disaster", "rain", "presidential-particularism-divide-dollar"],
     url: "https://www.washingtonpost.com/news/monkey-cage/wp/2017/10/02/puerto-rican-residents-dont-vote-for-president-or-congress-could-that-affect-trumps-response-to-hurricane-maria/"
   },
   {
     title: "Presidents create political inequality by allocating Federal dollars to electorally useful constituencies across the country",
     outlet: "LSE USAPP",
     date: "2015-04-06",
+    relatedIds: ["presidential-particularism-divide-dollar", "particularistic-president"],
     url: "https://blogs.lse.ac.uk/usappblog/2015/04/06/presidents-create-political-inequality-by-allocating-federal-dollars-to-electorally-useful-constituencies-across-the-country/"
   },
   {
     title: "How Disasters Change Elections",
     outlet: "Reuters",
     date: "2012-11-05",
+    relatedIds: ["rain"],
     url: "/papers/disasters-reuters.pdf"
   },
   {
     title: "Florida Disaster Aid Can Help Bush",
     outlet: "Los Angeles Times",
     date: "2004-10-03",
+    relatedIds: ["political-disaster"],
     url: "/papers/disasters-latimes1.pdf"
   },
   {
     title: "Plucking Votes From Disasters",
     outlet: "Los Angeles Times",
     date: "2004-05-12",
+    relatedIds: ["political-disaster"],
     url: "/papers/disasters-latimes2.pdf"
   }
 ];
@@ -393,10 +404,18 @@ export const coverage: readonly MediaStory[] = [
   }
 ];
 
-export function coverageForPublication(id: string) {
-  return coverage
+function storiesForPublication(stories: readonly MediaStory[], id: string) {
+  return stories
     .filter((story) => story.work?.id === id || story.relatedIds?.includes(id))
     .sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function commentaryForPublication(id: string) {
+  return storiesForPublication(commentary, id);
+}
+
+export function coverageForPublication(id: string) {
+  return storiesForPublication(coverage, id);
 }
 
 export function byYear(stories: readonly MediaStory[]) {

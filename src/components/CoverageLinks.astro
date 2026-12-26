@@ -20,7 +20,7 @@ const { stories } = Astro.props;
             {story.url.startsWith("https://web.archive.org/") && <span>Archived</span>}
           </span>
           <span class="headline">{story.title}</span>
-          <span class="arrow" aria-hidden="true">↗</span>
+          <span class="arrow" aria-hidden="true">{format === "PDF" ? "↓" : "↗"}</span>
         </a>
       </li>
     );
