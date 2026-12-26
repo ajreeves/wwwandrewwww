@@ -54,6 +54,12 @@ export const commentary: readonly MediaStory[] = [
     url: "https://www.stltoday.com/opinion/columnists/andrew-reeves-this-pandemic-is-a-test-for-leaders-voters-do-the-grading/article_80a024d0-8128-5d4a-809a-122d594e517a.html"
   },
   {
+    title: "If Trump took responsibility for coronavirus missteps, it might actually help him",
+    outlet: "Washington Post",
+    date: "2020-03-26",
+    url: "https://www.washingtonpost.com/politics/2020/03/26/if-trump-took-responsibility-coronavirus-missteps-it-might-actually-help-him/"
+  },
+  {
     title: "Distance and Density, Not Just Demographics, Affect Urban-Rural Vote",
     outlet: "Daily Yonder",
     date: "2020-02-24",
@@ -64,6 +70,12 @@ export const commentary: readonly MediaStory[] = [
     outlet: "Washington Post",
     date: "2017-10-02",
     url: "https://www.washingtonpost.com/news/monkey-cage/wp/2017/10/02/puerto-rican-residents-dont-vote-for-president-or-congress-could-that-affect-trumps-response-to-hurricane-maria/"
+  },
+  {
+    title: "Presidents create political inequality by allocating Federal dollars to electorally useful constituencies across the country",
+    outlet: "LSE USAPP",
+    date: "2015-04-06",
+    url: "https://blogs.lse.ac.uk/usappblog/2015/04/06/presidents-create-political-inequality-by-allocating-federal-dollars-to-electorally-useful-constituencies-across-the-country/"
   },
   {
     title: "How Disasters Change Elections",
@@ -86,6 +98,18 @@ export const commentary: readonly MediaStory[] = [
 ];
 
 export const coverage: readonly MediaStory[] = [
+  {
+    title: "Democrats, don’t fear the veto",
+    outlet: "The Hill",
+    date: "2026-11-24",
+    url: "https://thehill.com/opinion/congress-blog/politics/6238065-democrats-trump-veto-strategy/"
+  },
+  {
+    title: "Expanded Frick Initiatives move civic research into practice",
+    outlet: "WashU Source",
+    date: "2026-08-31",
+    url: "https://source.washu.edu/2026/08/expanded-frick-initiatives-move-civic-research-into-practice/"
+  },
   {
     title: "Climate disasters do not automatically lead to greater care for the world",
     outlet: "Le Monde",
@@ -130,10 +154,28 @@ export const coverage: readonly MediaStory[] = [
     url: "https://www.columbiatribune.com/story/news/politics/2024/02/18/columbia-political-social-climate-heavily-influenced-university-of-missouri/72588606007/"
   },
   {
+    title: "Activists for hand-counting ballots don’t acknowledge drawbacks: More mistakes, time, and money",
+    outlet: "Votebeat",
+    date: "2023-11-17",
+    url: "https://www.votebeat.org/2026/02/24/activists-for-hand-counting-ballots-dont-acknowledge-drawbacks-more-mistakes-time-and-money/"
+  },
+  {
     title: "Checking the American Presidency",
     outlet: "Law & Liberty",
     date: "2023-01-24",
     url: "https://lawliberty.org/book-review/checking-the-american-presidency/"
+  },
+  {
+    title: "Was crime as bad as it was portrayed ahead of the midterm elections?",
+    outlet: "ABC News",
+    date: "2022-11-18",
+    url: "https://abcnews.go.com/Politics/crime-bad-portrayed-ahead-midterm-elections/story?id=93283079"
+  },
+  {
+    title: "When presidential power meets public opinion",
+    outlet: "WashU Arts & Sciences",
+    date: "2022-10-05",
+    url: "https://artsci.washu.edu/ampersand/when-presidential-power-meets-public-opinion"
   },
   {
     title: "How local and national leaders are tested by major natural disasters",
@@ -156,6 +198,12 @@ export const coverage: readonly MediaStory[] = [
     url: "https://www.voanews.com/a/biden-to-survey-hurricane-ian-damage-in-florida/6776635.html"
   },
   {
+    title: "For Republican governors, all economic success is local",
+    outlet: "Associated Press",
+    date: "2022-08-20",
+    url: "https://apnews.com/article/biden-inflation-covid-health-greg-abbott-9a3cba6cd4bf72f2c86fdd539b120bf6"
+  },
+  {
     title: "Perception matters: How fear about crime impacts presidential approval",
     outlet: "WashU Source",
     date: "2022-04",
@@ -166,6 +214,12 @@ export const coverage: readonly MediaStory[] = [
     outlet: "The Daily Beast",
     date: "2021-12",
     url: "https://www.thedailybeast.com/devastating-tornadoes-give-biden-one-last-chance-to-bridge-red-blue-rift"
+  },
+  {
+    title: "White House and HHS Employees Aren’t ‘Exempt’ from Vaccine Mandate",
+    outlet: "FactCheck.org",
+    date: "2021-10-07",
+    url: "https://www.factcheck.org/2021/10/scicheck-white-house-and-hhs-employees-arent-exempt-from-vaccine-mandate/"
   },
   {
     title: "Partisanship, the economy, and presidential accountability",
@@ -204,6 +258,12 @@ export const coverage: readonly MediaStory[] = [
     url: "https://web.archive.org/web/20240613024505/https://fivethirtyeight.com/features/disaster-politics-can-get-in-the-way-of-disaster-preparedness/"
   },
   {
+    title: "In Emergencies, Politicians Are Expected To Master Disaster",
+    outlet: "NPR",
+    date: "2013-09-17",
+    url: "https://www.wunc.org/2013-09-17/in-emergencies-politicians-are-expected-to-master-disaster"
+  },
+  {
     title: "Do presidents really reward the states that voted them into office?",
     outlet: "Washington Post",
     date: "2013-08",
@@ -214,6 +274,12 @@ export const coverage: readonly MediaStory[] = [
     outlet: "The Monkey Cage",
     date: "2012-10",
     url: "https://goodauthority.org/news/how-hurricane-sandy-could-matter-on-election-day/"
+  },
+  {
+    title: "The Politics of Disaster",
+    outlet: "Harvard Magazine",
+    date: "2004-03-01",
+    url: "https://www.harvardmagazine.com/2004/03/the-politics-of-disaster-html"
   }
 ];
 
