@@ -246,6 +246,18 @@ export const coverage: readonly MediaStory[] = [
     url: "https://source.washu.edu/2020/02/the-divide-between-us-urban-rural-political-differences-rooted-in-geography/"
   },
   {
+    title: "Republicans Are Learning to Love Unconstrained Executive Power",
+    outlet: "Reason",
+    date: "2019-12-05",
+    url: "https://reason.com/2019/12/05/republicans-are-learning-to-love-unconstrained-executive-power-and-so-are-democrats/"
+  },
+  {
+    title: "Trump’s Tool Kit Does Not Include the Constitution",
+    outlet: "New York Times",
+    date: "2018-02-08",
+    url: "https://www.nytimes.com/2018/02/08/opinion/trump-democracy-midterm-elections.html"
+  },
+  {
     title: "Counties that voted for the president get more in disaster relief",
     outlet: "The Economist",
     date: "2017-10",
@@ -256,6 +268,24 @@ export const coverage: readonly MediaStory[] = [
     outlet: "FiveThirtyEight",
     date: "2017-08-31",
     url: "https://web.archive.org/web/20240613024505/https://fivethirtyeight.com/features/disaster-politics-can-get-in-the-way-of-disaster-preparedness/"
+  },
+  {
+    title: "The Wisconsin recount may have a surprise in store after all",
+    outlet: "Washington Post",
+    date: "2016-12-05",
+    url: "https://www.washingtonpost.com/news/monkey-cage/wp/2016/12/05/the-wisconsin-recount-may-have-a-surprise-in-store-after-all/"
+  },
+  {
+    title: "The Particularistic President",
+    outlet: "New Books Network",
+    date: "2015-10-05",
+    url: "https://newbooksnetwork.com/douglas-l-kriner-and-andrew-reeves-the-particularistic-president-executive-branch-politics-and-political-inequality-cambridge-up-2015"
+  },
+  {
+    title: "When Disease Becomes Political: The Likely Electoral Fallout From Ebola",
+    outlet: "Pacific Standard",
+    date: "2014-10-20",
+    url: "https://psmag.com/news/disease-becomes-political-likely-electoral-fallout-ebola-92681/"
   },
   {
     title: "In Emergencies, Politicians Are Expected To Master Disaster",
@@ -270,10 +300,28 @@ export const coverage: readonly MediaStory[] = [
     url: "https://www.washingtonpost.com/blogs/wonkblog/wp/2013/08/29/do-presidents-really-reward-the-states-that-voted-them-into-office/"
   },
   {
+    title: "Disastrous storms can have impact on race for president",
+    outlet: "Pittsburgh Post-Gazette",
+    date: "2012-10-30",
+    url: "https://web.archive.org/web/20121102055032/http://www.post-gazette.com:80/stories/news/us/disastrous-storms-can-have-impact-on-race-for-president-659820/"
+  },
+  {
+    title: "How Hurricane Sandy Could Swing the Election",
+    outlet: "Mother Jones",
+    date: "2012-10-29",
+    url: "https://www.motherjones.com/politics/2012/10/hurricane-sandy-2012-election-obama-romney/"
+  },
+  {
     title: "How Hurricane Sandy Could Matter on Election Day",
     outlet: "The Monkey Cage",
     date: "2012-10",
     url: "https://goodauthority.org/news/how-hurricane-sandy-could-matter-on-election-day/"
+  },
+  {
+    title: "GOP Taking Cues from Obama for 2012 White House Campaign",
+    outlet: "U.S. News & World Report",
+    date: "2011-05-10",
+    url: "https://web.archive.org/web/20110513030726/http://www.usnews.com/news/blogs/washington-whispers/2011/05/10/gop-taking-cues-from-obama-for-2012-white-house-campaign"
   },
   {
     title: "The Politics of Disaster",
