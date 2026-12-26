@@ -129,6 +129,19 @@ test("media archives retain all stories in descending date order without inventi
   assert.equal(mediaDate("2024-08-13"), "Aug 13, 2024");
 });
 
+test("media search includes formats and related work without duplicating the story", () => {
+  const entries = mediaSearchEntries([]);
+  const find = query => rankedMatches(entries, queryWords(query));
+  const podcast = find("particularistic president podcast")[0];
+  assert.equal(podcast.source, "New Books Network");
+  assert.equal(podcast.format, "Podcast");
+  assert.equal(find("no blank check book review")[0].source, "Law & Liberty");
+  assert.equal(find("mother jones interview")[0].date, "Oct 29, 2012");
+  const recount = find("wisconsin new hampshire recounts");
+  assert.equal(recount.length, 1);
+  assert.equal(recount[0].source, "Washington Post");
+});
+
 test("featured media can be found by subject, including essays also indexed as writing", () => {
   const essay = commentary.find(({ feature }) => feature?.id === "presidency");
   const entries = mediaSearchEntries([{ title: essay.title, url: essay.url, searchText: "presidency" }]);

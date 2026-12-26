@@ -2,7 +2,7 @@ import { doctoralStudents, undergraduateHonorsTheses } from "../data/doctoralStu
 import { courses, courseArchive } from "../data/teaching.ts";
 import { academicAppointment } from "../data/academic-appointment.ts";
 import { cv } from "../data/cv.ts";
-import { commentary, coverage, mediaDate } from "../data/media.ts";
+import { commentary, coverage, mediaDate, mediaFormat } from "../data/media.ts";
 import { researchTopics, researchTopicPath } from "../data/research-topics.ts";
 import type { CollectionEntry } from "astro:content";
 import { normalizeTitle, publicationSummary, yearRank } from "./publications.ts";
@@ -88,10 +88,10 @@ export function mediaSearchEntries(writing: SiteSearchEntry[]) {
       const source = [story.outlet, mediaDate(story.date)].join(" · ");
       const details = {
         type, source: story.outlet, date: mediaDate(story.date),
-        format: story.audio ? `Audio · ${story.audio}` : story.url.endsWith(".pdf") ? "PDF" : undefined
+        format: mediaFormat(story)
       };
       const keywords = [story.feature?.question, story.feature?.summary, story.feature?.related,
-        story.audio && "audio", story.url.endsWith(".pdf") && "pdf"].filter(Boolean).join(" ");
+        details.format, story.work?.label].filter(Boolean).join(" ");
       if (index !== -1) {
         const existing = items[index];
         items[index] = { ...existing, ...details, searchText: [existing.searchText, type, source, keywords].join(" ").toLowerCase() };

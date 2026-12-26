@@ -1,3 +1,15 @@
+const works = {
+  noBlankCheck: { kind: "Book", label: "No Blank Check", href: "/books/#no-blank-check" },
+  particularistic: { kind: "Book", label: "The Particularistic President", href: "/books/#particularistic-president" },
+  rain: { kind: "Study", label: "Make It Rain?", href: "/research/rain/" },
+  recounts: { kind: "Study", label: "Recounts in New Hampshire", href: "/research/recounts/" },
+  crime: { kind: "Study", label: "Crime and presidential accountability", href: "/research/crime/" },
+  economy: { kind: "Study", label: "How partisans judge the economy", href: "/research/partisanship-economic-assessments/" },
+  geography: { kind: "Study", label: "The urban-rural divide", href: "/research/urban-rural-gulf/" },
+  grants: { kind: "Study", label: "How presidents distribute federal grants", href: "/research/presidential-particularism-divide-dollar/" },
+  appearances: { kind: "Study", label: "Campaign visits in 2008", href: "/research/appearances/" }
+} as const;
+
 export interface MediaStory {
   title: string;
   outlet: string;
@@ -5,6 +17,8 @@ export interface MediaStory {
   date: string;
   url: string;
   audio?: string;
+  format?: "Book review" | "Interview" | "Podcast";
+  work?: typeof works[keyof typeof works];
   feature?: {
     id: "presidency" | "hurricane" | "pantries";
     question: string;
@@ -12,6 +26,11 @@ export interface MediaStory {
     related: string;
     href: string;
   };
+}
+
+export function mediaFormat({ audio, url, format }: MediaStory) {
+  if (audio) return `Audio · ${audio}`;
+  return url.endsWith(".pdf") ? "PDF" : format;
 }
 
 export function mediaDate(date: string, showYear = true) {
@@ -30,8 +49,8 @@ export const commentary: readonly MediaStory[] = [
       id: "presidency",
       question: "What keeps presidential power in check?",
       summary: "Reeves argues that presidents have more reason to obey a court ruling when defying it costs them political support.",
-      related: "No Blank Check",
-      href: "/books/#no-blank-check"
+      related: works.noBlankCheck.label,
+      href: works.noBlankCheck.href
     },
     url: "https://theconversation.com/trump-treats-laws-as-obstacles-not-limits-and-the-only-real-check-on-his-rule-breaking-can-come-from-political-pressure-255834"
   },
@@ -122,8 +141,8 @@ export const coverage: readonly MediaStory[] = [
     date: "2026-06-18",
     feature: {
       id: "pantries",
-      question: "Where are food pantries hardest to reach?",
-      summary: "Reeves and Matt Gabel built a tool to map elections. A St. Louis food pantry helped adapt it to find gaps in service.",
+      question: "Where are food pantry needs going unmet?",
+      summary: "Reeves and Matt Gabel adapted an election mapping tool with a St. Louis food pantry to find gaps in food assistance.",
       related: "View pantry map",
       href: "https://foodpantrydeserts.org/map"
     },
@@ -132,13 +151,13 @@ export const coverage: readonly MediaStory[] = [
   {
     title: "Swing-State Politics Is Rotting Our Brains and Harming Democracy",
     outlet: "Slate",
-    date: "2024-10",
+    date: "2024-10-14",
     url: "https://slate.com/news-and-politics/2024/10/us-presidential-election-swing-state-politics-harming-democracy.html"
   },
   {
     title: "Trump seeks to boost presidential bid in Hurricane Helene’s wake, analysts say",
     outlet: "Reuters",
-    date: "2024-10",
+    date: "2024-10-01",
     url: "https://www.reuters.com/world/us/wake-hurricane-trump-seeks-boost-his-presidential-bid-2024-10-01/"
   },
   {
@@ -157,45 +176,53 @@ export const coverage: readonly MediaStory[] = [
     title: "Activists for hand-counting ballots don’t acknowledge drawbacks: More mistakes, time, and money",
     outlet: "Votebeat",
     date: "2023-11-17",
+    work: works.recounts,
     url: "https://www.votebeat.org/2026/02/24/activists-for-hand-counting-ballots-dont-acknowledge-drawbacks-more-mistakes-time-and-money/"
   },
   {
     title: "Checking the American Presidency",
     outlet: "Law & Liberty",
     date: "2023-01-24",
+    format: "Book review",
+    work: works.noBlankCheck,
     url: "https://lawliberty.org/book-review/checking-the-american-presidency/"
   },
   {
     title: "Was crime as bad as it was portrayed ahead of the midterm elections?",
     outlet: "ABC News",
     date: "2022-11-18",
+    format: "Interview",
     url: "https://abcnews.go.com/Politics/crime-bad-portrayed-ahead-midterm-elections/story?id=93283079"
   },
   {
     title: "When presidential power meets public opinion",
     outlet: "WashU Arts & Sciences",
     date: "2022-10-05",
+    format: "Interview",
+    work: works.noBlankCheck,
     url: "https://artsci.washu.edu/ampersand/when-presidential-power-meets-public-opinion"
+  },
+  {
+    title: "Biden Surveys Hurricane Damage in Florida Amid Tension With Governor",
+    outlet: "Voice of America",
+    date: "2022-10-05",
+    format: "Interview",
+    url: "https://www.voanews.com/a/biden-to-survey-hurricane-ian-damage-in-florida/6776635.html"
   },
   {
     title: "How local and national leaders are tested by major natural disasters",
     outlet: "NPR",
     date: "2022-10-01",
+    work: works.rain,
     audio: "3:59",
     feature: {
       id: "hurricane",
       question: "How does a hurricane test a governor?",
       summary: "After Hurricane Ian, Reeves told NPR why a governor’s response can matter most when a storm hits just before an election.",
       related: "Related study",
-      href: "/research/pass-the-buck/"
+      href: works.rain.href
     },
     url: "https://www.npr.org/2022/10/01/1126239235/politics-natural-disasters-desantis-hurricane-ian"
-  },
-  {
-    title: "Biden Surveys Hurricane Damage in Florida Amid Tension With Governor",
-    outlet: "Voice of America",
-    date: "2022-10",
-    url: "https://www.voanews.com/a/biden-to-survey-hurricane-ian-damage-in-florida/6776635.html"
   },
   {
     title: "For Republican governors, all economic success is local",
@@ -206,14 +233,22 @@ export const coverage: readonly MediaStory[] = [
   {
     title: "Perception matters: How fear about crime impacts presidential approval",
     outlet: "WashU Source",
-    date: "2022-04",
+    date: "2022-04-18",
+    work: works.crime,
     url: "https://source.washu.edu/2022/04/perception-matters-how-fear-about-crime-impacts-presidential-approval/"
   },
   {
     title: "Devastating Tornadoes Give Biden One Last Chance to Bridge Red-Blue Rift",
     outlet: "The Daily Beast",
-    date: "2021-12",
+    date: "2021-12-14",
     url: "https://www.thedailybeast.com/devastating-tornadoes-give-biden-one-last-chance-to-bridge-red-blue-rift"
+  },
+  {
+    title: "Partisanship, the economy, and presidential accountability",
+    outlet: "WashU Source",
+    date: "2021-10-21",
+    work: works.economy,
+    url: "https://source.washu.edu/2021/10/partisanship-the-economy-and-presidential-accountability/"
   },
   {
     title: "White House and HHS Employees Aren’t ‘Exempt’ from Vaccine Mandate",
@@ -222,27 +257,24 @@ export const coverage: readonly MediaStory[] = [
     url: "https://www.factcheck.org/2021/10/scicheck-white-house-and-hhs-employees-arent-exempt-from-vaccine-mandate/"
   },
   {
-    title: "Partisanship, the economy, and presidential accountability",
-    outlet: "WashU Source",
-    date: "2021-10",
-    url: "https://source.washu.edu/2021/10/partisanship-the-economy-and-presidential-accountability/"
-  },
-  {
     title: "Texas’s Disaster Is Over. The Fallout Is Just Beginning",
     outlet: "The Atlantic",
-    date: "2021-02",
+    date: "2021-02-24",
+    format: "Interview",
+    work: works.rain,
     url: "https://www.theatlantic.com/politics/archive/2021/02/what-texas-energy-crisis-means-democrats/618127/"
   },
   {
     title: "The Economy is Collapsing. So Are Trump’s Reelection Chances",
     outlet: "The Atlantic",
-    date: "2020-04",
+    date: "2020-04-03",
     url: "https://www.theatlantic.com/ideas/archive/2020/04/most-important-number-trumps-re-election-chances/609376/"
   },
   {
     title: "The divide between us: Urban-rural political differences rooted in geography",
     outlet: "WashU Source",
-    date: "2020-02",
+    date: "2020-02-18",
+    work: works.geography,
     url: "https://source.washu.edu/2020/02/the-divide-between-us-urban-rural-political-differences-rooted-in-geography/"
   },
   {
@@ -260,7 +292,7 @@ export const coverage: readonly MediaStory[] = [
   {
     title: "Counties that voted for the president get more in disaster relief",
     outlet: "The Economist",
-    date: "2017-10",
+    date: "2017-10-19",
     url: "https://www.economist.com/news/united-states/21730430-federal-aid-sent-puerto-rico-fits-longstanding-pattern-counties-voted"
   },
   {
@@ -273,12 +305,15 @@ export const coverage: readonly MediaStory[] = [
     title: "The Wisconsin recount may have a surprise in store after all",
     outlet: "Washington Post",
     date: "2016-12-05",
+    work: works.recounts,
     url: "https://www.washingtonpost.com/news/monkey-cage/wp/2016/12/05/the-wisconsin-recount-may-have-a-surprise-in-store-after-all/"
   },
   {
     title: "The Particularistic President",
     outlet: "New Books Network",
     date: "2015-10-05",
+    format: "Podcast",
+    work: works.particularistic,
     url: "https://newbooksnetwork.com/douglas-l-kriner-and-andrew-reeves-the-particularistic-president-executive-branch-politics-and-political-inequality-cambridge-up-2015"
   },
   {
@@ -291,36 +326,43 @@ export const coverage: readonly MediaStory[] = [
     title: "In Emergencies, Politicians Are Expected To Master Disaster",
     outlet: "NPR",
     date: "2013-09-17",
+    format: "Interview",
     url: "https://www.wunc.org/2013-09-17/in-emergencies-politicians-are-expected-to-master-disaster"
   },
   {
     title: "Do presidents really reward the states that voted them into office?",
     outlet: "Washington Post",
-    date: "2013-08",
-    url: "https://www.washingtonpost.com/blogs/wonkblog/wp/2013/08/29/do-presidents-really-reward-the-states-that-voted-them-into-office/"
+    date: "2013-08-29",
+    work: works.grants,
+    url: "https://www.washingtonpost.com/news/wonk/wp/2013/08/29/do-presidents-really-reward-the-states-that-voted-them-into-office/"
   },
   {
     title: "Disastrous storms can have impact on race for president",
     outlet: "Pittsburgh Post-Gazette",
     date: "2012-10-30",
+    format: "Interview",
     url: "https://web.archive.org/web/20121102055032/http://www.post-gazette.com:80/stories/news/us/disastrous-storms-can-have-impact-on-race-for-president-659820/"
   },
   {
     title: "How Hurricane Sandy Could Swing the Election",
     outlet: "Mother Jones",
     date: "2012-10-29",
+    format: "Interview",
+    work: works.rain,
     url: "https://www.motherjones.com/politics/2012/10/hurricane-sandy-2012-election-obama-romney/"
   },
   {
     title: "How Hurricane Sandy Could Matter on Election Day",
     outlet: "The Monkey Cage",
-    date: "2012-10",
+    date: "2012-10-28",
     url: "https://goodauthority.org/news/how-hurricane-sandy-could-matter-on-election-day/"
   },
   {
     title: "GOP Taking Cues from Obama for 2012 White House Campaign",
     outlet: "U.S. News & World Report",
     date: "2011-05-10",
+    format: "Interview",
+    work: works.appearances,
     url: "https://web.archive.org/web/20110513030726/http://www.usnews.com/news/blogs/washington-whispers/2011/05/10/gop-taking-cues-from-obama-for-2012-white-house-campaign"
   },
   {

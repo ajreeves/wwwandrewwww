@@ -7,10 +7,11 @@ import MediaFeatures from "@components/MediaFeatures.astro";
 import { commentary, coverage } from "@data/media";
 
 const sections = [
-  { id: "essays-op-eds", label: "Essays and op-eds", count: commentary.length },
-  { id: "research-media", label: "Research in the media", count: coverage.length },
-  { id: "featured-panel", label: "Public conversations" }
-];
+  { id: "essays-op-eds", label: "Essays and op-eds", category: "essays", items: commentary,
+    description: "By Andrew Reeves, on his own and with coauthors." },
+  { id: "research-media", label: "Research in the media", category: "coverage", items: coverage,
+    description: "Interviews, reviews and reporting on Reeves’s research." }
+] as const;
 ---
 
 <BaseLayout
@@ -31,10 +32,11 @@ const sections = [
           <a href="/contact/#press-resources">Biography and photo <span aria-hidden="true">→</span></a>
         </div>
       </div>
-      <nav aria-label="On this page">
-        {sections.map(({ id, label, count }) => (
-          <a href={`#${id}`}><span>{label}</span>{count && <b>{count}</b>}<span aria-hidden="true">↓</span></a>
+      <nav aria-label="Browse media">
+        {sections.map(({ id, label, items }) => (
+          <a href={`#${id}`}><span>{label}</span><b>{items.length}</b><span aria-hidden="true">↓</span></a>
         ))}
+        <a href="/talks/"><span>Talks and events</span><span aria-hidden="true">→</span></a>
       </nav>
     </header>
 
@@ -43,27 +45,25 @@ const sections = [
       <MediaFeatures />
     </section>
 
-    <section aria-labelledby="essays-op-eds">
-      <h2 id="essays-op-eds">Essays and op-eds</h2>
-      <MediaList items={commentary} />
-    </section>
-
-    <section aria-labelledby="research-media">
-      <h2 id="research-media">Research in the media</h2>
-      <MediaList items={coverage} />
-    </section>
+    {sections.map(({ id, label, category, items, description }) => (
+      <section aria-labelledby={id}>
+        <h2 id={id} tabindex="-1">{label}</h2>
+        <MediaList {items} {category} {description} />
+      </section>
+    ))}
+    <a class="back" href="#main">Back to top <span aria-hidden="true">↑</span></a>
 
     <section aria-labelledby="featured-panel">
-      <h2 id="featured-panel">Public conversations</h2>
+      <h2 id="featured-panel">Election analyst panel</h2>
       <figure>
         <div class="panel-photo">
           <ResponsiveImage src="/images/editorial/harvard-panel.jpg" alt="Reeves and the three election analysts on stage at Harvard." loading="lazy"
-            sizes="(min-width: 1280px) 1020px, (min-width: 761px) 85vw, 170vw" />
+            sizes="(min-width: 1280px) 1320px, (min-width: 761px) 110vw, 220vw" />
         </div>
         <figcaption>
           <p class="source">Harvard University · <time datetime="2025-09-26">September 26, 2025</time></p>
-          <h3>Election Analyst Panel</h3>
-          <p>Andrew Reeves moderated a discussion with Dave Wasserman, Jacob Rubashkin and Geoffrey Skelley at the 2025 Political Analytics conference.</p>
+          <h3>Political Analytics Conference</h3>
+          <p>Andrew Reeves moderated a discussion with election analysts Dave Wasserman, Jacob Rubashkin and Geoffrey Skelley.</p>
           <div class="resources">
             <a href="https://politicalanalyticsconference.com/session-schedule">Conference program <span aria-hidden="true">↗</span></a>
             <a href="/talks/#featured-recordings">Browse recorded talks <span aria-hidden="true">→</span></a>
@@ -96,9 +96,12 @@ const sections = [
   section:first-of-type { margin-top: clamp(26px, 2.5vw, 36px); }
   h2 { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; font-size: clamp(1.8rem, 2.65vw, 2.25rem); line-height: 1.16; letter-spacing: -.012em; }
   h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  h2[tabindex] { margin-bottom: 4px; }
+  .back { display: flex; width: fit-content; margin: 8px 0 0 auto; }
+  .back + section { margin-top: 12px; }
   figure { display: grid; grid-template-columns: 50% 1fr; align-items: center; gap: clamp(25px, 4vw, 60px); }
   .panel-photo { overflow: hidden; aspect-ratio: 2.05; }
-  .panel-photo :global(img) { width: 170%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 55%; margin-left: -22%; }
+  .panel-photo :global(img) { width: 220%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 55%; margin-left: -28%; }
   h3 { margin-block: 9px 12px; font-size: clamp(1.65rem, 2.4vw, 2rem); }
   .source { font: 1rem/1.35 var(--font-sans); color: var(--muted); }
   .resources { margin-top: 10px; }
