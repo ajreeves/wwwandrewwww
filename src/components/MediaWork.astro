@@ -1,0 +1,33 @@
+---
+interface Props {
+  work: { href: string; kind: string; label: string };
+}
+const { work } = Astro.props;
+---
+
+<a class="work" href={work.href}>
+  <span class="kind">{work.kind}</span>
+  <span class="label">{work.label}&nbsp;<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.55" aria-hidden="true"><path d="M3 12h18m-7-7 7 7-7 7" /></svg></span>
+</a>
+
+<style>
+  .work {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    padding-block: 11px 9px;
+    color: var(--olive);
+    text-decoration: none;
+    text-underline-offset: .2em;
+  }
+  .kind { flex: none; color: var(--muted); font-size: .96em; border-right: 1px solid var(--rule); padding-right: 10px; }
+  .label { text-decoration: underline 1px var(--rule); }
+  svg { display: inline; vertical-align: -.16em; margin-left: 2px; }
+  .work:is(:hover, :focus-visible) .label { text-decoration-color: currentColor; }
+  @media (max-width: 680px) {
+    .work { gap: 8px; }
+    .kind { padding-right: 7px; }
+  }
+</style>

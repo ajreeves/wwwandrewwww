@@ -1,207 +1,327 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
-import FeatureBand from "@components/FeatureBand.astro";
+import ResponsiveImage from "@components/ResponsiveImage.astro";
+import StudyChart from "@components/StudyChart.astro";
+import { previewChart } from "@data/selected-research";
+import { courses, courseArchive } from "@data/teaching";
+import { contentAnchor } from "../utils/content-anchors";
 
+const lines = previewChart("lines")!;
+const classroom = "/images/andrew-teaching-page.jpg";
+const classroomAlt = "Andrew Reeves teaching American politics at Washington University in St. Louis";
 const awards = [
   {
+    year: 2021,
     title: "David Hadas Teaching Award",
-    text: "Awarded for exceptional commitment to first-year undergraduate teaching. Washington University Arts & Sciences, 2021.",
-    url: "https://insideartsci.wustl.edu/david-hadas-teaching-award",
-    link: "Washington University Arts & Sciences"
+    text: "WashU Arts & Sciences recognized Reeves’s first-year teaching, including the Election Day field study.",
+    url: "https://artsci.washu.edu/ampersand/recognizing-outstanding-faculty-and-staff"
   },
   {
+    year: 2018,
     title: "Delores K. Kennedy Award",
-    text: "Awarded for commitment to students in the first-year experience. Washington University Political Science, 2018.",
-    url: "https://polisci.wustl.edu/news/prof-andrew-reeves-wins-delores-k-kennedy-award#:~:text=This%20award%20recognizes%20a%20member,in%20Introduction%20to%20American%20Politics.",
-    link: "Political Science News"
+    text: "WashU’s First Year Center honored Reeves for his work with students in Introduction to American Politics.",
+    url: "https://polisci.washu.edu/news/prof-andrew-reeves-wins-delores-k-kennedy-award"
   }
-] as const;
-
-const courses = [
-  {
-    title: "The Practice of Citizenship: Cooperation and Obligations in Democratic Life",
-    type: "Undergraduate Course",
-    image: "/images/citizenship-course.jpg",
-    alt: "Pericles delivering the funeral oration in Athens, painted by Philipp Foltz in 1852",
-    caption: "Pericles delivering the funeral oration in Athens (Philipp Foltz, 1852).",
-    paragraphs: [
-      "This course treats citizenship as both democratic practice and a solution to cooperation problems.",
-      "Students engage political theory, American political voices, and empirical research to ask which civic capacities sustain democracy and what obligations citizens and institutions share in developing them. Readings span Aristotle to MLK and contemporary work on trust, polarization, and civic education."
-    ],
-    links: [
-      {
-        label: "Syllabus",
-        url: "/practice-of-citizenship-syllabus-spring-2026.pdf"
-      }
-    ],
-    video: null
-  },
-  {
-    title: "Introduction to American Politics",
-    type: "Undergraduate Course",
-    image: "/images/intro-course.jpg",
-    alt: "Introduction to American Politics course visual",
-    caption: "Introduction to American Politics course visual.",
-    paragraphs: [
-      "This course examines American politics in a period of polarization, institutional strain, and economic dissatisfaction.",
-      "The first half introduces core political science concepts and institutional foundations. Students then study the operation and evolution of the legislative, judicial, and executive branches. This course is offered intermittently."
-    ],
-    links: [
-      {
-        label: "Syllabus",
-        url: "https://docs.google.com/document/u/0/d/e/2PACX-1vQEwsc-KnpOY1IIwf8QzK6P0d4cSRdFKf8xxJ9AEhS_55LbCgezSwSWuKN-Sse9Kg561KUWttA7S1-k/pub?pli=1"
-      }
-    ],
-    video: "https://www.youtube.com/embed/ZcPzyOfqNKQ"
-  },
-  {
-    title: "Business of Elections",
-    type: "Undergraduate Course",
-    image: "/images/business-of-elections-course.jpg",
-    alt: "Business of Elections course visual",
-    caption: "Business of Elections course visual.",
-    paragraphs: [
-      "This course analyzes presidential elections through political science and business strategy.",
-      "Topics include campaign management, voter targeting, messaging, and the organizational logic of modern national campaigns."
-    ],
-    links: [
-      {
-        label: "In the news →",
-        url: "https://artsci.washu.edu/ampersand/how-presidential-election-start"
-      }
-    ],
-    video: null
-  }
-] as const;
-
-const courseArchive = {
-  undergraduate: [
-    "The Practice of Citizenship",
-    "Introduction to American Politics",
-    "Campaigns and Elections",
-    "Legislative Behavior",
-    "The American Presidency",
-    "American Elections and Voting Behavior",
-    "Looking Back on the 2016 Election",
-    "Trump's First 100 Days",
-    "Business of Elections"
-  ],
-  graduate: [
-    "American Politics Workshop",
-    "Executive Politics",
-    "Voting and Elections"
-  ]
-} as const;
-
-const tocLinks = [
-  { href: "#classroom-practice", label: "Classroom Practice" },
-  { href: "#teaching-awards", label: "Teaching Awards" },
-  { href: "#featured-courses", label: "Courses" },
-  { href: "#course-archive", label: "Course Archive" }
-] as const;
-
-const videoWatchUrl = (url: string) => url.replace("/embed/", "/watch?v=");
+];
 ---
 
-<BaseLayout title="Teaching" active="Teaching" description="Teaching by Andrew Reeves in American politics, democratic citizenship, and electoral strategy.">
-  <PageHeader
-    eyebrow="Courses & Teaching"
-    title="Teaching"
-    intro="Reeves teaches courses on American politics, democratic institutions, and civic life, with an emphasis on evidence, institutional reasoning, and practical engagement with democratic questions."
-    actionHref="/students/"
-    actionLabel="Students & Mentoring"
-  />
-
-  <nav class="container-wide page-toc" aria-label="On this page">
-    <p class="kicker">On This Page</p>
-    <div>
-      {tocLinks.map((item) => <a href={item.href}>{item.label}</a>)}
-    </div>
-  </nav>
-
-  <FeatureBand
-    id="classroom-practice"
-    eyebrow="Classroom Practice"
-    title="Evidence, Institutions, and Civic Judgment"
-    text="Courses emphasize analytical rigor, close reading of evidence, and practical democratic reasoning."
-    image="/images/andrew-teaching-page.jpg"
-    alt="Andrew Reeves teaching in a classroom"
-  />
-
-  <section id="teaching-awards" class="container-wide page-section">
-    <div class="page-section-heading">
+<BaseLayout
+  title="Teaching American Politics"
+  active="Teaching"
+  description="Explore Andrew Reeves’s courses and syllabi on American politics, citizenship and elections at WashU, including student research at the polls."
+  image={classroom}
+  imageAlt={classroomAlt}
+>
+  <div class="container-wide teaching-page">
+    <header id="classroom-practice">
       <div>
-        <p class="kicker mb-4">Honors</p>
-        <h2>Teaching Awards</h2>
-        <p class="mt-4 max-w-2xl text-xl leading-[1.55] text-muted">Selected teaching honors at Washington University in St. Louis.</p>
+        <h1>Teaching</h1>
+        <p>What does democracy ask of us? In Andrew Reeves’s courses at WashU, students debate the limits of free speech, follow presidential campaigns and study how Americans vote.</p>
+        <nav aria-label="Teaching and advising">
+          <a class="primary" href="#featured-courses">Courses and syllabi <span aria-hidden="true">↓</span></a>
+          <a href="/students/"><span>Students and advising</span> <span aria-hidden="true">→</span></a>
+        </nav>
       </div>
-    </div>
-    <div class="grid gap-5 lg:grid-cols-2">
-      {
-        awards.map((award) => (
-          <article class="editorial-card">
-            <p class="kicker mb-4">{award.link}</p>
-            <h3 class="card-title">{award.title}</h3>
-            <p class="mt-4 text-lg leading-[1.6] text-muted">{award.text}</p>
-            <a class="ghost-button mt-3" href={award.url}>Award announcement →</a>
-          </article>
-        ))
-      }
-    </div>
-  </section>
+      <ResponsiveImage src={classroom} alt={classroomAlt} fetchpriority="high"
+        sizes="(max-width: 650px) calc(100vw - 40px), (max-width: 1280px) 42vw, 510px" />
+    </header>
 
-  <section id="featured-courses" class="container-wide page-section">
-    <div class="page-section-heading">
-      <div>
-        <p class="kicker mb-4">Courses</p>
-        <h2>American Politics and Citizenship</h2>
-        <p class="mt-4 max-w-3xl text-xl leading-[1.55] text-muted">Courses on democratic life, American institutions, and electoral strategy.</p>
+    <section id="featured-courses" aria-labelledby="featured-title">
+      <div class="section-head">
+        <h2 id="featured-title">Featured courses</h2>
+        <nav aria-label="More courses and registration">
+          <a href="#graduate-courses"><span>Graduate courses</span> <span aria-hidden="true">↓</span></a>
+          <a href="https://registrar.washu.edu/classes-registration/class-schedule/"><span>WashU class schedule</span> <span aria-hidden="true">↗</span></a>
+        </nav>
       </div>
-    </div>
-    <div class="course-feature-list">
-      {
-        courses.map((course, index) => (
-          <article class={`flw-feature-card course-feature-card ${index % 2 === 1 ? "flw-feature-card-reversed" : ""}`}>
-            <figure class="flw-feature-media course-feature-media">
-              <img src={course.image} alt={course.alt} loading="lazy" />
-              <figcaption>{course.caption}</figcaption>
-            </figure>
-            <div class="flw-feature-copy course-feature-copy">
-              <p class="kicker mb-4">{course.type}</p>
-              <h3>{course.title}</h3>
-              {course.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-              <div class="course-action-row">
-                {course.links.map((link) => <a class="ghost-button" href={link.url}>{link.label}</a>)}
-                {course.video && <a class="ghost-button" href={videoWatchUrl(course.video)}>Course video</a>}
-              </div>
+      <div class="courses">
+        {courses.map((course) => (
+          <article id={contentAnchor("course", course.title)} tabindex="-1">
+            <ResponsiveImage src={course.image} alt={course.alt} style={{ objectPosition: course.position }}
+              sizes="(max-width: 550px) 28vw, (max-width: 900px) 210px, (max-width: 1280px) 31vw, 390px" />
+            <div class="course-heading">
+              <h3 title={course.title}>{"displayTitle" in course ? course.displayTitle : course.title}</h3>
+              <p class="question">{course.question}</p>
+            </div>
+            <p class="activity">{course.activity}</p>
+            <div class="resources">
+              {course.links.map((link) => (
+                <a href={link.url}>
+                  <span>{link.label}<span class="sr-only"> for {course.title}</span></span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              ))}
             </div>
           </article>
-        ))
-      }
-    </div>
-  </section>
-
-  <section id="course-archive" class="container-wide page-section">
-    <div class="page-section-heading">
-      <div>
-        <p class="kicker mb-4">Teaching Portfolio</p>
-        <h2>Course Archive</h2>
+        ))}
       </div>
-    </div>
-    <div class="grid gap-5 lg:grid-cols-2">
-      <article class="editorial-card">
-        <p class="kicker mb-4">Undergraduate</p>
-        <ul class="space-y-3 text-lg leading-[1.55] text-muted">
-          {courseArchive.undergraduate.map((course) => <li>{course}</li>)}
-        </ul>
-      </article>
-      <article class="editorial-card">
-        <p class="kicker mb-4">Graduate</p>
-        <ul class="space-y-3 text-lg leading-[1.55] text-muted">
-          {courseArchive.graduate.map((course) => <li>{course}</li>)}
-        </ul>
-      </article>
-    </div>
-  </section>
+    </section>
+
+    <section id="election-day" aria-labelledby="election-title">
+      <h2 id="election-title">Election Day as a classroom</h2>
+      <div class="fieldwork">
+        <div>
+          <p>On Election Day in 2016, nearly 100 of Reeves’s students went to polling places across St. Louis. Working in pairs on two-hour shifts, they counted the voters in line every ten minutes.</p>
+          <p>Students in 19 states collected data for the study. Across the sites they observed, lines in the first three hours of voting were nearly four times as long as at midday.</p>
+          <a href="/research/polling/"><span>What did the students learn?</span> <span aria-hidden="true">→</span></a>
+        </div>
+        <figure>
+          <div class="plot"><StudyChart chart={lines} /></div>
+          <figcaption>
+            <a href="/research/lines/"><span>Waiting to Vote in 2016</span> <span aria-hidden="true">→</span></a>
+            <span>7,021 counts across 28 jurisdictions</span>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="course-archive" aria-labelledby="other-title">
+      <h2 id="other-title">Other courses</h2>
+      <div class="archive">
+        {Object.entries(courseArchive).map(([level, titles]) => (
+          <div>
+            <h3 id={`${level}-courses`}>{level === "graduate" ? "Graduate" : "Undergraduate"}</h3>
+            <ul>{titles.map((title) => <li>{title}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="teaching-awards" aria-labelledby="awards-title">
+      <h2 id="awards-title">Teaching recognition</h2>
+      <div class="awards">
+        {awards.map((award) => (
+          <div>
+            <h3>
+              <time>{award.year}</time>
+              <a href={award.url}><span>{award.title}</span> <span aria-hidden="true">↗</span></a>
+            </h3>
+            <p>{award.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section id="advising" aria-labelledby="advising-title">
+      <h2 id="advising-title">Students and advising</h2>
+      <p>Does civic education make young people more likely to take part in politics? <a href="/students/#student-gianni-galasso">Gianni Galasso</a> explored that question in his prize-winning honors thesis.</p>
+      <nav aria-label="Student research">
+        <a href="/students/#undergraduate-theses-heading"><span>Undergraduate honors theses</span> <span aria-hidden="true">→</span></a>
+        <a href="/students/#doctoral-students-heading"><span>Doctoral students</span> <span aria-hidden="true">→</span></a>
+      </nav>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .teaching-page {
+    padding-block: clamp(28px, 3vw, 40px) 52px;
+    color: var(--ink);
+    font: 1.15rem/1.43 var(--font-serif);
+  }
+  p, h1, h2, h3, ul, figure { margin: 0; }
+  p, h3, li { text-wrap: pretty; }
+  h1, h2, article h3 { font: 400 clamp(3rem, 4.5vw, 4rem)/1.06 var(--font-display); letter-spacing: -.018em; }
+  h2 {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    font-size: clamp(1.8rem, 2.65vw, 2.25rem);
+    line-height: 1.16;
+    letter-spacing: -.012em;
+    margin-bottom: 20px;
+  }
+  h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  a { color: var(--olive-dark); text-decoration: none; }
+  p a, a > span:first-child:not([aria-hidden]) { text-decoration: underline 1px var(--rule); text-underline-offset: .2em; }
+  p a:hover, a:hover > span { text-decoration-color: currentColor; }
+  a:focus-visible { outline: 2px solid var(--olive); outline-offset: 3px; }
+  a:has(> [aria-hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 44px;
+    font: 500 1rem/1.3 var(--font-sans);
+  }
+  a [aria-hidden] { font: 1.1em/1 var(--font-sans); }
+  header { display: grid; grid-template-columns: 1fr 42%; align-items: center; gap: clamp(32px, 5vw, 72px); }
+  header p { margin-block: 15px 20px; max-width: 53ch; font-size: clamp(1.19rem, 1.58vw, 1.38rem); }
+  nav, .resources { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+  header .primary { background: var(--olive-dark); color: var(--paper); text-decoration: none; border-radius: 2px; padding: 8px 16px; gap: 16px; }
+  header .primary:hover { background: var(--olive); }
+  header .primary span { font-size: 1.22rem; }
+  .teaching-page :global(img) { display: block; width: 100%; object-fit: cover; }
+  header :global(img) { aspect-ratio: 1.9; height: auto; object-position: 46% 40%; }
+
+  section { margin-top: clamp(34px, 3.7vw, 52px); }
+  #featured-courses { margin-top: clamp(24px, 2.6vw, 36px); }
+  .section-head { display: flex; align-items: center; gap: 20px; margin-bottom: 16px; }
+  .section-head h2 { margin: 0; }
+  .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 22px; }
+  article {
+    display: grid;
+    grid-row: span 4;
+    grid-template-rows: subgrid;
+    background: #f7f4eb;
+    border: 1px solid var(--rule);
+    min-width: 0;
+    --gutter: clamp(15px, 1.5vw, 21px);
+  }
+  article:target { border-color: var(--olive); }
+  article :global(img) { height: auto; aspect-ratio: 2.6; }
+  article :is(.course-heading, .activity, .resources) { margin-inline: var(--gutter); }
+  .course-heading { margin-top: 16px; }
+  article h3 { font-size: clamp(1.38rem, 1.95vw, 1.55rem); line-height: 1.16; letter-spacing: -.012em; }
+  .question { color: var(--rust); font-style: italic; font-size: 1.2rem; line-height: 1.27; margin-top: 8px; text-wrap: balance; }
+  .activity { margin-block: 9px 16px; }
+  .resources { border-top: 1px solid var(--rule); gap: 0 18px; padding-block: 3px 5px; }
+  .resources a { font-size: .96rem; }
+
+  .fieldwork, .awards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(36px, 5vw, 72px); }
+  .fieldwork { align-items: center; font-size: 1.24rem; }
+  .fieldwork p + p { margin-block: 14px 6px; }
+  figure { background: #f7f4eb; border: 1px solid var(--rule); padding: 20px 22px 2px; }
+  .plot { display: grid; justify-items: center; height: 170px; }
+  figcaption {
+    margin-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 16px;
+    flex-wrap: wrap;
+    font: .92rem/1.3 var(--font-sans);
+    color: var(--muted);
+  }
+  figcaption > span { margin-block: 6px; }
+  .archive { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+  .archive h3, time { font: 500 1.03rem/1.3 var(--font-sans); color: var(--rust); }
+  ul { list-style: none; padding: 0; margin-top: 9px; line-height: 1.38; }
+  li { padding-block: 4px; break-inside: avoid; }
+  #undergraduate-courses + ul { columns: 2; column-gap: 24px; }
+  time { white-space: nowrap; }
+  .awards h3 { display: flex; align-items: baseline; gap: 14px; margin-top: -7px; }
+  .awards h3 a { font: 400 1.46rem/1.22 var(--font-display); }
+  .awards p { margin-top: 4px; max-width: 51ch; }
+  #advising p { max-width: 68ch; font-size: 1.24rem; }
+  #advising nav { margin-top: 8px; }
+
+  @media (max-width: 1050px) {
+    .courses { column-gap: 14px; }
+    .resources { column-gap: 12px; }
+    .teaching-page { font-size: 1.1rem; }
+    .question { font-size: 1.13rem; }
+    header { gap: 28px; }
+    header :global(img) { aspect-ratio: 1.55; }
+    .fieldwork { font-size: 1.14rem; }
+    figcaption > span { margin-block: -2px 12px; }
+  }
+  @media (max-width: 900px) {
+    header { grid-template-columns: 1fr 38%; }
+    header p { margin-block: 10px 14px; }
+    h1 { font-size: 2.6rem; }
+    header :global(img) { height: 100%; }
+    nav { column-gap: 15px; }
+    header .primary { padding-inline: 12px; gap: 10px; }
+    .courses { display: block; }
+    article {
+      grid-template-columns: min(30%, 210px) 1fr;
+      grid-template-rows: auto;
+      column-gap: 20px;
+      padding-block: 16px 8px;
+      background: none;
+      border: none;
+      border-top: 1px solid var(--rule);
+      --gutter: 0;
+    }
+    article :global(img) { grid-row: span 3; aspect-ratio: 1.26; }
+    .course-heading { margin-top: 0; }
+    article h3 { font-size: 1.45rem; }
+    .activity { margin-block: 7px 0; }
+    .question { margin-top: 6px; }
+    .resources { padding: 0; gap: 0 20px; border: 0; }
+    .section-head { margin-bottom: 6px; }
+    .archive { grid-template-columns: 1fr 1fr; }
+    #undergraduate-courses + ul { columns: 1; }
+    h2 { margin-bottom: 15px; }
+    .fieldwork, .awards { gap: 22px; }
+    .awards h3 a { font-size: 1.31rem; }
+    figure { padding-inline: 14px; }
+  }
+  @media (max-width: 760px) {
+    .teaching-page { padding-block: 24px 32px; }
+    .fieldwork, .awards { grid-template-columns: 1fr; gap: 14px; }
+    .awards p { max-width: none; }
+    .section-head { gap: 10px; }
+    header { gap: 16px; }
+    header p, #advising p { font-size: 1.15rem; line-height: 1.36; }
+    a:has(> [aria-hidden]) { font-size: .95rem; }
+    .plot { height: 160px; }
+    figcaption > span { margin-block: 6px; }
+  }
+  @media (max-width: 650px) {
+    header { grid-template-columns: 1fr; }
+    header :global(img) { aspect-ratio: 2.5; height: auto; }
+    .section-head { display: block; margin-bottom: 0; }
+    .section-head nav { gap: 0 16px; }
+    .archive { grid-template-columns: 1fr; gap: 20px; }
+    .awards h3 { margin: 0; }
+    .awards p { margin-top: 0; }
+    .awards { gap: 10px; }
+    figcaption { display: block; }
+    figcaption > span { display: block; margin-block: -3px 12px; }
+  }
+  @media (max-width: 550px) {
+    h2 { font-size: 1.7rem; gap: 12px; }
+    .section-head a { font-size: .9rem; }
+    #featured-courses { margin-top: 22px; }
+    article { grid-template-columns: 28% 1fr; gap: 0 14px; }
+    article :global(img) { grid-row: auto; aspect-ratio: 1; align-self: center; }
+    .course-heading { align-self: center; }
+    article h3 { font-size: 1.35rem; }
+    .question { font-size: 1.09rem; }
+    .activity, .resources { grid-column: 1 / -1; }
+    .activity { margin-top: 10px; }
+    .resources { column-gap: 12px; }
+    .teaching-page { font-size: 1.075rem; }
+    .fieldwork { font-size: 1.12rem; }
+    .awards h3 { gap: 10px; }
+    section { margin-top: 28px; }
+    #election-day { margin-top: 20px; }
+    #advising nav { display: grid; justify-items: start; }
+  }
+  @media (max-width: 420px) {
+    header nav { column-gap: 10px; }
+    header .primary { padding-inline: 10px; gap: 6px; }
+    header nav a { font-size: .9rem; }
+  }
+  @media (max-width: 360px) {
+    .section-head nav { column-gap: 10px; }
+    .section-head a { gap: 4px; font-size: .9rem; }
+    .section-head a:first-child [aria-hidden] { display: none; }
+    header nav a:not(.primary) span { display: none; }
+    .awards h3 a { font-size: 1.16rem; }
+    .resources a { font-size: .9rem; }
+  }
+</style>

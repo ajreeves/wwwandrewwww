@@ -1,0 +1,116 @@
+---
+import type { PublicationVisual } from "@data/publication-visuals";
+
+interface Props {
+  visual: PublicationVisual;
+  pdf: string;
+  plot?: ImageMetadata;
+}
+
+const { visual, pdf, plot } = Astro.props;
+const table = "rows" in visual ? visual : undefined;
+// Every series in a comparison shares one zero and scale. For the reassessment,
+// draw the estimate plus or minus one reported standard error around a common zero.
+const max = table?.max ?? Math.max(...(table?.rows ?? []).flatMap(([, ...values]) =>
+  table?.estimates ? [Math.abs(values[0]) + values[1]] : values
+));
+---
+
+<figure aria-labelledby="visual-heading">
+  <h2 id="visual-heading">{visual.heading}</h2>
+  {table && (
+    <table>
+      <caption>{table.measure}</caption>
+      <thead>
+        <tr>{table.columns.map((title) => <th scope="col">{title}</th>)}</tr>
+      </thead>
+      <tbody>
+        {table.rows.map(([label, ...values]) => (
+          <tr>
+            <th scope="row">{label}</th>
+            {values.map((value, i) => (
+              <td>
+                <div class="rate">
+                  {table.estimates ? i === 0 && (
+                    <div class="interval" aria-hidden="true">
+                      <span style={{ left: `${50 + (value - values[1]) / max * 50}%`, width: `${values[1] / max * 100}%` }}></span>
+                    </div>
+                  ) : (
+                    <span aria-hidden="true" style={{ width: `${value / max * 100}%` }}></span>
+                  )}
+                  {value.toFixed(table.precision ?? 0)}{table.unit}
+                </div>
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )}
+  {plot && "alt" in visual && (
+    <a class="plot" href={plot.src}>
+      <img src={plot.src} width={plot.width} height={plot.height} alt={visual.alt} decoding="async" />
+      <span>Enlarge figure</span>
+    </a>
+  )}
+  <figcaption>
+    {table?.estimates && "Dots show estimates, lines extend one standard error each way, and the vertical mark indicates zero. "}
+    {visual.note} <a href={`${pdf}#page=${visual.page}`}>{visual.source}, PDF p. {visual.page}</a>
+  </figcaption>
+</figure>
+
+<style>
+  figure { margin-top: 32px; border-top: 1px solid var(--rule); padding-top: 28px; }
+  .plot { display: block; margin-top: 18px; text-align: center; cursor: zoom-in; background: var(--paper); }
+  .plot img { width: 100%; height: auto; max-height: 34rem; object-fit: contain; mix-blend-mode: multiply; }
+  .plot span { display: inline-block; padding: 12px; font: .9375rem/1.4 var(--font-sans); text-decoration: underline; }
+  a { text-underline-offset: .22em; color: var(--olive-dark); }
+  caption, figcaption { font: .9375rem/1.45 var(--font-sans); color: var(--muted); }
+  figcaption { margin-top: 14px; }
+  figcaption a { display: inline-block; max-width: 100%; }
+  .plot + figcaption { margin-top: 0; }
+  .interval {
+    width: 100%;
+    position: relative;
+    height: 1rem;
+    background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat;
+  }
+  .interval span { position: absolute; top: calc(50% - 1px); height: 2px; background: var(--olive); }
+  .interval span::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: var(--rust);
+    width: 9px;
+    height: 9px;
+  }
+  table { table-layout: fixed; width: 100%; font: 1rem/1.25 var(--font-sans); }
+  caption { text-align: left; margin: 8px 0 14px; }
+  th, td { padding-block: 7px; text-align: left; font-weight: 400; }
+  th:first-child { width: 36%; padding-right: 12px; }
+  thead th { font-size: .9375rem; font-weight: 600; color: var(--rust); }
+  tr > :nth-child(2):not(:last-child) { padding-right: 2%; }
+  tr > :nth-child(3) { padding-left: 2%; }
+  .rate {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 3.8em;
+    align-items: center;
+    text-align: right;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-feature-settings: normal;
+  }
+  .rate > span { height: 10px; background: var(--olive); }
+  td:nth-child(3) .rate span { background: #996c40; }
+
+  @media (max-width: 640px) {
+    figure { margin-top: 26px; padding-top: 22px; }
+    caption, figcaption, thead th { font-size: .875rem; }
+    table { font-size: .9375rem; }
+    th:first-child { width: 42%; }
+    .rate { display: flex; flex-direction: column-reverse; gap: 4px; align-items: flex-start; }
+    .rate > span { height: 7px; }
+  }
+</style>

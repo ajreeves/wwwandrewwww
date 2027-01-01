@@ -1,104 +1,26 @@
 ---
-import metadataIndex from "../data/publications/presentation/index.json";
-import publicationFigures from "../data/publication-figures.json";
-import { researchTopicPath, researchTopics } from "../data/research-topics";
-import { slugify, normalizeTitle, yearRank } from "../utils/publications";
-
-interface Publication {
-  id: string;
-  body?: string;
-  data: {
-    title: string;
-    summary: string;
-    year: number | string;
-    type: string;
-    venue: string;
-    authors: string[];
-    citation?: string;
-    cardSummary?: string;
-    themes: string[];
-    links: { label: string; url: string }[];
-  };
-}
-
-interface PublicationMetadata {
-  slug?: string;
-  title: string;
-  authors?: string[];
-  year?: number | string;
-  publication_type?: string | null;
-  journal?: string | null;
-  citation?: string | null;
-  abstract?: string | null;
-  plain_english_summary?: string | null;
-  card_summary?: string | null;
-  research_question?: string | null;
-  research_highlights?: string[] | null;
-  methods?: string[] | null;
-  data_sources?: string[] | null;
-  tags?: string[] | null;
-  filters?: string[] | null;
-  citation_count?: number | null;
-  cited_by?: number | null;
-}
-
-interface PublicationFigure {
-  src: string;
-  alt: string;
-  caption?: string;
-  kind?: string;
-}
+import { getPublicationMetadata, publicationSearchText, type Publication } from "../utils/publication-records";
+import { researchTopics, publicationMatchesTopic, type ResearchTopicSlug } from "../data/research-topics";
+import { slugify, yearRank, publicationSummary } from "../utils/publications";
+import { publicationArchiveLinks } from "../utils/publication-citations";
+import ArchivePublication from "./ArchivePublication.astro";
+import { archiveFindings } from "@data/archive-findings";
+import { lookupFields, normalizeQuery } from "../utils/archive-search";
 
 interface Props {
   publications: Publication[];
-  heading?: string;
-  intro?: string;
+  topic?: ResearchTopicSlug;
 }
 
-const { publications, heading = "Archive" } = Astro.props;
+const { publications, topic } = Astro.props;
 
 const pluralizeType = (type: string) => {
   if (type === "Book") return "Books";
   if (type === "Article") return "Articles";
   if (type === "Chapter") return "Chapters";
-  if (type === "Working Paper") return "Working Papers";
+  if (type === "Working Paper") return "Working papers";
   if (type === "Review") return "Reviews";
   return `${type}s`;
-};
-
-
-const metadataItems = metadataIndex as unknown as PublicationMetadata[];
-const figureIndex = publicationFigures as Record<string, PublicationFigure>;
-const metadataFor = (publication: Publication) => {
-  const normalized = normalizeTitle(publication.data.title);
-  const slugMatch = metadataItems.find((entry) => entry.slug === publication.id);
-  if (slugMatch) return slugMatch;
-
-  const exactTitleMatch = metadataItems.find((entry) => normalizeTitle(entry.title) === normalized);
-  if (exactTitleMatch) return exactTitleMatch;
-
-  return metadataItems.find((entry) => {
-    const metadataTitle = normalizeTitle(entry.title);
-    return (
-      normalized.length > 42 &&
-      metadataTitle.length > 42 &&
-      (normalized.startsWith(metadataTitle) || metadataTitle.startsWith(normalized))
-    );
-  });
-};
-const figureFor = (publication: Publication) => figureIndex[publication.id];
-
-const compactAuthors = (authors: string[]) => (authors.length > 3 ? `${authors[0]} et al.` : authors.join(", "));
-const firstSentence = (text: string) => text.match(/.*?[.!?](?:\s|$)/)?.[0].trim() ?? text;
-const conciseSummary = (publication: Publication, metadata?: PublicationMetadata) => {
-  if (publication.data.cardSummary) return publication.data.cardSummary;
-  const summary = metadata?.card_summary ?? metadata?.plain_english_summary ?? publication.data.summary;
-  return firstSentence(summary).replace(/^Yes\.\s*/i, "").replace(/^No\.\s*/i, "");
-};
-const asText = (value: unknown) => {
-  if (Array.isArray(value)) return value.filter(Boolean).map(String).join(" ");
-  if (typeof value === "string" || typeof value === "number") return String(value);
-  return "";
 };
 
 const typeOrder = ["Book", "Article", "Chapter", "Working Paper", "Review"];
@@ -122,403 +44,447 @@ const typeOptions = [
   }))
 ];
 
-const majorThemeDefinitions = researchTopics.map((topic) => ({
-  value: topic.slug,
-  label: topic.label,
-  description: topic.description,
-  terms: topic.terms
-}));
-
-const searchableFields = (publication: Publication, metadata?: PublicationMetadata) =>
-  [
-    publication.data.title,
-    publication.data.summary,
-    publication.data.venue,
-    publication.data.citation,
-    publication.data.authors.join(" "),
-    publication.data.themes.join(" "),
-    publication.body,
-    metadata?.title,
-    metadata?.journal,
-    metadata?.citation,
-    metadata?.abstract,
-    metadata?.plain_english_summary,
-    metadata?.card_summary,
-    metadata?.research_question,
-    asText(metadata?.research_highlights),
-    asText(metadata?.methods),
-    asText(metadata?.data_sources),
-    asText(metadata?.tags),
-    asText(metadata?.filters)
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
-const themeSource = (publication: Publication, metadata?: PublicationMetadata) =>
-  [
-    publication.data.themes.join(" "),
-    asText(metadata?.tags),
-    asText(metadata?.filters),
-    metadata?.abstract,
-    metadata?.research_question
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-
 const archiveItems = publications.map((publication) => {
-  const metadata = metadataFor(publication);
-  const figure = figureFor(publication);
-  const source = themeSource(publication, metadata);
-  const majorThemes = majorThemeDefinitions
-    .filter((theme) => theme.terms.some((term) => source.includes(term)))
-    .map((theme) => theme.value);
+  const metadata = getPublicationMetadata(publication);
+  const majorThemes = researchTopics
+    .filter((topic) => publicationMatchesTopic(publication, topic))
+    .map((topic) => topic.slug);
   const abstract = metadata?.abstract ?? "";
-  const displaySummary = conciseSummary(publication, metadata);
-  const venue = metadata?.journal ?? publication.data.venue;
-  const normalizedVenue = normalizeTitle(venue);
-  const landmark =
-    publication.data.type === "Book" ||
-    normalizedVenue.includes("american political science review") ||
-    normalizedVenue.includes("american journal of political science") ||
-    normalizedVenue.includes("journal of politics");
+  const displaySummary = archiveFindings[publication.id] ?? publicationSummary(publication.data, metadata);
+  const venue = publication.data.type === "Working Paper" ? publication.data.venue : metadata?.journal ?? publication.data.venue;
+
+  const searchText = publicationSearchText(publication, metadata);
+  const resourceLinks = publicationArchiveLinks(publication, metadata);
+  const hasReplication = resourceLinks.some(({label}) => label === "Replication");
 
   return {
     publication,
-    metadata,
     abstract,
     displaySummary,
     majorThemes,
     venue,
-    figure,
-    landmark,
-    searchText: searchableFields(publication, metadata),
-    citationCount: metadata?.citation_count ?? metadata?.cited_by ?? 0,
+    resourceLinks,
+    hasReplication,
+    searchText: normalizeQuery([searchText, displaySummary, hasReplication ? "Replication data" : ""].join(" ")),
+    fields: lookupFields(publication.data.title, venue, publication.data.authors).join("|"),
     yearSort: yearRank(publication.data.year)
   };
-});
+}).sort((a, b) => b.yearSort - a.yearSort || a.publication.data.title.localeCompare(b.publication.data.title));
 
-const themeOptions = majorThemeDefinitions
-  .map((theme) => ({
-    ...theme,
-    count: archiveItems.filter((item) => item.majorThemes.includes(theme.value)).length
+const themeOptions = researchTopics
+  .filter(({ slug }) => slug !== topic)
+  .map(({ slug, label }) => ({
+    value: slug,
+    label,
+    count: archiveItems.filter((item) => item.majorThemes.includes(slug)).length
   }))
   .filter((theme) => theme.count > 0);
-
+const hasReplicationData = archiveItems.some((item) => item.hasReplication);
 ---
 
-<section class="container-wide archive-workbench" data-publication-browser>
-  <p class="archive-poster-note">
-    Each publication is paired with a fictional, AI-generated vintage movie poster that playfully interprets the paper’s central finding.
-  </p>
-
-  <div class="archive-search-panel">
-    <div class="archive-search-heading">
-      <div>
-        <h2>{heading}</h2>
-      </div>
-    </div>
-
-    <div class="archive-search-row">
-      <label for="publication-search">Search title, author, journal, topic, or abstract</label>
-      <div class="archive-search-control">
-        <input id="publication-search" data-archive-search type="search" autocomplete="off" placeholder="Title, author, journal, or topic…" />
-        <button type="button" data-archive-reset>Reset</button>
-      </div>
-      <p class="archive-result-count" aria-live="polite" data-publication-count></p>
-    </div>
+<section class="container-wide catalog" data-publication-browser id="publications" tabindex="-1">
+  <header class="catalog-title">
+    <h2>All publications</h2>
+    <p aria-live="polite" aria-atomic="true" data-publication-count>{publications.length} publications</p>
+    <button type="button" data-archive-reset hidden>Reset</button>
+  </header>
+  <div class="catalog-tools">
+    <label class="query">
+      <span class="sr-only">Search publications</span>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <circle cx="10" cy="10" r="7" /><path d="m15 15 6 6"/>
+      </svg>
+      <input id="publication-search" data-archive-search type="search" autocomplete="off" placeholder="Title, author, journal or topic…" />
+    </label>
+    <button type="button" data-toggle-filters aria-controls="catalog-filters" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+        <path d="M1 6h4m4 0h10M1 14h10m4 0h4"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/>
+      </svg>
+      Filters
+    </button>
+    <select aria-label="Sort publications" data-archive-sort>
+      <option value="newest">Newest first</option>
+      <option value="oldest">Oldest first</option>
+    </select>
+    <select aria-label="Jump to year" data-jump-year>
+      <option value="">Jump to year</option>
+    </select>
   </div>
+  <p class="applied" data-archive-state-summary></p>
 
-  <div class="archive-control-panel" aria-label="Publication filters">
-    <div class="archive-control-group">
-      <p>Publication Type</p>
-      <div class="archive-segmented-control" role="group" aria-label="Filter publications by type">
-        {typeOptions.map((option) => (
-          <button
-            type="button"
-            class="archive-filter-button"
-            data-filter-type={option.value}
-            data-type-value={option.type}
-            aria-pressed={option.value === "all" ? "true" : "false"}
-          >
-            <span>{option.label}</span>
-            <strong>{option.count}</strong>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div class="archive-control-group archive-theme-panel">
-      <p>Research Pathways</p>
-      <div class="archive-theme-filters" role="group" aria-label="Filter publications by research theme">
-        <button type="button" class="archive-theme-button" data-filter-theme="all" aria-pressed="true">
-          <span>All</span>
-          <strong>{publications.length}</strong>
-        </button>
-        {themeOptions.map((theme) => (
-          <button type="button" class="archive-theme-button" data-filter-theme={theme.value} aria-pressed="false">
-            <span>{theme.label}</span>
-            <strong>{theme.count}</strong>
-          </button>
-        ))}
-      </div>
-    </div>
-
-    <div class="archive-control-group archive-sort-group">
-      <label for="archive-sort">Sort</label>
-      <select id="archive-sort" data-archive-sort>
-        <option value="newest">Newest first</option>
-        <option value="oldest">Oldest first</option>
-        <option value="cited">Most cited</option>
-      </select>
-    </div>
-  </div>
-
-  <div class="archive-list-panel">
-    <div class="archive-record-list" data-publication-list>
-      {archiveItems.map(({ publication, abstract, displaySummary, majorThemes, venue, figure, landmark, searchText, citationCount, yearSort }) => (
-        <article
-          class={`archive-record ${landmark ? "archive-record-landmark" : ""}`}
-          data-publication-record
-          data-type={publication.data.type}
-          data-type-key={slugify(publication.data.type)}
-          data-themes={majorThemes.join(" ")}
-          data-year={yearSort}
-          data-year-label={publication.data.year}
-          data-citations={citationCount}
-          data-search={searchText}
-          data-landmark={landmark ? "true" : "false"}
-        >
-          <div class="archive-record-year">
-            <span>{publication.data.year}</span>
-            <small>{publication.data.type}</small>
-          </div>
-          <div class="archive-record-main">
-            {landmark && (
-              <p class="archive-record-flags">
-                <span>{publication.data.type === "Book" ? "Book" : venue}</span>
-              </p>
-            )}
-            <h3><a href={`/research/${publication.id}/`}>{publication.data.title}</a></h3>
-            <p class="archive-record-venue">{venue} · {publication.data.year}</p>
-            <p class="archive-record-authors">{compactAuthors(publication.data.authors)}</p>
-            <p class="archive-record-summary">{displaySummary}</p>
-            {majorThemes.length > 0 && (
-              <div class="archive-record-themes" aria-label="Related themes">
-                <span>Related themes</span>
-                {majorThemes.map((themeValue) => {
-                  const theme = majorThemeDefinitions.find((item) => item.value === themeValue);
-                  return theme && (
-                    <>
-                      <a href={researchTopicPath(theme.value)}>{theme.label}</a>
-                    </>
-                  );
-                })}
-              </div>
-            )}
-            {abstract && (
-              <details class="archive-record-details">
-                <summary>View abstract +</summary>
-                <div>
-                  <p>{abstract}</p>
-                </div>
-              </details>
-            )}
-          </div>
-          {figure && (
-            <figure
-              class:list={[
-                "archive-record-figure",
-                figure.kind === "book-cover" && "archive-record-book-cover",
-                figure.kind === "poster" && "archive-record-poster"
-              ]}
+  <div class="catalog-filters" hidden id="catalog-filters">
+    <div class="archive-control-panel" aria-label="Publication filters">
+      <div class="archive-control-group">
+        <p>Publication type</p>
+        <div class="archive-segmented-control" role="group" aria-label="Filter publications by type">
+          {typeOptions.map((option) => (
+            <button
+              type="button"
+              class="archive-filter-button"
+              data-filter-type={option.value}
+              data-type-value={option.type}
+              aria-pressed={option.value === "all" ? "true" : "false"}
             >
-              <img src={figure.src} alt={figure.alt} loading="lazy" />
-              <figcaption>Fictional AI-generated movie poster inspired by this research.</figcaption>
-            </figure>
+              <span>{option.label}</span>
+              <strong>{option.count}</strong>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {themeOptions.length > 0 && <div class="archive-control-group archive-theme-panel">
+        <p>{topic ? "Also filed under" : "Topics"}</p>
+        <div class="archive-theme-filters" role="group" aria-label="Filter publications by topic">
+          <button type="button" class="archive-theme-button" data-filter-theme="all" aria-pressed="true">
+            <span>All</span>
+            <strong>{publications.length}</strong>
+          </button>
+          {themeOptions.map((theme) => (
+            <button type="button" class="archive-theme-button" data-filter-theme={theme.value} aria-pressed="false">
+              <span>{theme.label}</span>
+              <strong>{theme.count}</strong>
+            </button>
+          ))}
+        </div>
+      </div>}
+
+      {hasReplicationData && (
+        <label class="has-data">
+          <input type="checkbox" data-has-data />
+          Has replication data <span data-data-count></span>
+        </label>
+      )}
+    </div>
+    <div class="filter-action">
+      <button type="button" data-view-results aria-controls="catalog-results">
+        <span>View publications</span> <span aria-hidden="true">↓</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="catalog-results" id="catalog-results">
+    <div class="papers" data-publication-list>
+      {archiveItems.map(({ publication, abstract, displaySummary, majorThemes, venue, resourceLinks, hasReplication, searchText, fields, yearSort }, index) => (
+        <>
+          {(index === 0 || archiveItems[index - 1].yearSort !== yearSort) && (
+            <h3 class="year" id={`year-${slugify(String(publication.data.year))}`} tabindex="-1" data-year-heading={yearSort}>{publication.data.year}</h3>
           )}
-        </article>
+          <article
+            class="paper"
+            aria-labelledby={`publication-${publication.id}`}
+            data-publication-record
+            data-type={publication.data.type}
+            data-type-key={slugify(publication.data.type)}
+            data-themes={majorThemes.join(" ")}
+            data-year={yearSort}
+            data-year-label={publication.data.year}
+            data-search={searchText}
+            data-fields={fields}
+            data-replication={hasReplication ? "yes" : undefined}
+          >
+            <ArchivePublication {publication} {abstract} {displaySummary} {venue} {resourceLinks} />
+          </article>
+        </>
       ))}
     </div>
 
     <p class="archive-empty-message" hidden data-empty-publications>No publications match the current search and filters.</p>
   </div>
+  <a class="return" href="#publications">Back to all publications ↑</a>
 </section>
 
 <script>
-  type ArchiveState = {
-    q: string;
-    type: string;
-    theme: string;
-    sort: string;
-  };
+  import { archiveMatches } from "../utils/archive-search";
 
-  const archiveRoots = document.querySelectorAll<HTMLElement>("[data-publication-browser]");
+  document.querySelectorAll<HTMLElement>("[data-publication-browser]").forEach((root) => {
+    const search = root.querySelector<HTMLInputElement>("[data-archive-search]")!;
+    const reset = root.querySelector<HTMLButtonElement>("[data-archive-reset]")!;
+    const sort = root.querySelector<HTMLSelectElement>("[data-archive-sort]")!;
+    const jump = root.querySelector<HTMLSelectElement>("[data-jump-year]")!;
+    const toggle = root.querySelector<HTMLButtonElement>("[data-toggle-filters]")!;
+    const filters = root.querySelector<HTMLElement>("#catalog-filters")!;
+    const viewResults = filters.querySelector<HTMLButtonElement>("[data-view-results]")!;
+    const replication = root.querySelector<HTMLInputElement>("[data-has-data]");
+    const replicationCount = root.querySelector<HTMLElement>("[data-data-count]");
+    const types = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
+    const topics = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-theme]"));
+    const list = root.querySelector<HTMLElement>("[data-publication-list]")!;
+    const count = root.querySelector<HTMLElement>("[data-publication-count]")!;
+    const empty = root.querySelector<HTMLElement>("[data-empty-publications]")!;
+    const summary = root.querySelector<HTMLElement>("[data-archive-state-summary]")!;
+    const records = Array.from(list.querySelectorAll<HTMLElement>("[data-publication-record]"), (element) => ({
+      element,
+      text: element.dataset.search ?? "",
+      fields: element.dataset.fields?.split("|") ?? [],
+      type: element.dataset.typeKey,
+      topics: element.dataset.themes?.split(" ") ?? [],
+      data: element.dataset.replication === "yes",
+      year: element.dataset.year!
+    }));
 
-  const normalize = (value: string) => value.trim().toLowerCase();
-  const tokenize = (value: string) => normalize(value).split(/\s+/).filter(Boolean);
+    // Keep the server-rendered year headings so fragment links and focus survive filtering.
+    const groups = Array.from(list.querySelectorAll<HTMLElement>("[data-year-heading]"), (heading) => ({
+      heading,
+      entries: records.filter((r) => r.year === heading.dataset.yearHeading)
+    }));
+    let order = "newest";
+    let type = "all";
+    let topic = "all";
+    const parameters = () => ({
+      q: search.value.trim(), type: type === "all" ? "" : type,
+      theme: topic === "all" ? "" : topic, sort: sort.value === "oldest" ? "oldest" : "",
+      replication: replication?.checked ? "1" : ""
+    });
 
-  archiveRoots.forEach((root) => {
-    const searchInput = root.querySelector<HTMLInputElement>("[data-archive-search]");
-    const resetButton = root.querySelector<HTMLButtonElement>("[data-archive-reset]");
-    const sortSelect = root.querySelector<HTMLSelectElement>("[data-archive-sort]");
-    const typeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-type]"));
-    const themeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-filter-theme]"));
-    const records = Array.from(root.querySelectorAll<HTMLElement>("[data-publication-record]"));
-    const list = root.querySelector<HTMLElement>("[data-publication-list]");
-    const count = root.querySelector<HTMLElement>("[data-publication-count]");
-    const empty = root.querySelector<HTMLElement>("[data-empty-publications]");
-    const summary = root.querySelector<HTMLElement>("[data-archive-state-summary]");
+    function updateUrl() {
+      const url = new URL(location.href);
+      for (const [key, value] of Object.entries(parameters())) {
+        if (value) url.searchParams.set(key, value);
+        else url.searchParams.delete(key);
+      }
+      if (url.hash.startsWith("#year-")) url.hash = "publications";
+      history.replaceState(history.state, "", url);
+    }
 
-    if (!searchInput || !sortSelect || !list) return;
-
-    const initialState = (): ArchiveState => {
-      const params = new URLSearchParams(window.location.search);
-      return {
-        q: params.get("q") ?? "",
-        type: params.get("type") ?? "all",
-        theme: params.get("theme") ?? "all",
-        sort: params.get("sort") ?? "newest"
-      };
-    };
-
-    let state = initialState();
-
-    const setPressed = (buttons: HTMLButtonElement[], attribute: string, value: string) => {
-      buttons.forEach((button) => {
-        button.setAttribute("aria-pressed", String(button.getAttribute(attribute) === value));
-      });
-    };
-
-    const updateUrl = () => {
-      const params = new URLSearchParams(window.location.search);
-      if (state.q) params.set("q", state.q);
-      else params.delete("q");
-      if (state.type !== "all") params.set("type", state.type);
-      else params.delete("type");
-      if (state.theme !== "all") params.set("theme", state.theme);
-      else params.delete("theme");
-      if (state.sort !== "newest") params.set("sort", state.sort);
-      else params.delete("sort");
-      const query = params.toString();
-      const nextUrl = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
-      window.history.replaceState({}, "", nextUrl);
-    };
-
-    const sortRecords = (visibleRecords: HTMLElement[]) => {
-      const sorted = [...visibleRecords].sort((a, b) => {
-        const yearA = Number(a.dataset.year ?? 0);
-        const yearB = Number(b.dataset.year ?? 0);
-        const citedA = Number(a.dataset.citations ?? 0);
-        const citedB = Number(b.dataset.citations ?? 0);
-        const titleA = normalize(a.querySelector("h3")?.textContent ?? "");
-        const titleB = normalize(b.querySelector("h3")?.textContent ?? "");
-
-        if (state.sort === "oldest") return yearA - yearB || titleA.localeCompare(titleB);
-        if (state.sort === "cited") return citedB - citedA || yearB - yearA || titleA.localeCompare(titleB);
-        return yearB - yearA || titleA.localeCompare(titleB);
-      });
-      root.querySelectorAll("[data-year-heading]").forEach((heading) => heading.remove());
-
-      let currentYear = "";
-      sorted.forEach((record) => {
-        const year = record.dataset.year ?? "";
-        if (year && year !== currentYear) {
-          currentYear = year;
-          const heading = document.createElement("div");
-          heading.className = "archive-year-heading";
-          heading.dataset.yearHeading = year;
-          heading.textContent = record.dataset.yearLabel ?? year;
-          list.append(heading);
+    function updateGroups() {
+      const ordered = sort.value === "oldest" ? [...groups].reverse() : groups;
+      jump.length = 1;
+      for (const { heading, entries } of ordered) {
+        if (sort.value !== order) list.append(heading, ...entries.map((r) => r.element));
+        const first = entries.find((r) => !r.element.hidden);
+        heading.hidden = !first;
+        if (first) {
+          first.element.classList.add("first-in-year");
+          jump.add(new Option(heading.textContent, heading.id));
         }
-        list.append(record);
-      });
-    };
+      }
+      order = sort.value;
+      jump.disabled = jump.length === 1;
+    }
 
-    const matchesSearch = (record: HTMLElement, terms: string[]) => {
-      if (terms.length === 0) return true;
-      const haystack = record.dataset.search ?? "";
-      return terms.every((term) => haystack.includes(term));
-    };
-
-    const apply = (shouldUpdateUrl = true) => {
-      state.q = searchInput.value.trim();
-      state.sort = sortSelect.value;
-
-      setPressed(typeButtons, "data-filter-type", state.type);
-      setPressed(themeButtons, "data-filter-theme", state.theme);
-
-      const terms = tokenize(state.q);
-      const visibleRecords: HTMLElement[] = [];
-
-      records.forEach((record) => {
-        const typeMatches = state.type === "all" || record.dataset.typeKey === state.type;
-        const themeMatches = state.theme === "all" || (record.dataset.themes ?? "").split(/\s+/).includes(state.theme);
-        const searchMatches = matchesSearch(record, terms);
-        const visible = typeMatches && themeMatches && searchMatches;
-        record.hidden = !visible;
-        if (visible) visibleRecords.push(record);
-      });
-
-      sortRecords(visibleRecords);
-
-      if (count) {
-        const resultNoun = visibleRecords.length === 1 ? "result" : "results";
-        const totalNoun = records.length === 1 ? "publication" : "publications";
-        count.textContent =
-          visibleRecords.length === records.length
-            ? `${records.length} ${totalNoun}`
-            : `${visibleRecords.length} ${resultNoun} · ${records.length} total ${totalNoun}`;
+    function apply(changeUrl = true) {
+      const query = search.value.trim();
+      const matches = archiveMatches(records, query);
+      const byType = (r: typeof records[number], key = type) => key === "all" || r.type === key;
+      const byTopic = (r: typeof records[number], key = topic) => key === "all" || r.topics.includes(key);
+      const withData = matches.filter((r) => !replication?.checked || r.data);
+      const visible = new Set(withData.filter((r) => byType(r) && byTopic(r)));
+      for (const record of records) {
+        record.element.hidden = !visible.has(record);
+        record.element.classList.remove("first-in-year");
       }
 
-      if (summary) {
-        const typeLabel = typeButtons.find((button) => button.getAttribute("data-filter-type") === state.type)?.querySelector("span")?.textContent ?? "All";
-        const themeLabel = themeButtons.find((button) => button.getAttribute("data-filter-theme") === state.theme)?.querySelector("span")?.textContent ?? "All themes";
-        summary.textContent = `${typeLabel}; ${themeLabel}; ${sortSelect.options[sortSelect.selectedIndex]?.text ?? "Newest first"}.`;
+      // Count each choice against the search and the other active filters.
+      for (const button of types) {
+        const key = button.dataset.filterType!;
+        button.setAttribute("aria-pressed", String(type === key));
+        button.querySelector("strong")!.textContent = String(withData.filter((r) => byType(r, key) && byTopic(r)).length);
       }
+      for (const button of topics) {
+        const key = button.dataset.filterTheme!;
+        button.setAttribute("aria-pressed", String(topic === key));
+        button.querySelector("strong")!.textContent = String(withData.filter((r) => byType(r) && byTopic(r, key)).length);
+      }
+      if (replicationCount) replicationCount.textContent = String(matches.filter((r) => byType(r) && byTopic(r) && r.data).length);
+      updateGroups();
 
-      if (empty) empty.hidden = visibleRecords.length > 0;
-      if (shouldUpdateUrl) updateUrl();
-    };
+      count.textContent = visible.size === records.length
+        ? `${records.length} ${records.length === 1 ? "publication" : "publications"}`
+        : `${visible.size} of ${records.length}`;
+      viewResults.querySelector("span")!.textContent = visible.size
+        ? `View ${visible.size} ${visible.size === 1 ? "publication" : "publications"}`
+        : "No matches · Edit search";
+      const selected = [
+        type !== "all" && types.find((b) => b.dataset.filterType === type)?.querySelector("span")?.textContent,
+        topic !== "all" && topics.find((b) => b.dataset.filterTheme === topic)?.querySelector("span")?.textContent,
+        replication?.checked && "Has replication data"
+      ].filter(Boolean);
+      summary.textContent = selected.join(" · ");
+      toggle.classList.toggle("filtered", selected.length > 0);
+      reset.hidden = !Object.values(parameters()).some(Boolean);
+      empty.hidden = visible.size > 0;
+      if (changeUrl) updateUrl();
+    }
 
-    const reset = () => {
-      state = { q: "", type: "all", theme: "all", sort: "newest" };
-      searchInput.value = "";
-      sortSelect.value = "newest";
-      apply();
-    };
-
-    searchInput.value = state.q;
-    sortSelect.value = ["newest", "oldest", "cited"].includes(state.sort) ? state.sort : "newest";
-    if (!typeButtons.some((button) => button.getAttribute("data-filter-type") === state.type)) state.type = "all";
-    if (!themeButtons.some((button) => button.getAttribute("data-filter-theme") === state.theme)) state.theme = "all";
-
-    searchInput.addEventListener("input", () => apply());
-    sortSelect.addEventListener("change", () => apply());
-    resetButton?.addEventListener("click", reset);
-
-    typeButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        state.type = button.getAttribute("data-filter-type") ?? "all";
-        apply();
-      });
-    });
-
-    themeButtons.forEach((button) => {
-      button.addEventListener("click", () => {
-        state.theme = button.getAttribute("data-filter-theme") ?? "all";
-        apply();
-      });
-    });
-
-    window.addEventListener("popstate", () => {
-      state = initialState();
-      searchInput.value = state.q;
-      sortSelect.value = ["newest", "oldest", "cited"].includes(state.sort) ? state.sort : "newest";
+    function restore(params: URLSearchParams) {
+      search.value = params.get("q") ?? "";
+      sort.value = params.get("sort") === "oldest" ? "oldest" : "newest";
+      type = types.find((b) => b.dataset.filterType === params.get("type"))?.dataset.filterType ?? "all";
+      topic = topics.find((b) => b.dataset.filterTheme === params.get("theme"))?.dataset.filterTheme ?? "all";
+      if (replication) replication.checked = params.get("replication") === "1";
       apply(false);
-    });
+    }
 
-    apply(false);
+    function showFilters(open: boolean) {
+      filters.hidden = !open;
+      toggle.setAttribute("aria-expanded", String(open));
+    }
+    toggle.addEventListener("click", () => showFilters(filters.hidden));
+    viewResults.addEventListener("click", () => {
+      showFilters(false);
+      const target = list.querySelector<HTMLElement>("[data-year-heading]:not([hidden])") ?? search;
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: "start" });
+    });
+    filters.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      showFilters(false);
+      toggle.focus();
+    });
+    const narrow = window.matchMedia("(max-width: 370px)");
+    const updatePrompt = () => { jump.options[0].text = narrow.matches ? "Year" : "Jump to year"; };
+    narrow.addEventListener("change", updatePrompt);
+    updatePrompt();
+    jump.addEventListener("change", () => {
+      const heading = document.getElementById(jump.value);
+      if (!heading) return;
+      jump.value = "";
+      location.hash = heading.id;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: "start" });
+    });
+    search.addEventListener("input", () => apply());
+    sort.addEventListener("change", () => apply());
+    replication?.addEventListener("change", () => apply());
+    types.forEach((button) => button.addEventListener("click", () => {
+      type = button.dataset.filterType!;
+      apply();
+    }));
+    topics.forEach((button) => button.addEventListener("click", () => {
+      topic = button.dataset.filterTheme!;
+      apply();
+    }));
+    reset.addEventListener("click", () => {
+      restore(new URLSearchParams());
+      updateUrl();
+      search.focus({ preventScroll: true });
+    });
+    window.addEventListener("popstate", () => restore(new URLSearchParams(location.search)));
+    restore(new URLSearchParams(location.search));
+    const navigation = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+    if (!location.hash && !reset.hidden && navigation?.type === "navigate") {
+      root.scrollIntoView({ block: "start", behavior: "instant" });
+    }
   });
 </script>
+<style>
+  .catalog {
+    margin-block: clamp(32px, 4vw, 52px) 50px;
+    color: var(--ink);
+    font: 1rem/1.4 var(--font-sans);
+    overflow-wrap: anywhere;
+  }
+  .catalog [hidden] { display: none; }
+  .catalog-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 18px;
+    margin-bottom: 18px;
+  }
+  .catalog-title h2 { font: 400 clamp(1.8rem, 2.7vw, 2.375rem)/1.15 var(--font-display); letter-spacing: -.012em; }
+  .catalog-title p, .applied { margin: 0; color: var(--muted); }
+  .catalog-title button, .return { margin-left: auto; color: var(--olive-dark); text-decoration: underline; text-underline-offset: .2em; }
+  .catalog-title button { min-height: 44px; min-width: 44px; margin-block: -10px; }
+  .catalog-tools { display: flex; align-items: stretch; gap: 12px; }
+  .query {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    flex: 1;
+    padding-inline: 14px;
+    background: #f7f4eb;
+    border: 1px solid var(--control-border);
+    color: var(--muted);
+  }
+  .query input { min-width: 0; flex: 1; height: 46px; background: transparent; color: var(--ink); }
+  .query input::placeholder { color: var(--muted); opacity: 1; }
+  .catalog-tools button, .catalog-tools select {
+    min-height: 46px;
+    padding-inline: 16px;
+    line-height: 1.25;
+    font: inherit;
+    color: var(--olive-dark);
+    cursor: pointer;
+    border-radius: 0;
+    border: 1px solid var(--control-border);
+    background-color: transparent;
+  }
+  .catalog-tools select { padding-inline-end: 6px; }
+  .catalog-tools button { display: inline-flex; gap: 9px; align-items: center; justify-content: center; }
+  .catalog-tools :is(button, select):hover { border-color: var(--olive); }
+  .catalog-tools button:is([aria-expanded="true"], .filtered) { color: var(--paper); background-color: var(--olive-dark); }
+  .applied:not(:empty) { margin-top: 12px; }
+  .catalog-filters .archive-control-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 0 0; }
+  .catalog-filters .archive-control-group { display: grid; grid-template-columns: 148px 1fr; align-items: baseline; gap: 8px; }
+  .catalog-filters :is(.archive-theme-filters, .archive-segmented-control) { gap: 6px 8px; }
+  .catalog-filters .archive-control-group > p { font-size: 1rem; margin: 0; }
+  .catalog-filters .archive-control-group button { min-height: 44px; border-color: var(--control-border); font-weight: 500; }
+  .catalog-filters .archive-control-group button:is([aria-pressed="true"],:hover) { border-color: var(--olive-dark); }
+  .filter-action { display: none; }
+  .has-data { display: flex; gap: 10px; min-height: 44px; align-items: center; cursor: pointer; margin-left: 156px; }
+  .has-data input { width: 18px; height: 18px; accent-color: var(--olive-dark); }
+  .has-data span { color: var(--muted); }
+  .catalog-results { margin-top: 22px; }
+  .papers {
+    display: grid;
+    grid-template-columns: clamp(145px, 17vw, 210px) minmax(0, 1fr);
+    grid-auto-flow: row;
+  }
+  .year {
+    grid-column: 1;
+    color: var(--rust);
+    font: 400 clamp(1.5rem, 2.1vw, 1.8rem)/1.2 var(--font-display);
+    letter-spacing: 0;
+    border-top: 1px solid var(--rule);
+    padding-block: 25px 0;
+  }
+  .paper {
+    grid-column: 2;
+    border-top: 1px solid var(--rule);
+    padding-block: 25px 16px;
+    padding-right: max(0px, 100% - 48rem);
+  }
+  .paper:not(.first-in-year) { border-color: #d9d0be; }
+  .return { display: inline-flex; align-items: center; min-height: 44px; margin-top: 16px; }
+  .catalog :global(:is(a, button, summary, select, input):focus-visible) { outline: 2px solid var(--olive); outline-offset: 3px; }
+  @media (min-width: 1025px) {
+    :global(html.editorial-document:has(.catalog)) { scroll-padding-top: 90px; }
+    .catalog .year { scroll-margin-top: 0; }
+  }
+  @media (max-width: 850px) {
+    .catalog-tools { gap: 8px; }
+    .catalog-tools button, .catalog-tools select { padding-inline: 8px; }
+    .catalog-filters .archive-control-group { grid-template-columns: auto; }
+    .has-data { margin-left: 0; }
+  }
+  @media (max-width: 760px) {
+    .catalog { margin-block: 20px 30px; }
+    .catalog-title { gap: 4px 9px; margin-bottom: 14px; }
+    .catalog-title p { font-size: .93rem; }
+    .catalog-tools { display: grid; grid-template-columns: auto 1fr 1fr; }
+    .query { grid-column: 1 / -1; gap: 8px; padding-inline: 9px; }
+    .catalog-tools select { min-width: 0; width: 100%; }
+    .catalog-tools :is(button, select) { padding-inline: 5px; font-size: .93rem; }
+    .catalog-tools button { gap: 5px; padding-inline: 10px; }
+    .catalog-filters .archive-control-panel { gap: 10px; padding-top: 14px; }
+    .catalog-filters .archive-control-group { gap: 5px; }
+    .catalog-filters .archive-control-group button { padding: 7px 10px; font-size: .91rem; }
+    .catalog-filters :is(button, input) { scroll-margin-bottom: 72px; }
+    .filter-action { display: block; position: sticky; bottom: 0; padding: 9px 0 max(9px,env(safe-area-inset-bottom)); background: var(--paper); }
+    .filter-action button { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 46px; padding: 8px 16px; background: var(--olive-dark); color: var(--paper); border-radius: 2px; font-weight: 500; }
+    .filter-action button:hover { background: var(--olive); }
+    .catalog-results { margin-top: 18px; }
+    .papers { display: block; }
+    .year { font: 600 1rem/1.3 var(--font-sans); padding-top: 19px; }
+    .paper { padding-block: 20px 14px; }
+    .paper.first-in-year, .year + .paper { padding-top: 9px; border-top: 0; }
+  }
+  @media (max-width: 370px) {
+    .catalog-title h2 { font-size: 1.6rem; }
+    .catalog-tools button svg { display: none; }
+    .catalog-tools button { padding-inline: 6px; }
+    .catalog-tools { gap: 5px; }
+  }
+</style>

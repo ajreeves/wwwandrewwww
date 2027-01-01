@@ -1,0 +1,64 @@
+---
+interface Props {
+  target: string;
+  label: string;
+  row?: boolean;
+}
+
+const { target, label, row = false } = Astro.props;
+---
+<span class:list={["copy-control", { row }]} data-copy-target={target} hidden>
+  <button type="button">
+    <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+      <rect x="6.5" y="6.5" width="11" height="11" rx="1.5" />
+      <path d="M13.5 4V2.5h-11v11H4" />
+    </svg>
+    <span>{label}</span>
+  </button>
+  <span role="status"></span>
+</span>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-copy-target]").forEach((control) => {
+    const target = document.getElementById(control.dataset.copyTarget!);
+    const button = control.querySelector("button");
+    const result = control.querySelector<HTMLElement>('[role="status"]');
+    if (!target || !button || !result) return;
+
+    control.hidden = false;
+    let reset: number;
+    button.addEventListener("click", async () => {
+      window.clearTimeout(reset);
+      try {
+        // Read the visible text, including the mailing address's line breaks.
+        await navigator.clipboard.writeText(target.innerText.trim());
+        result.textContent = "Copied";
+      } catch {
+        window.getSelection()?.selectAllChildren(target);
+        result.textContent = "Copy manually";
+      }
+      reset = window.setTimeout(() => { result.textContent = ""; }, 3000);
+    });
+  });
+</script>
+
+<style>
+  .copy-control:not([hidden]) {
+    display: inline-grid;
+    align-items: center;
+    color: var(--olive-dark);
+    font: 500 1rem/1.3 var(--font-sans);
+  }
+  .row { border-bottom: 1px solid var(--rule); }
+  button, [role="status"] { grid-area: 1 / 1; }
+  button { display: flex; align-items: center; gap: 7px; min-height: 44px; }
+  button span { text-underline-offset: .22em; }
+  .row button { flex-direction: row-reverse; justify-content: space-between; }
+  .copy-control:not(.row) button span { text-decoration: underline 1px var(--rule); }
+  .copy-control button:hover span { text-decoration: underline 1px currentColor; }
+  [role="status"] { pointer-events: none; }
+  .copy-control:has([role="status"]:not(:empty)) button > * { opacity: 0; }
+  @media (max-width: 760px) {
+    .copy-control:not([hidden]) { font-size: .96rem; }
+  }
+</style>

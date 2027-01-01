@@ -1,0 +1,145 @@
+---
+import { commentary, coverage, mediaDate } from "@data/media";
+import pantryMap from "../assets/missouri-pantry-need.png";
+
+const stories = ["presidency", "hurricane", "pantries"].map((id) => {
+  const story = [...commentary, ...coverage].find((item) => item.feature?.id === id);
+  if (!story?.feature) throw new Error(`Missing Media feature: ${id}`);
+  return { ...story, ...story.feature };
+});
+---
+
+<div class="features">
+  {stories.map(({ id, outlet, date, url, audio, question, summary, related, href }) => (
+    <article aria-labelledby={id}>
+      <div class="byline">
+        <strong>{outlet}</strong>
+        <time datetime={date}>{mediaDate(date)}</time>
+      </div>
+      <h3 id={id}>{question}</h3>
+      <div class="graphic">
+        {id === "presidency" && (
+          /* National Weidenbaum Center survey, reported by Reeves in the linked essay. */
+          <div class="survey">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              {Array.from({ length: 100 }, (_, i) => (
+                <circle cx={6 + (i % 10) * 12} cy={6 + Math.floor(i / 10) * 12} r="4.6" fill={i < 21 ? "var(--olive)" : "#d8d1bf"} />
+              ))}
+            </svg>
+            <p><b>21%</b> of Americans favored letting the president enact major policy without Congress.</p>
+            <small>Weidenbaum Center survey · February 2025</small>
+          </div>
+        )}
+        {id === "hurricane" && (
+          <figure class="quote">
+            <blockquote cite={url}>“These are often sort of pop quizzes in leadership.”</blockquote>
+            <figcaption>Andrew Reeves on Hurricane Ian</figcaption>
+          </figure>
+        )}
+        {id === "pantries" && (
+          <figure class="map">
+            <img src={pantryMap.src} width={pantryMap.width} height={pantryMap.height} alt="Missouri census tracts shaded by estimated unmet food pantry need. Several tracts in southern Missouri have high scores." />
+            <figcaption>
+              <strong>Missouri</strong>
+              <span>Estimated unmet pantry need</span>
+              <div class="legend" aria-hidden="true"><span>Lower</span><span>Higher</span></div>
+            </figcaption>
+            <small>Pantries open 8+ hours/week · Feb 2026</small>
+          </figure>
+        )}
+      </div>
+      <p class="summary">{summary}</p>
+      <div class="actions">
+        <a href={url} class="primary">
+          {audio && (
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M2 13V10a8 8 0 0 1 16 0v3"/><rect x="2" y="10" width="4" height="7" rx="1.5"/><rect x="14" y="10" width="4" height="7" rx="1.5"/>
+            </svg>
+          )}
+          <span>{audio ? `Listen · ${audio}` : id === "presidency" ? "Read essay" : "Read story"}<span class="sr-only"> in {outlet} — {question}</span></span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <a href={href} class="secondary">
+          <span>{related}{id === "hurricane" && <span class="sr-only"> on how voters respond to disaster relief</span>}</span>
+          <span aria-hidden="true">{href.startsWith("/") ? "→" : "↗"}</span>
+        </a>
+      </div>
+    </article>
+  ))}
+</div>
+
+<style>
+  .features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+  article {
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    position: relative;
+    padding: 0 clamp(15px, 1.45vw, 22px) 5px;
+    border: 1px solid var(--rule);
+    background: #f7f4eb;
+    font: 1rem/1.3 var(--font-sans);
+  }
+  h3, p, figure, blockquote { margin: 0; }
+  .byline, .actions { display: flex; align-items: center; justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; }
+  .byline { padding-top: 16px; }
+  .byline strong { font-size: 1.1rem; font-weight: 600; }
+  time { color: var(--muted); font-size: .925rem; }
+  .graphic { display: grid; place-items: center; border-block: 1px solid var(--rule); padding-block: 14px 10px; min-height: 192px; }
+  .survey, .map { display: grid; grid-template-columns: 41% 1fr; align-items: center; gap: 10px 20px; width: 100%; max-width: 320px; }
+  .survey svg { width: 100%; max-width: 123px; justify-self: center; }
+  .survey b { display: block; margin-bottom: 6px; color: var(--olive); font: 400 2.7rem/1 var(--font-display); letter-spacing: -.02em; }
+  .survey p { font-size: .96rem; line-height: 1.25; text-wrap: pretty; }
+  small, .quote figcaption { color: var(--muted); font-size: .84rem; text-wrap: balance; }
+  small { grid-column: 1 / -1; text-align: center; }
+  .quote { text-align: center; padding-inline: 8px; }
+  blockquote { font: italic 400 clamp(1.65rem, 2.25vw, 1.95rem)/1.16 var(--font-serif); text-wrap: balance; color: var(--olive-dark); }
+  .quote figcaption { margin-top: 12px; font-size: .92rem; }
+  .map { grid-template-columns: 47% 1fr; gap: 9px 18px; }
+  .map img { width: 100%; height: auto; max-width: 147px; justify-self: center; }
+  .map figcaption { max-width: 132px; font-size: .92rem; line-height: 1.25; text-wrap: balance; }
+  .map strong { display: block; font-size: 1.05rem; font-weight: 600; margin-bottom: 4px; }
+  .legend { margin-top: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; color: var(--muted); font-size: .83rem; }
+  .legend::before { content: ""; flex-basis: 100%; height: 9px; background: linear-gradient(to right, #f4e8cc, #ebc888 20%, #db9b50 40%, #bd6637 60%, #913925 80%, #511c17); }
+  h3 { margin: 10px 0 16px; font: 400 clamp(1.4rem, 1.95vw, 1.65rem)/1.16 var(--font-display); text-wrap: balance; letter-spacing: -.012em; }
+  .summary { margin-top: 14px; font: 1.12rem/1.38 var(--font-serif); text-wrap: pretty; }
+  .actions { align-self: end; margin-top: 9px; row-gap: 0; }
+  a { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; color: var(--olive-dark); font-size: .96rem; text-underline-offset: .22em; text-decoration-thickness: 1px; }
+  .primary { font-weight: 600; }
+  .primary::after { content: ""; position: absolute; inset: 0; }
+  .secondary { position: relative; }
+  article:has(.primary:hover) h3 { color: var(--olive); text-decoration: underline 1px; text-underline-offset: .18em; }
+  @media (max-width: 1130px) {
+    .features { column-gap: 12px; }
+    .survey, .map { column-gap: 12px; }
+    .byline strong { font-size: 1rem; }
+    .actions { column-gap: 8px; }
+    .actions a { font-size: .9rem; }
+  }
+  @media (min-width: 651px) and (max-width: 1010px) {
+    .features { grid-template-columns: 1fr; gap: 16px; }
+    article { grid-template-columns: 44% 1fr; grid-row: auto; grid-template-rows: auto auto 1fr auto; column-gap: 22px; padding: 16px 20px 6px; }
+    .graphic { grid-area: 1 / 1 / 5 / 2; padding: 0 16px 10px 0; border: 0; border-right: 1px solid var(--rule); }
+    .byline { padding: 0; }
+    h3 { margin-block: 10px 8px; }
+    .summary { margin-top: 0; font-size: 1.07rem; }
+  }
+  @media (max-width: 650px) {
+    .features { grid-template-columns: 1fr; gap: 16px; }
+    article { display: block; padding-inline: 16px; }
+    .byline { padding-top: 12px; }
+    .byline strong { font-size: 1.06rem; }
+    .graphic { min-height: 0; }
+    .quote { padding-block: 10px; }
+    .survey p { font-size: .93rem; }
+    h3 { margin: 8px 0 13px; font-size: 1.5rem; }
+    .summary { font-size: 1.1rem; margin-top: 12px; }
+    .actions { margin-top: 6px; }
+    .actions a { font-size: .94rem; }
+  }
+  @media (max-width: 370px) {
+    article { padding-inline: 12px; }
+    time { font-size: .84rem; }
+    .actions a { font-size: .88rem; }
+  }
+</style>

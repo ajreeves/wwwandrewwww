@@ -1,237 +1,116 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
-import {
-  doctoralStudents,
-  undergraduateHonorsNote,
-  undergraduateHonorsTheses,
-  type StudentRecord
-} from "@data/doctoralStudents";
+import StudentCard from "@components/StudentCard.astro";
+import StudentResearch from "@components/StudentResearch.astro";
+import { doctoralStudents, undergraduateHonorsTheses, type StudentRecord } from "@data/doctoralStudents";
 
-const publications = await getCollection("publications");
-const publicationBySlug = new Map(publications.map((publication) => [publication.id, publication]));
-
-const getPublication = (slug: string) => {
-  const publication = publicationBySlug.get(slug);
-  if (!publication) {
-    throw new Error(`Missing publication for Students page: ${slug}`);
-  }
-  return publication;
+const publications = new Map((await getCollection("publications")).map((paper) => [paper.id, paper]));
+const getPublication = (id: string) => {
+  const paper = publications.get(id);
+  if (!paper) throw new Error(`Missing publication on Students page: ${id}`);
+  return paper;
 };
-
-const initialsFor = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("");
-
-const sortedDoctoralStudents = [...doctoralStudents].sort((a, b) => {
+const newestFirst = (a: StudentRecord, b: StudentRecord) => {
   const yearA = typeof a.year === "number" ? a.year : 9999;
   const yearB = typeof b.year === "number" ? b.year : 9999;
   return yearB - yearA || a.name.localeCompare(b.name);
-});
-
-const tocLinks = [
-  { href: "#doctoral-students-heading", label: "Doctoral Students" },
-  { href: "#undergraduate-theses-heading", label: "Undergraduate Honors Theses" }
-] as const;
-
-const renderProfileHref = (student: StudentRecord) => student.homepage_url ?? student.profile_url;
+};
+const doctoral = [...doctoralStudents].sort(newestFirst);
+const theses = [...undergraduateHonorsTheses].sort(newestFirst);
 ---
 
 <BaseLayout
-  title="Students"
+  title="Students and Advising"
   active="Students"
-  description="Mentorship, advising, and student research."
+  description="Explore doctoral dissertations, undergraduate honors theses and research collaborations with Andrew Reeves at Washington University in St. Louis and Boston University."
 >
-  <PageHeader
-    eyebrow="Mentorship & Advising"
-    title="Students"
-    intro="Mentorship is one of the most rewarding parts of academic life. Over the years I have worked with undergraduate and doctoral students on projects spanning presidential politics, democratic accountability, political geography, election administration, and public policy."
-  />
+  <div class="container-wide students">
+    <header>
+      <div>
+        <h1>Students and advising</h1>
+        <p>When do candidates decide to run? Does civic education encourage young people to participate in politics? Students working with Andrew Reeves have explored both questions.</p>
+      </div>
+      <nav aria-label="Find student work">
+        <a href="#doctoral-students-heading"><span>Doctoral students</span><b>{doctoral.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="#undergraduate-theses-heading"><span>Undergraduate honors theses</span><b>{theses.length}</b><span aria-hidden="true">↓</span></a>
+      </nav>
+    </header>
 
-  <nav class="container-wide page-toc" aria-label="On this page">
-    <p class="kicker">On This Page</p>
-    <div>
-      {tocLinks.map((item) => <a href={item.href}>{item.label}</a>)}
-    </div>
-  </nav>
+    <section aria-labelledby="collaborations">
+      <h2 id="collaborations">Research with students</h2>
+      <StudentResearch {publications} />
+    </section>
 
-  <section class="container-wide page-section student-page-frame" aria-labelledby="doctoral-students-heading">
-    <div class="page-section-heading">
-      <p class="kicker">Graduate Mentorship</p>
-      <h2 id="doctoral-students-heading">Doctoral Students</h2>
-    </div>
+    <section aria-labelledby="doctoral-students-heading">
+      <h2 id="doctoral-students-heading">Doctoral students</h2>
+      <p class="intro">These students completed doctorates at WashU and Boston University. Years indicate when Reeves served on each committee.</p>
+      <div class="directory">
+        {doctoral.map((student) => (
+          <StudentCard {student} publications={(student.related_publications ?? []).map(getPublication)} />
+        ))}
+      </div>
+    </section>
 
-    <div class="student-profile-list">
-      {
-        sortedDoctoralStudents.map((student, index) => {
-          const profileHref = renderProfileHref(student);
-          const relatedPublications = (student.related_publications ?? []).map(getPublication);
-
-          return (
-            <article class={`flw-feature-card student-profile-card ${student.image_kind === "site_screenshot" ? "student-profile-card-has-screenshot" : ""} ${index % 2 === 1 ? "flw-feature-card-reversed" : ""}`}>
-              <figure class={`flw-feature-media student-profile-media ${student.image_kind === "site_screenshot" ? "student-profile-media-screenshot" : ""}`}>
-                {
-                  student.image_url ? (
-                    <img
-                      class={student.image_kind === "site_screenshot" ? "student-site-preview" : "student-profile-photo"}
-                      src={student.image_url}
-                      alt={student.image_alt ?? `Public professional page for ${student.name}`}
-                      loading="eager"
-                      decoding="async"
-                    />
-                  ) : student.photo_url ? (
-                    <img
-                      class="student-profile-photo"
-                      src={student.photo_url}
-                      alt={`Professional portrait of ${student.name}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div class="student-monogram" aria-hidden="true">{initialsFor(student.name)}</div>
-                  )
-                }
-              </figure>
-
-              <div class="flw-feature-copy student-profile-copy">
-                <p class="kicker">{student.role} · {student.year}</p>
-                <h3>{student.name}</h3>
-                {student.research_description && <p class="student-research-line">{student.research_description}</p>}
-
-                {student.dissertation_or_thesis_title && (
-                  <div class="editorial-info-card student-detail">
-                    <span>Dissertation</span>
-                    <p>{student.dissertation_or_thesis_title}</p>
-                  </div>
-                )}
-
-                <dl class="student-meta-list">
-                  <div>
-                    <dt>Degree</dt>
-                    <dd>{student.degree}</dd>
-                  </div>
-                  <div>
-                    <dt>Institution</dt>
-                    <dd>{student.institution}</dd>
-                  </div>
-                  {student.current_position && (
-                    <div>
-                      <dt>Position</dt>
-                      <dd>{student.current_position}</dd>
-                    </div>
-                  )}
-                </dl>
-
-                {student.awards && student.awards.length > 0 && (
-                  <div class="editorial-info-card student-detail">
-                    <span>Recognition</span>
-                    <ul>
-                      {student.awards.map((award) => <li>{award}</li>)}
-                    </ul>
-                  </div>
-                )}
-
-                {relatedPublications.length > 0 && (
-                  <div class="editorial-related-list student-related-work">
-                    <span>Selected collaborative work</span>
-                    <ul>
-                      {relatedPublications.map((publication) => (
-                        <li>
-                          <a href={`/research/${publication.id}/`}>{publication.data.title}</a>
-                          <em>{publication.data.year} · {publication.data.venue}</em>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {profileHref && (
-                  <div class="student-link-row">
-                    {student.homepage_url && <a href={student.homepage_url}>Homepage</a>}
-                    {student.profile_url && <a href={student.profile_url}>Profile</a>}
-                  </div>
-                )}
-              </div>
-            </article>
-          );
-        })
-      }
-    </div>
-  </section>
-
-  <section class="container-wide page-section student-page-frame student-undergraduate-frame" aria-labelledby="undergraduate-theses-heading">
-    <div class="page-section-heading">
-      <p class="kicker">Undergraduate Mentorship</p>
-      <h2 id="undergraduate-theses-heading">Undergraduate Honors Theses</h2>
-    </div>
-
-    {
-      undergraduateHonorsTheses.length > 0 ? (
-        <div class="student-profile-list">
-          {undergraduateHonorsTheses.map((student, index) => (
-            <article class={`flw-feature-card student-profile-card ${student.image_kind === "site_screenshot" ? "student-profile-card-has-screenshot" : ""} ${index % 2 === 1 ? "flw-feature-card-reversed" : ""}`}>
-              <figure class={`flw-feature-media student-profile-media ${student.image_kind === "site_screenshot" ? "student-profile-media-screenshot" : ""}`}>
-                {
-                  student.image_url ? (
-                    <img
-                      class={student.image_kind === "site_screenshot" ? "student-site-preview" : "student-profile-photo"}
-                      src={student.image_url}
-                      alt={student.image_alt ?? `Public professional page for ${student.name}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : student.photo_url ? (
-                    <img
-                      class="student-profile-photo"
-                      src={student.photo_url}
-                      alt={`Professional portrait of ${student.name}`}
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  ) : (
-                    <div class="student-monogram" aria-hidden="true">{initialsFor(student.name)}</div>
-                  )
-                }
-              </figure>
-              <div class="flw-feature-copy student-profile-copy">
-                <p class="kicker">{student.role} · {student.year}</p>
-                <h3>{student.name}</h3>
-                {student.research_description && <p class="student-research-line">{student.research_description}</p>}
-                {student.dissertation_or_thesis_title && (
-                  <div class="editorial-info-card student-detail">
-                    <span>Thesis</span>
-                    <p>{student.dissertation_or_thesis_title}</p>
-                  </div>
-                )}
-                {student.awards && student.awards.length > 0 && (
-                  <div class="editorial-info-card student-detail">
-                    <span>Recognition</span>
-                    <ul>
-                      {student.awards.map((award) => <li>{award}</li>)}
-                    </ul>
-                  </div>
-                )}
-
-                {renderProfileHref(student) && (
-                  <div class="student-link-row">
-                    {student.homepage_url && <a href={student.homepage_url}>Homepage</a>}
-                    {student.profile_url && <a href={student.profile_url}>Profile</a>}
-                  </div>
-                )}
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <div class="student-empty-note">
-          <p>{undergraduateHonorsNote}</p>
-        </div>
-      )
-    }
-  </section>
+    <section aria-labelledby="undergraduate-theses-heading">
+      <h2 id="undergraduate-theses-heading">Undergraduate honors theses</h2>
+      <p class="intro">Reeves advised these senior honors theses in political science at WashU.</p>
+      <div class="directory">
+        {theses.map((student) => <StudentCard {student} />)}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .students { padding-block: clamp(30px, 3.3vw, 46px) 52px; color: var(--ink); }
+  .students :global(:is(a, summary):focus-visible) { outline: 2px solid var(--olive); outline-offset: 3px; }
+  header { display: grid; grid-template-columns: 1.55fr 1fr; gap: clamp(36px, 6vw, 88px); align-items: center; }
+  h1, h2, p { margin: 0; }
+  h1 { font: 400 clamp(2.9rem, 4.5vw, 4rem)/1.08 var(--font-display); letter-spacing: -.018em; text-wrap: balance; }
+  p { max-width: 68ch; font: 1.2rem/1.42 var(--font-serif); text-wrap: pretty; }
+  header p { margin-top: 15px; font-size: clamp(1.2rem, 1.58vw, 1.38rem); }
+  nav { border-top: 1px solid var(--rule); }
+  a { color: var(--olive-dark); text-decoration: none; font: 500 1rem/1.3 var(--font-sans); }
+  nav a { display: flex; align-items: center; gap: 18px; min-height: 53px; padding-block: 8px; border-bottom: 1px solid var(--rule); font-size: 1.08rem; }
+  nav a span:first-child { flex: 1; }
+  nav a span[aria-hidden] { font-size: 1.23rem; }
+  nav b { font: 400 1.36rem/1 var(--font-display); color: var(--rust); }
+  nav a:hover span:first-child { text-decoration: underline 1px; text-underline-offset: .19em; }
+  section { margin-top: clamp(32px, 3.45vw, 48px); }
+  section:first-of-type { margin-top: clamp(26px, 2.7vw, 38px); }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    margin-bottom: 20px;
+    font: 400 clamp(1.8rem, 2.65vw, 2.25rem)/1.16 var(--font-display);
+    letter-spacing: -.012em;
+    text-wrap: pretty;
+  }
+  h2::after { content: ""; flex: 1; border-top: 1px solid var(--rule); }
+  .intro { margin-block: -8px 18px; max-width: none; }
+  .directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(40px, 4.8vw, 68px); }
+  @media (max-width: 960px) {
+    header { grid-template-columns: 1.3fr 1fr; gap: 24px; }
+    h1 { font-size: 2.6rem; }
+    header p { font-size: 1.16rem; line-height: 1.36; }
+    nav a { gap: 10px; font-size: 1rem; }
+    .directory { grid-template-columns: 1fr; }
+    h2 { margin-bottom: 16px; }
+    .intro { font-size: 1.13rem; }
+  }
+  @media (max-width: 760px) {
+    .students { padding-block: 24px 34px; }
+    header { grid-template-columns: 1fr; gap: 18px; }
+    header p { margin-top: 10px; }
+    nav a { min-height: 44px; }
+    nav b { font-size: 1.15rem; }
+    h1 { font-size: clamp(1.9rem, 9.4vw, 2.6rem); }
+    h2 { font-size: 1.75rem; gap: 14px; }
+    .intro { margin-block: -5px 14px; }
+  }
+  @media (max-width: 440px) {
+    h2 { display: block; }
+  }
+</style>

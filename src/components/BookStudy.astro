@@ -1,0 +1,110 @@
+---
+import type { CollectionEntry } from "astro:content";
+import type { BookDetails } from "@data/book-details";
+import { publicationVisuals } from "@data/publication-visuals";
+import { previewChart, studies } from "@data/selected-research";
+
+interface Props {
+  book: CollectionEntry<"books"> & {
+    details: BookDetails;
+    study: CollectionEntry<"publications">;
+  };
+}
+const { book } = Astro.props;
+const { chapter, study: id } = book.details;
+const { venue, year, authors } = book.study.data;
+const visual = publicationVisuals[id];
+if (!visual || !("rows" in visual)) throw new Error(`Missing study data for ${id}`);
+const approval = id === "public-cost-unilateral-action" ? previewChart(id) : undefined;
+const heading = approval?.heading ?? "Expected disaster declarations";
+const rows = approval?.rows ?? [
+  ["26.5%", "Least competitive states"],
+  ["48.5%", "Most competitive states"]
+].map(([share, label]) => {
+  const value = visual.rows.find(([key]) => key === share)?.[1];
+  if (value === undefined) throw new Error(`Missing disaster declaration estimate for ${share}`);
+  return { label, value, text: value.toFixed(visual.precision) };
+});
+const max = Math.max(...rows.map(({ value }) => value));
+const description = [heading, ...rows.map(({ label, text }) => `${label} ${text}`)].join(". ");
+const finding = approval
+  ? studies[id].finding
+  : "Presidents issued more disaster declarations in states where presidential elections were close.";
+---
+
+<article aria-labelledby={`study-${id}`}>
+  <a href={`/research/${id}/`} aria-labelledby={`study-${id}`}>
+    <h3 id={`study-${id}`}>{studies[id].title}<span aria-hidden="true">→</span></h3>
+    <p class="source">{new Intl.ListFormat("en").format(authors)}<br /><i>{venue}</i>&nbsp;·&nbsp;{year}</p>
+    <div class="graphic" role="img" aria-label={description}>
+      <p>{heading}</p>
+      <div class={approval ? "columns" : "bars"}>
+        {rows.map(({ label, text, value }) => (
+          <div class="entry" style={`--length: ${100 * value / max}%`}>
+            <span>{label}</span>
+            <b>{text}</b>
+            <div class="mark"></div>
+          </div>
+        ))}
+      </div>
+    </div>
+    <p class="finding">{finding}</p>
+  </a>
+  <a class="chapter" href={`https://doi.org/${chapter.doi}`}>
+    <span>Chapter {chapter.number} of <i>{book.data.title}</i> at Cambridge<span aria-hidden="true"> ↗</span></span>
+  </a>
+</article>
+
+<style>
+  article {
+    background: #f7f4eb;
+    border: 1px solid var(--rule);
+    padding: 0 clamp(18px, 2vw, 28px) 12px;
+    display: grid;
+    grid-row: span 5;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+    min-width: 0;
+    font: 1rem/1.35 var(--font-sans);
+  }
+  p, h3 { margin: 0; }
+  a:first-child { grid-row: span 4; display: grid; grid-template-rows: subgrid; color: var(--ink); text-decoration: none; }
+  h3 { padding-top: 22px; display: flex; justify-content: space-between; gap: 14px; font: 400 clamp(1.4rem, 2.1vw, 1.7rem)/1.18 var(--font-display); letter-spacing: -.01em; text-wrap: pretty; }
+  h3 span { font: 1.35rem/1.35 var(--font-sans); color: var(--olive); }
+  a:first-child:hover h3 { color: var(--olive-dark); text-decoration: underline; text-underline-offset: .17em; text-decoration-thickness: 1px; }
+  .source { margin-top: 6px; color: var(--muted); font-size: .94rem; }
+  .graphic { border-block: 1px solid var(--rule); margin-block: 17px 14px; padding-block: 16px; font-variant-numeric: lining-nums tabular-nums; }
+  .graphic p { text-align: center; font-weight: 600; text-wrap: balance; }
+  .entry { position: relative; font-size: .95rem; line-height: 1.25; color: var(--muted); }
+  b { font-size: 1.1rem; font-weight: 600; color: var(--ink); }
+  .columns, .bars { display: grid; height: 161px; }
+  .columns { grid-template-columns: repeat(3, 1fr); text-align: center; padding: 36px 0 45px; }
+  .columns .entry { border-bottom: 1px solid var(--rule); }
+  .columns span, .columns b, .columns .mark { position: absolute; }
+  .columns span { inset: calc(100% + 6px) 4px auto; text-wrap: balance; }
+  .columns b { inset: auto 0 calc(var(--length) + 2px); }
+  .columns .mark { inset: auto 27% 0; height: var(--length); }
+  .mark { background: var(--olive); }
+  .columns .entry:nth-child(2) .mark, .bars .entry:first-child .mark { background: #a67244; }
+  .columns .entry:nth-child(3) .mark { background: #497781; }
+  .bars { align-content: space-evenly; padding-inline: 4%; }
+  .bars .entry { display: grid; grid-template-columns: 1fr auto; gap: 6px; align-items: baseline; }
+  .bars .mark { width: var(--length); height: 18px; grid-column: 1 / -1; }
+  .finding { font: 1.15rem/1.4 var(--font-serif); text-wrap: pretty; }
+  .chapter { display: flex; align-items: center; min-height: 44px; width: fit-content; margin-top: 4px; color: var(--olive-dark); text-underline-offset: .22em; }
+  @media (max-width: 900px) {
+    article, a:first-child { display: block; }
+    .graphic { padding-inline: 3%; }
+  }
+  @media (max-width: 550px) {
+    h3 { padding-top: 16px; }
+    .graphic { padding: 14px 0; }
+    .entry { font-size: .87rem; }
+    .graphic p, .source, .chapter { font-size: .925rem; }
+    .finding { font-size: 1.08rem; }
+    .bars { padding-inline: 0; }
+  }
+  @media (max-width: 370px) {
+    .columns { padding-bottom: 60px; }
+  }
+</style>

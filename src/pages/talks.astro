@@ -1,156 +1,103 @@
 ---
 import BaseLayout from "@layouts/BaseLayout.astro";
-import PageHeader from "@components/PageHeader.astro";
-import FeatureBand from "@components/FeatureBand.astro";
+import RecordingPlayer from "@components/RecordingPlayer.astro";
+import RecordingPreview from "@components/RecordingPreview.astro";
+import { eventAnchor } from "../utils/content-anchors";
+import { centerEvents, conversations, eventPhotos, featuredTalks } from "@data/talks";
+import { siteEnvironment } from "@data/site-environment";
+import "../styles/talks.css";
 
-const events = [
-  {
-    title: "Governing Past Gridlock: Why Fiscal Responsibility Still Matters",
-    watch: "https://www.youtube.com/watch?v=-xeyS7nilpU",
-    embed: "https://www.youtube.com/embed/-xeyS7nilpU",
-    label: "Governing Past Gridlock",
-    summary:
-      "A Weidenbaum Center event on fiscal governance, political trust, and strategies for long-term national stability, featuring former U.S. Representative Carolyn Bourdeaux."
-  },
-  {
-    title: "The Past, Present, and Future of the Federal Reserve",
-    watch: "https://www.youtube.com/watch?v=TJEnJcU-PRE",
-    embed: "https://www.youtube.com/embed/TJEnJcU-PRE",
-    label: "Federal Reserve Conversation",
-    summary:
-      "A conversation on the Federal Reserve's evolving role in the U.S. economy with Alberto Musalem, James Bullard, and Thomas Melzer, moderated by Karen Branding."
-  },
-  {
-    title: "The Future of Civic Education and Universities",
-    watch: "https://www.youtube.com/watch?v=1T0Oz9wY6P4",
-    embed: "https://www.youtube.com/embed/1T0Oz9wY6P4",
-    label: "Future of Civic Education",
-    summary:
-      "A panel on civic learning, viewpoint diversity, and open inquiry with Robert Doar, Benjamin Storey, and Andrew Reeves."
-  },
-  {
-    title: "Labor, Regulation, and the Changing Economy Panel",
-    watch: "https://www.youtube.com/watch?v=yUeC-xgeLVM",
-    embed: "https://www.youtube.com/embed/yUeC-xgeLVM",
-    label: "Labor and Regulation Panel",
-    summary:
-      "A cross-ideological panel on labor markets, regulation, tariffs, immigration, and near-term policy shifts, moderated by Pauline Kim."
-  },
-  {
-    title: "A Fireside Chat with James Bullard",
-    watch: "https://www.youtube.com/watch?v=jAvZp5nLsFs",
-    embed: "https://www.youtube.com/embed/jAvZp5nLsFs",
-    label: "Fireside Chat with James Bullard",
-    summary:
-      "A conversation with Andrew Reeves and James Bullard on the economy, elections, and higher education leadership."
-  },
-  {
-    title: "April 2024 Forum: The Outlook for the U.S. Economy and Monetary Policy with Adriana D. Kugler",
-    watch: "https://www.youtube.com/watch?v=qpFScg4RRyY",
-    embed: "https://www.youtube.com/embed/qpFScg4RRyY",
-    label: "U.S. Economy and Monetary Policy Forum",
-    summary:
-      "A forum on the U.S. economic outlook and monetary policy with Federal Reserve Governor Adriana D. Kugler, followed by Q&A with Andrew Reeves."
-  },
-  {
-    title: "December 2023 Policy Lunch: Andrew Reeves on Concerns over Presidential Executive Power",
-    watch: "https://www.youtube.com/watch?v=9uWOQAFgWNc",
-    embed: "https://www.youtube.com/embed/9uWOQAFgWNc",
-    label: "Policy Lunch on Executive Power",
-    summary:
-      "A policy lunch on No Blank Check and evidence on public skepticism toward presidential executive authority, featuring Andrew Reeves."
-  },
-  {
-    title: "January 2023: Hoover Fellow and Presidential Campaign Advisor: A Conversation with Lanhee J. Chen",
-    watch: "https://www.youtube.com/watch?v=FEn1wxqnSUQ",
-    embed: "https://www.youtube.com/embed/FEn1wxqnSUQ",
-    label: "Conversation with Lanhee J. Chen",
-    summary:
-      "A conversation with Lanhee J. Chen on partisan dynamics, campaign strategy, and the 2024 election environment."
-  }
-] as const;
-
-const youtubeId = (url: string) => new URL(url).searchParams.get("v") ?? "";
+const centerYears = [...new Set(centerEvents.map((event) => event.date.slice(0, 4)))];
+// New preview assets must resolve before the production site is released.
+const shareImage = new URL("/images/editorial/talks-share.jpg",
+  siteEnvironment.noIndex && process.env.DEPLOY_PRIME_URL
+    ? process.env.DEPLOY_PRIME_URL : Astro.site ?? "https://andrewreeves.org").href;
 ---
 
-<BaseLayout title="Talks & Events" active="Talks" description="Public events, talks, and recorded conversations featuring Andrew Reeves and the Weidenbaum Center.">
-  <PageHeader
-    eyebrow="Public Events"
-    title="Talks & Events"
-    intro="Public conversations on governance, institutions, civic education, and democratic life."
-  />
-
-  <FeatureBand
-    eyebrow="Featured Event"
-    title="The Past, Present, and Future of the Federal Reserve"
-    text="Andrew Reeves introduced a Weidenbaum Center event featuring Alberto Musalem, James Bullard, and Thomas Melzer, moderated by Karen Branding, on September 29, 2025."
-    image="/images/andrew-fed-page.jpg"
-    alt="Andrew Reeves at a Weidenbaum Center Federal Reserve event with Karen Branding, Thomas Melzer, Alberto Musalem, and James Bullard"
-    caption="Photo: Sid Hastings/WashU."
-    actionHref="https://www.youtube.com/watch?v=TJEnJcU-PRE"
-    actionLabel="Watch recording"
-  />
-
-  <section class="container-wide page-section">
-    <div class="page-section-heading">
+<BaseLayout
+  title="Talks and Events"
+  active="Talks"
+  description="Watch Andrew Reeves discuss presidential power, monetary policy, civic education and elections, and explore recordings from the Weidenbaum Center at WashU."
+  image={shareImage}
+  imageAlt="Adriana Kugler in conversation with Andrew Reeves at Washington University in St. Louis."
+>
+  <div class="container-wide talks-page">
+    <header>
       <div>
-        <p class="kicker mb-4">Recordings</p>
-        <h2>Weidenbaum Center Events</h2>
-        <p class="mt-4 max-w-3xl text-xl leading-[1.55] text-muted">
-          Talks, panels, and policy discussions on governance, economics, civic education, and democratic institutions.
-        </p>
+        <h1>Talks and events</h1>
+        <p>Andrew Reeves presents his research and talks with scholars and public officials at WashU’s Weidenbaum Center.</p>
       </div>
-      <a class="hidden section-action sm:inline" href="https://www.youtube.com/channel/UCvJOmn5O0jvtON27hM5GXew">YouTube channel</a>
-    </div>
+      <nav aria-label="Browse recordings">
+        <a href="#featured-recordings"><span>With Andrew Reeves</span><b>{featuredTalks.length + conversations.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="#event-archive"><span>Weidenbaum Center archive</span><b>{centerEvents.length}</b><span aria-hidden="true">↓</span></a>
+        <a href="/news/"><span>Media and commentary</span><span aria-hidden="true">→</span></a>
+      </nav>
+    </header>
 
-    <div class="grid gap-6 lg:grid-cols-2">
-      {
-        events.map((event) => (
-          <article class="editorial-card">
-            <div class="video-frame video-frame-placeholder">
-              <button
-                type="button"
-                class="video-load-button"
-                data-youtube-embed={event.embed}
-                data-youtube-title={event.title}
-                aria-label={`Load video: ${event.title}`}
-              >
-                <img
-                  src={`https://i.ytimg.com/vi/${youtubeId(event.watch)}/hqdefault.jpg`}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                />
-                <span>Play recording</span>
-              </button>
+    <section aria-labelledby="featured-recordings">
+      <h2 id="featured-recordings">With Andrew Reeves</h2>
+      <div class="featured-talks">
+        {featuredTalks.map((event) => (
+          <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+            <p class="metadata"><strong>{event.label}</strong><time datetime={event.date}>{event.dateLabel}</time></p>
+            <h3 id={`topic-${event.id}`}>{event.question}</h3>
+            <RecordingPreview event={event} size="feature" />
+            <p class="description">{event.summary}</p>
+            <div class="resources">
+              {[event.source, event.related].map((link) => link && (
+                <a href={link.url}>{link.label} <span aria-hidden="true">{link.url.startsWith("/") ? "→" : "↗"}</span></a>
+              ))}
             </div>
-            <p class="small-caps mb-3 mt-5">Recording</p>
-            <h3 class="list-title">
-              <a class="text-ink no-underline hover:text-olive-dark" href={event.watch}>{event.label}</a>
-            </h3>
-            <p class="mt-3 text-base leading-[1.6] text-muted">{event.summary}</p>
           </article>
-        ))
-      }
-    </div>
-  </section>
+        ))}
+      </div>
 
-  <script>
-    document.querySelectorAll<HTMLButtonElement>("[data-youtube-embed]").forEach((button) => {
-      button.addEventListener("click", () => {
-        const embed = button.dataset.youtubeEmbed;
-        if (!embed) return;
+      <div class="more-talks">
+        {conversations.map((event) => (
+          <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+            <p class="metadata"><strong>{event.label}</strong><time datetime={event.date}>{event.dateLabel}</time></p>
+            <h3 id={`topic-${event.id}`}>{event.question}</h3>
+            <RecordingPreview event={event} size="compact" />
+            <p class="description">{event.summary}</p>
+            <div class="resources">
+              <a href={event.source.url}>{event.source.label} <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
 
-        const title = button.dataset.youtubeTitle || "YouTube video";
-        const iframe = document.createElement("iframe");
-        iframe.src = `${embed}${embed.includes("?") ? "&" : "?"}autoplay=1`;
-        iframe.title = title;
-        iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
-        iframe.allowFullscreen = true;
-        iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    <section aria-labelledby="event-archive">
+      <h2 id="event-archive">Weidenbaum Center archive</h2>
+      <div class="event-list">
+        {centerYears.map((year) => (
+          <div class="year">
+            <h3>{year}</h3>
+            <div>
+              {centerEvents.filter((event) => event.date.startsWith(year)).map((event) => (
+                <article id={eventAnchor(event.watch)} tabindex="-1" aria-labelledby={`topic-${event.id}`}>
+                  <time datetime={event.date}>{event.dateLabel.split(",")[0]}</time>
+                  <div>
+                    <h4 id={`topic-${event.id}`}>{event.label}</h4>
+                    <p class="description">{event.summary}</p>
+                  </div>
+                  <div class="resources">
+                    <RecordingPreview event={event} size="archive" />
+                    <a href={event.source.url}>{event.source.label}<span class="sr-only"> for {event.label}</span> <span aria-hidden="true">↗</span></a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <a class="channel" href="https://www.youtube.com/channel/UCvJOmn5O0jvtON27hM5GXew">More from the Center on YouTube <span aria-hidden="true">↗</span></a>
+    </section>
+    <p class="credits">
+      Recordings by the Weidenbaum Center. The <a href="https://wc.washu.edu/weidenbaum-center-newsletter-december-2023">virtual book talk</a> is illustrated with a 2026 photo of Reeves presenting research.
+      Event photos by {eventPhotos.qpFScg4RRyY.credit} (Kugler) and the Weidenbaum Center (civic education).
+    </p>
 
-        button.replaceWith(iframe);
-      });
-    });
-  </script>
+    <RecordingPlayer />
+  </div>
 </BaseLayout>
