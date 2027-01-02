@@ -30,7 +30,7 @@ const {
 const robots = siteEnvironment.noIndex ? "noindex, nofollow" : noIndex ? "noindex, follow" : undefined;
 
 const pageTitle = title === "Andrew Reeves"
-  ? "Andrew Reeves | Political Science at WashU"
+  ? "Andrew Reeves | Edward Mallinckrodt Distinguished University Professor"
   : `${title} | Andrew Reeves`;
 const site = Astro.site ?? new URL("https://andrewreeves.org");
 const canonicalUrl = new URL(Astro.url.pathname, site).toString();
