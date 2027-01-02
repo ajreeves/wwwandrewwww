@@ -22,6 +22,10 @@ export default defineConfig({
   output: "static",
   trailingSlash: "always",
   redirects: {
-    "/collaborators/": "/students/"
+    "/collaborators/": "/students/",
+    "/timeline/": "/cv/",
+    "/writing/": "/news/",
+    "/projects/": "/about/",
+    "/research/noblankcheck/": "/research/no-blank-check/"
   }
 });
